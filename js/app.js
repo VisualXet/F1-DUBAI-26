@@ -39,6 +39,7 @@
   };
 
   let appState = null;
+  let pendingRemoteState = null;
   let lang = getSavedLang();
   let theme = getSavedTheme();
   let fontSize = getSavedFont();
@@ -293,12 +294,15 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v11</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v13</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
 
-    // Editor actions inside menu
+    // Update available banner text (if visible)
+    document.getElementById("updateBannerText").textContent = t(lang, "updateAvailableMsg");
+    document.getElementById("updateBannerBtn").textContent = t(lang, "updateNowBtn");
+    document.getElementById("updateBanner").classList.toggle("hidden", !pendingRemoteState);
     document.getElementById("editorMenuSection").classList.toggle("hidden", !isEditor);
     document.getElementById("publishGithubBtn").textContent = t(lang, "publishGithubBtn");
     document.getElementById("copyGuestLinkBtn").textContent = t(lang, "copyGuestLink");
@@ -408,7 +412,7 @@
                       const grpLabel = grp ? pickLang(grp.label, lang) : ev.groupId;
                       const pubNotes = pickLang(ev.publicNotes, lang);
                       return `
-                        <article class="accord-card stagger-in" style="animation-delay:${180 + idx * 65}ms;">
+                        <article class="accord-card stagger-in" style="animation-delay:${420 + idx * 90}ms;">
                           <button class="accord-summary" type="button">
                             <span class="accord-key">${escapeHtml(ev.startTime)}</span>
                             <span class="accord-title">${escapeHtml(pickLang(ev.title, lang))}</span>
@@ -1550,18 +1554,56 @@
       }
     });
 
-    window.addEventListener("online", updateHeaderAndChrome);
+    document.getElementById("updateBannerBtn").addEventListener("click", async () => {
+      if (!pendingRemoteState) return;
+      appState = pendingRemoteState;
+      pendingRemoteState = null;
+      await saveLocalState(appState);
+      renderMain();
+      showToast(t(lang, "syncSuccess"));
+    });
+
+    window.addEventListener("online", () => {
+      updateHeaderAndChrome();
+      checkForRemoteUpdate();
+    });
     window.addEventListener("offline", updateHeaderAndChrome);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && navigator.onLine) {
+        checkForRemoteUpdate();
+      }
+    });
+  }
+
+  async function checkForRemoteUpdate() {
+    if (!navigator.onLine || !appState || location.protocol === "file:") return;
+    try {
+      const remote = await fetchRemoteState();
+      const localVer = Number((appState.meta && appState.meta.version) || 0);
+      const remoteVer = Number((remote.meta && remote.meta.version) || 0);
+      const localTs = Date.parse((appState.meta && appState.meta.updatedAt) || 0) || 0;
+      const remoteTs = Date.parse((remote.meta && remote.meta.updatedAt) || 0) || 0;
+      if (remoteVer > localVer || remoteTs > localTs) {
+        pendingRemoteState = remote;
+        updateHeaderAndChrome();
+      } else {
+        pendingRemoteState = null;
+        updateHeaderAndChrome();
+      }
+    } catch {
+      // Offline or unreachable — stay silent
+    }
   }
 
   function openDayCinematically(dayDate, sourceCard) {
     const srcRect = sourceCard ? sourceCard.getBoundingClientRect() : null;
     const dayObj = DAYS.find((d) => d.date === dayDate) || { date: dayDate, img: "./assets/hero-f1-abudhabi.jpg" };
 
-    // Build full-screen cinematic speed streaks + FLIP hero morph layer
+    // Build full-screen cinematic zoom-push + speed streaks + FLIP hero morph layer
     const layer = document.createElement("div");
     layer.className = "cinema-transition-layer";
     layer.innerHTML = `
+      <div class="cinema-backdrop"></div>
       <div class="cinema-streak cinema-streak--red"></div>
       <div class="cinema-streak cinema-streak--teal"></div>
     `;
@@ -1579,7 +1621,7 @@
     }
     document.body.appendChild(layer);
 
-    // Switch state & render target day detail immediately
+    // Switch state & render target day detail
     selectedDay = dayDate;
     renderMain();
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -1590,22 +1632,22 @@
       targetHero.style.visibility = "hidden";
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          clone.classList.add("morph-end");
           clone.style.top = `${dstRect.top}px`;
           clone.style.left = `${dstRect.left}px`;
           clone.style.width = `${dstRect.width}px`;
           clone.style.height = `${dstRect.height}px`;
+          clone.style.borderRadius = "22px";
           clone.style.opacity = "0";
         });
       });
       setTimeout(() => {
         targetHero.style.visibility = "visible";
-      }, 360);
+      }, 720);
     }
 
     setTimeout(() => {
       layer.remove();
-    }, 680);
+    }, 1120);
   }
 
   function runIntroSplash() {
@@ -1631,6 +1673,7 @@
     appState = state;
     wireGlobalEvents();
     renderMain();
+    setTimeout(checkForRemoteUpdate, 1400);
   }
 
   boot();

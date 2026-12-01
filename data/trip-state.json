@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 4,
-    "updatedAt": "2026-12-01T17:02:00+01:00",
+    "version": 5,
+    "updatedAt": "2026-12-02T00:40:00+01:00",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -130,6 +130,27 @@
       "internalNotes": "Revisar depósito de habitaciones 222, 145 y 455 en recepción."
     },
     {
+      "id": "evt-1202-4",
+      "date": "2026-12-02",
+      "startTime": "20:30",
+      "endTime": "22:45",
+      "type": "concert",
+      "groupId": "all",
+      "title": {
+        "es": "Yasalam Classics: Andrea Bocelli en directo",
+        "en": "Yasalam Classics: Andrea Bocelli Live"
+      },
+      "location": {
+        "es": "Etihad Arena, Yas Bay Waterfront",
+        "en": "Etihad Arena, Yas Bay Waterfront"
+      },
+      "publicNotes": {
+        "es": "Evento opcional de apertura de la semana F1 (requiere entrada independiente). Ideal para quienes lleguen antes de la noche.",
+        "en": "Optional F1 race-week opening concert (separate ticket required). Ideal for early arrivals."
+      },
+      "internalNotes": "Verificar si algún invitado solicita gestión de entradas independientes."
+    },
+    {
       "id": "evt-1203-1",
       "date": "2026-12-03",
       "startTime": "10:30",
@@ -193,6 +214,27 @@
       "internalNotes": "Confirmar alergias (2 sin gluten). Menú cerrado ya pagado."
     },
     {
+      "id": "evt-1203-4",
+      "date": "2026-12-03",
+      "startTime": "21:30",
+      "endTime": "23:45",
+      "type": "concert",
+      "groupId": "all",
+      "title": {
+        "es": "Yasalam After-Race (Jueves): Kings of Leon & Lewis Capaldi",
+        "en": "Yasalam After-Race (Thursday): Kings of Leon & Lewis Capaldi"
+      },
+      "location": {
+        "es": "Etihad Live (antiguo Etihad Park), Yas Island",
+        "en": "Etihad Live (formerly Etihad Park), Yas Island"
+      },
+      "publicNotes": {
+        "es": "Primer gran concierto Yasalam. Incluido con entrada F1 del jueves (upgrade Golden Circle disponible para primera fila).",
+        "en": "First major Yasalam After-Race concert. Included with Thursday F1 pass (Golden Circle upgrade available)."
+      },
+      "internalNotes": "Salida a pie o buggy desde Cipriani / W Abu Dhabi."
+    },
+    {
       "id": "evt-1204-1",
       "date": "2026-12-04",
       "startTime": "11:30",
@@ -237,23 +279,44 @@
     {
       "id": "evt-1204-3",
       "date": "2026-12-04",
-      "startTime": "21:00",
+      "startTime": "20:00",
       "endTime": "23:30",
       "type": "concert",
       "groupId": "all",
       "title": {
-        "es": "Concierto Yasalam After-Race (Viernes)",
-        "en": "Yasalam After-Race Concert (Friday)"
+        "es": "Yasalam After-Race (Viernes): Jennifer Lopez & Alex Warren",
+        "en": "Yasalam After-Race (Friday): Jennifer Lopez & Alex Warren"
       },
       "location": {
-        "es": "Etihad Park, Yas Island",
-        "en": "Etihad Park, Yas Island"
+        "es": "Etihad Live, Yas Island",
+        "en": "Etihad Live, Yas Island"
       },
       "publicNotes": {
-        "es": "Acceso Golden Circle incluido con pulsera F1. Apertura de puertas 19:30, cabeza de cartel 21:15.",
-        "en": "Golden Circle access included with F1 wristband. Doors 19:30, headliner at 21:15."
+        "es": "Acceso incluido con pase F1 del viernes (Golden Circle con pulsera VIP). Además, sesión DJ Trackside 16/360 con Shimza.",
+        "en": "Included with Friday F1 pass (Golden Circle with VIP wristband). Also Trackside 16/360 DJ set by Shimza."
       },
       "internalNotes": "Punto de encuentro tras el concierto: salida Norte hacia hotel W."
+    },
+    {
+      "id": "evt-1204-4",
+      "date": "2026-12-04",
+      "startTime": "23:30",
+      "endTime": "02:30",
+      "type": "concert",
+      "groupId": "all",
+      "title": {
+        "es": "After-Party Oficial: Anyma presents ÆDEN",
+        "en": "Official After-Party: Anyma presents ÆDEN"
+      },
+      "location": {
+        "es": "Yas Gateway Park, Yas Island",
+        "en": "Yas Gateway Park, Yas Island"
+      },
+      "publicNotes": {
+        "es": "Espectáculo audiovisual electrónico de cierre de viernes (requiere entrada independiente). Asistencia opcional.",
+        "en": "Electronic audiovisual after-party (separate ticket required). Optional attendance."
+      },
+      "internalNotes": ""
     },
     {
       "id": "evt-1205-1",
@@ -279,21 +342,21 @@
     {
       "id": "evt-1205-2",
       "date": "2026-12-05",
-      "startTime": "21:30",
+      "startTime": "21:00",
       "endTime": "23:45",
       "type": "concert",
       "groupId": "all",
       "title": {
-        "es": "Concierto Yasalam After-Race (Sábado)",
-        "en": "Yasalam After-Race Concert (Saturday)"
+        "es": "Yasalam After-Race (Sábado): Imagine Dragons + DJ CamelPhat",
+        "en": "Yasalam After-Race (Saturday): Imagine Dragons + DJ CamelPhat"
       },
       "location": {
-        "es": "Etihad Park, Yas Island",
-        "en": "Etihad Park, Yas Island"
+        "es": "Etihad Live & Trackside 16/360, Yas Island",
+        "en": "Etihad Live & Trackside 16/360, Yas Island"
       },
       "publicNotes": {
-        "es": "Asistencia libre. Se recomienda calzado cómodo.",
-        "en": "Optional attendance. Comfortable footwear recommended."
+        "es": "Imagine Dragons en escenario principal Etihad Live (incluido con pase F1 de sábado). Sesión electrónica trackside 16/360 con CamelPhat.",
+        "en": "Imagine Dragons main stage at Etihad Live (included with Saturday F1 pass). Trackside 16/360 DJ set by CamelPhat."
       },
       "internalNotes": ""
     },
@@ -321,21 +384,21 @@
     {
       "id": "evt-1206-2",
       "date": "2026-12-06",
-      "startTime": "21:30",
-      "endTime": "00:00",
+      "startTime": "21:15",
+      "endTime": "00:30",
       "type": "concert",
       "groupId": "all",
       "title": {
-        "es": "Concierto de Clausura Yasalam (Domingo)",
-        "en": "Yasalam Closing Concert (Sunday)"
+        "es": "Clausura Yasalam (Domingo): The Chainsmokers & The Script + Black Coffee",
+        "en": "Yasalam Finale (Sunday): The Chainsmokers & The Script + Black Coffee"
       },
       "location": {
-        "es": "Etihad Park, Yas Island",
-        "en": "Etihad Park, Yas Island"
+        "es": "Etihad Live & Trackside 16/360, Yas Island",
+        "en": "Etihad Live & Trackside 16/360, Yas Island"
       },
       "publicNotes": {
-        "es": "Gran concierto de cierre de temporada F1.",
-        "en": "F1 Season Finale closing concert."
+        "es": "Gran cierre de temporada F1 en Etihad Live con The Chainsmokers y The Script, más sesión exclusiva de Black Coffee en Trackside 16/360.",
+        "en": "F1 Season Finale at Etihad Live with The Chainsmokers & The Script, plus exclusive Black Coffee set at Trackside 16/360."
       },
       "internalNotes": ""
     },
@@ -474,24 +537,47 @@
     {
       "id": "pass-03",
       "category": "concert",
-      "day": "2026-12-04",
+      "day": "2026-12-03",
       "title": {
-        "es": "Conciertos Yasalam After-Race (Vie, Sáb y Dom)",
-        "en": "Yasalam After-Race Concerts (Fri, Sat & Sun)"
+        "es": "Yasalam After-Race (Jue 3 – Dom 6): Cartel Completo",
+        "en": "Yasalam After-Race (Thu 3 – Sun 6): Full Lineup"
       },
       "holderGroup": {
         "es": "Todos los asistentes (20 pax)",
         "en": "All attendees (20 pax)"
       },
-      "accessGate": "Etihad Park · Golden Circle Entry",
+      "accessGate": "Etihad Live (antiguo Etihad Park) · Golden Circle",
       "dressCode": {
         "es": "Cómodo / Casual",
         "en": "Comfortable / Casual"
       },
       "status": "distributed",
       "notes": {
-        "es": "Pulsera Golden Circle válida con la entrada de F1 del mismo día.",
-        "en": "Golden Circle wristband valid with same-day F1 ticket."
+        "es": "Jue 3 Dic: Kings of Leon & Lewis Capaldi · Vie 4 Dic: Jennifer Lopez & Alex Warren · Sáb 5 Dic: Imagine Dragons · Dom 6 Dic: The Chainsmokers & The Script. Incluido con pase F1 del día.",
+        "en": "Thu Dec 3: Kings of Leon & Lewis Capaldi · Fri Dec 4: Jennifer Lopez & Alex Warren · Sat Dec 5: Imagine Dragons · Sun Dec 6: The Chainsmokers & The Script. Included with same-day F1 pass."
+      }
+    },
+    {
+      "id": "pass-04",
+      "category": "concert",
+      "day": "2026-12-02",
+      "title": {
+        "es": "Ocio Extra: Andrea Bocelli, Anyma & Trackside 16/360 DJs",
+        "en": "Extra Leisure: Andrea Bocelli, Anyma & Trackside 16/360 DJs"
+      },
+      "holderGroup": {
+        "es": "Opcional / Por libre",
+        "en": "Optional / Free choice"
+      },
+      "accessGate": "Etihad Arena · Yas Gateway Park · Trackside 16/360",
+      "dressCode": {
+        "es": "Smart Casual / Club",
+        "en": "Smart Casual / Club"
+      },
+      "status": "pending",
+      "notes": {
+        "es": "Mié 2 Dic: Andrea Bocelli (Etihad Arena, entrada aparte) · Vie 4 Dic: Anyma presents ÆDEN (Yas Gateway Park, entrada aparte) · Trackside 16/360 DJs: Shimza (Vie), CamelPhat (Sáb) y Black Coffee (Dom).",
+        "en": "Wed Dec 2: Andrea Bocelli (Etihad Arena, separate ticket) · Fri Dec 4: Anyma presents ÆDEN (Yas Gateway Park, separate ticket) · Trackside 16/360 DJs: Shimza (Fri), CamelPhat (Sat) & Black Coffee (Sun)."
       }
     }
   ],

@@ -114,6 +114,12 @@
   </header>
 
   <div class="app-shell no-print">
+    <!-- Subtle Update Available Pill (auto-appears when newer version is detected on GitHub) -->
+    <div class="update-banner hidden" id="updateBanner" role="status" aria-live="polite">
+      <span class="update-dot"></span>
+      <span class="update-banner-text" id="updateBannerText"></span>
+      <button class="btn btn-sm btn-primary" id="updateBannerBtn" type="button"></button>
+    </div>
     <main id="mainView"></main>
   </div>
 
