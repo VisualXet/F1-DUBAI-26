@@ -3,62 +3,89 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b111e" />
-  <title>Granada – Abu Dabi 2026 | F1 &amp; Conciertos</title>
+  <meta name="theme-color" content="#05080f" />
+  <title>Granada – Abu Dhabi 2026 | F1 Paddock Club</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
   <div class="app-shell no-print">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="topbar-row">
-        <div>
-          <div class="kicker" id="appKicker"></div>
-          <h1 class="app-title" id="appTitle">Granada – Abu Dabi – Granada</h1>
-          <p class="app-subtitle" id="appSubtitle"></p>
-        </div>
-        <div class="topbar-actions">
-          <button class="btn btn-sm" id="fontToggleBtn" type="button" title="Font size">A</button>
-          <button class="btn btn-sm" id="themeToggleBtn" type="button">☀️ / 🌙</button>
-          <button class="btn btn-sm" id="langToggleBtn" type="button">EN / ES</button>
-          <button class="btn btn-sm" id="editorToggleBtn" type="button"></button>
-        </div>
-      </div>
+    <!-- Minimal Glass Hero Header with Contextual Menu -->
+    <header class="hero-banner">
+      <div class="hero-bg"></div>
+      <!-- Minimal Yas Marina Circuit neon outline accent -->
+      <svg class="yas-circuit-svg" viewBox="0 0 220 110" fill="none" aria-hidden="true">
+        <path d="M22 76 L58 26 L98 20 L134 38 L188 28 L204 52 L176 74 L142 64 L112 88 L56 90 Z"
+              stroke="#00d2be" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
 
-      <div class="status-strip">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="hero-content">
+        <div class="topbar-row">
+          <div>
+            <div class="kicker" id="appKicker"></div>
+            <h1 class="app-title" id="appTitle">Granada – Abu Dabi</h1>
+            <p class="app-subtitle" id="appSubtitle"></p>
+          </div>
+
+          <!-- Single Contextual Menu Trigger -->
+          <div class="menu-wrap">
+            <button class="menu-trigger" id="menuToggleBtn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span class="editor-dot hidden" id="menuEditorDot"></span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+              <span id="menuBtnLabel">Menu</span>
+            </button>
+
+            <!-- Frosted Glass Contextual Menu -->
+            <div class="context-menu hidden" id="contextMenu" role="menu">
+              <div class="context-section">
+                <div class="context-label" id="menuPrefsLabel"></div>
+                <div class="context-row">
+                  <button class="seg-btn" id="menuViewCardsBtn" type="button"></button>
+                  <button class="seg-btn" id="menuViewListBtn" type="button"></button>
+                </div>
+                <div class="context-row">
+                  <button class="seg-btn" id="langToggleBtn" type="button">ES / EN</button>
+                  <button class="seg-btn" id="themeToggleBtn" type="button"></button>
+                  <button class="seg-btn" id="fontToggleBtn" type="button">A</button>
+                </div>
+              </div>
+
+              <div class="context-section">
+                <button class="context-item accent" id="syncBtn" type="button"></button>
+                <button class="context-item" id="editorToggleBtn" type="button"></button>
+              </div>
+
+              <!-- Editor-only Actions (shown only when PIN is unlocked) -->
+              <div class="context-section hidden" id="editorMenuSection">
+                <div class="context-label" id="menuEditorLabel"></div>
+                <button class="context-item accent" id="publishGithubBtn" type="button"></button>
+                <button class="context-item" id="copyGuestLinkBtn" type="button"></button>
+                <button class="context-item" id="editorQrBtn" type="button"></button>
+                <button class="context-item" id="exportJsonBtn" type="button"></button>
+                <button class="context-item" id="copyJsonBtn" type="button"></button>
+                <label class="context-item" style="cursor:pointer;">
+                  <span id="importJsonLabel"></span>
+                  <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+                </label>
+                <button class="context-item" id="resetServerBtn" type="button"></button>
+                <button class="context-item danger" id="clearExamplesBtn" type="button"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-meta-strip">
           <span class="pill" id="networkPill">
             <span class="dot" id="networkDot"></span>
             <span id="networkText"></span>
           </span>
           <span id="lastSyncText"></span>
         </div>
-        <button class="btn btn-sm btn-primary" id="syncBtn" type="button"></button>
       </div>
     </header>
 
-    <!-- Editor Banner (only when unlocked) -->
-    <section class="editor-banner hidden" id="editorBanner">
-      <h3 id="editorBannerTitle"></h3>
-      <p id="editorBannerDesc"></p>
-      <div class="editor-toolbar">
-        <button class="btn btn-sm btn-primary" id="publishGithubBtn" type="button"></button>
-        <button class="btn btn-sm" id="copyGuestLinkBtn" type="button"></button>
-        <button class="btn btn-sm" id="editorQrBtn" type="button"></button>
-        <button class="btn btn-sm btn-gold" id="exportJsonBtn" type="button"></button>
-        <button class="btn btn-sm" id="copyJsonBtn" type="button"></button>
-        <label class="btn btn-sm" style="cursor:pointer;">
-          <span id="importJsonLabel"></span>
-          <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
-        </label>
-        <button class="btn btn-sm" id="resetServerBtn" type="button"></button>
-        <button class="btn btn-sm btn-danger" id="clearExamplesBtn" type="button"></button>
-      </div>
-    </section>
-
-    <!-- Navigation Tabs -->
+    <!-- Minimal Glass Navigation Tabs -->
     <nav class="tabs" aria-label="Main navigation">
       <button class="tab-btn active" data-tab="schedule" type="button"></button>
       <button class="tab-btn" data-tab="passes" type="button"></button>
@@ -81,7 +108,7 @@
       <p id="pinModalPrompt" style="font-size:13px;color:var(--text-muted);margin:0 0 10px;"></p>
       <form id="pinForm" class="form-grid">
         <input class="input" type="password" id="pinInput" autocomplete="off" required />
-        <div id="pinError" class="hidden" style="color:#fca5a5;font-size:12px;"></div>
+        <div id="pinError" class="hidden" style="color:var(--danger);font-size:12px;"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <button class="btn" type="button" id="pinCancelBtn"></button>
           <button class="btn btn-primary" type="submit" id="pinSubmitBtn"></button>
@@ -98,7 +125,7 @@
     </div>
   </div>
 
-  <!-- GitHub Publish Modal (supports AES-256-GCM encrypted token or runtime-only token) -->
+  <!-- GitHub Publish Modal -->
   <div class="modal-backdrop hidden" id="publishModal">
     <div class="modal" role="dialog" aria-modal="true">
       <h3 id="publishModalTitle"></h3>
@@ -107,7 +134,7 @@
         <div class="form-row-2">
           <div>
             <label class="field-label" id="ghOwnerLabel"></label>
-            <input class="input" id="ghOwnerInput" value="VisualXet" placeholder="tu-usuario-github" required />
+            <input class="input" id="ghOwnerInput" value="VisualXet" placeholder="VisualXet" required />
           </div>
           <div>
             <label class="field-label" id="ghRepoLabel"></label>

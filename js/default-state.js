@@ -21,8 +21,8 @@ window.GAD26_DEFAULT_STATE = {
     }
   },
   "meta": {
-    "version": 2,
-    "updatedAt": "2026-12-01T14:46:00+01:00",
+    "version": 3,
+    "updatedAt": "2026-12-01T16:25:00+01:00",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -548,6 +548,7 @@ window.GAD26_DEFAULT_STATE = {
       "name": "Coordinador 1 (Granada)",
       "phone": "+34 600 111 222",
       "groupId": "granada",
+      "passType": "mercedes_paddock",
       "role": {
         "es": "Editor / Coordinación",
         "en": "Editor / Coordinator"
@@ -559,8 +560,9 @@ window.GAD26_DEFAULT_STATE = {
       "name": "Coordinador 2 (Operativa)",
       "phone": "+34 600 333 444",
       "groupId": "all",
+      "passType": "both",
       "role": {
-        "es": "Editor / Paddock & Traslados",
+        "es": "Editor / Paddock y Traslados",
         "en": "Editor / Paddock & Transfers"
       },
       "room": "145"
@@ -570,8 +572,9 @@ window.GAD26_DEFAULT_STATE = {
       "name": "Viajero Ejemplo (Londres)",
       "phone": "+44 7700 900123",
       "groupId": "intl",
+      "passType": "tag_heuer",
       "role": {
-        "es": "Asistente · TAG Heuer",
+        "es": "Invitado · TAG Heuer",
         "en": "Guest · TAG Heuer"
       },
       "room": "455"

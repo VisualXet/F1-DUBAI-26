@@ -1,10 +1,13 @@
-const CACHE_NAME = "abu-dhabi-26-v8";
+const CACHE_NAME = "abu-dhabi-26-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/styles.css",
   "./assets/icon.svg",
+  "./assets/hero-f1-abudhabi.jpg",
+  "./assets/badge-mercedes-paddock.jpg",
+  "./assets/badge-tagheuer-paddock.jpg",
   "./js/default-state.js",
   "./js/app.js",
   "./js/i18n.js",
