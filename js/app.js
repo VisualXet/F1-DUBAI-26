@@ -20,17 +20,18 @@
   const { renderPrintDocument, buildPrintBodyHtml } = window.GAD26.print;
 
   const DAYS = [
-    "2026-12-02",
-    "2026-12-03",
-    "2026-12-04",
-    "2026-12-05",
-    "2026-12-06",
-    "2026-12-07",
-    "2026-12-08"
+    { date: "2026-12-02", img: "./assets/day-02.jpg" },
+    { date: "2026-12-03", img: "./assets/day-03.jpg" },
+    { date: "2026-12-04", img: "./assets/day-04.jpg" },
+    { date: "2026-12-05", img: "./assets/day-05.jpg" },
+    { date: "2026-12-06", img: "./assets/day-06.jpg" },
+    { date: "2026-12-07", img: "./assets/day-07.jpg" },
+    { date: "2026-12-08", img: "./assets/day-08.jpg" }
   ];
 
-  // Minimalist monochrome SVG icons (zero emojis)
   const SVG = {
+    chevron: `<svg class="accord-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+    back: `<svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`,
     pin: `<svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>`,
     phone: `<svg class="icon" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg>`,
     chat: `<svg class="icon" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-1.9 5.3A8.5 8.5 0 0 1 8.5 20L3 21l1-5.5A8.5 8.5 0 1 1 21 11.5z"/></svg>`,
@@ -42,15 +43,12 @@
   let theme = getSavedTheme();
   let fontSize = getSavedFont();
   let activeTab = "schedule";
+  let selectedDay = null; // null => Days visual scroll; "YYYY-MM-DD" => expanded Day detail
   let isEditor = false;
   let menuOpen = false;
 
   const filters = {
-    day: "all",
-    type: "all",
-    group: "all",
-    query: "",
-    viewMode: "cards", // "cards" | "list"
+    viewMode: "cards",
     pdfZoom: null,
     roomQuery: "",
     roomStatus: "all",
@@ -75,7 +73,7 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+    showToast._timer = setTimeout(() => el.classList.add("hidden"), 2600);
   }
 
   function formatDateTime(iso) {
@@ -109,18 +107,30 @@
     return current.replace(/index\.html$/, "");
   }
 
+  function renderPaddockMiniLogos(passType) {
+    if (!passType || passType === "none") return "";
+    let html = "";
+    if (passType === "mercedes_paddock" || passType === "both") {
+      html += `<img class="mini-logo" src="./assets/badge-mercedes-paddock.jpg" alt="Mercedes" />`;
+    }
+    if (passType === "tag_heuer" || passType === "both") {
+      html += `<img class="mini-logo" src="./assets/badge-tagheuer-paddock.jpg" alt="TAG Heuer" />`;
+    }
+    return html;
+  }
+
   function renderPaddockBadges(passType) {
     if (!passType || passType === "none") return "";
     let out = "";
     if (passType === "mercedes_paddock" || passType === "both") {
       out += `<span class="paddock-badge paddock-badge--mercedes">
-        <img class="paddock-logo" src="./assets/badge-mercedes-paddock.jpg" alt="Mercedes Paddock Club" />
+        <img class="mini-logo" src="./assets/badge-mercedes-paddock.jpg" alt="Mercedes Paddock Club" />
         <span>Mercedes Paddock</span>
       </span>`;
     }
     if (passType === "tag_heuer" || passType === "both") {
       out += `<span class="paddock-badge paddock-badge--tag">
-        <img class="paddock-logo" src="./assets/badge-tagheuer-paddock.jpg" alt="TAG Heuer Paddock Club" />
+        <img class="mini-logo" src="./assets/badge-tagheuer-paddock.jpg" alt="TAG Heuer Paddock Club" />
         <span>TAG Heuer Paddock</span>
       </span>`;
     }
@@ -130,7 +140,7 @@
   // ---------- PDF-like Zoom / Pan Viewer ----------
 
   function getFitZoom(viewportEl) {
-    const avail = (viewportEl ? viewportEl.clientWidth : Math.min(window.innerWidth - 48, 920)) - 22;
+    const avail = (viewportEl ? viewportEl.clientWidth : Math.min(window.innerWidth - 48, 760)) - 22;
     return Math.max(0.45, Math.min(1.0, Number((avail / 780).toFixed(2))));
   }
 
@@ -178,39 +188,53 @@
 
     applyZoom(filters.pdfZoom || getFitZoom(vp));
 
-    container.querySelector("#pdfZoomOutBtn")?.addEventListener("click", () => {
-      applyZoom((filters.pdfZoom || getFitZoom(vp)) - 0.15);
-    });
-    container.querySelector("#pdfZoomInBtn")?.addEventListener("click", () => {
-      applyZoom((filters.pdfZoom || getFitZoom(vp)) + 0.15);
-    });
-    container.querySelector("#pdfZoomFitBtn")?.addEventListener("click", () => {
-      applyZoom(getFitZoom(vp));
-    });
+    container.querySelector("#pdfZoomOutBtn")?.addEventListener("click", () => applyZoom((filters.pdfZoom || getFitZoom(vp)) - 0.15));
+    container.querySelector("#pdfZoomInBtn")?.addEventListener("click", () => applyZoom((filters.pdfZoom || getFitZoom(vp)) + 0.15));
+    container.querySelector("#pdfZoomFitBtn")?.addEventListener("click", () => applyZoom(getFitZoom(vp)));
 
     let startDist = 0;
     let startZoom = 1;
     vp.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) {
-        startDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
+        startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         startZoom = filters.pdfZoom || getFitZoom(vp);
       }
     }, { passive: true });
     vp.addEventListener("touchmove", (e) => {
       if (e.touches.length === 2 && startDist > 0) {
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
+        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         applyZoom(startZoom * (dist / startDist));
       }
     }, { passive: true });
   }
 
-  // ---------- Contextual Menu & Chrome ----------
+  // ---------- Scroll Reveal Observer ----------
+
+  function observeScrollReveal(container) {
+    const els = container.querySelectorAll(".day-cover-card");
+    if (!els.length) return;
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("in-view"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    els.forEach((el, idx) => {
+      el.style.transitionDelay = `${Math.min(idx * 45, 220)}ms`;
+      io.observe(el);
+    });
+  }
+
+  // ---------- Menu & Chrome ----------
 
   function setMenuOpen(open) {
     menuOpen = open;
@@ -225,14 +249,25 @@
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.setAttribute("data-font", fontSize);
 
-    document.getElementById("appKicker").textContent = t(lang, "appTag");
-    document.getElementById("appTitle").textContent = pickLang(appState.trip.title, lang);
-    document.getElementById("appSubtitle").textContent = pickLang(appState.trip.subtitle, lang);
-
     document.getElementById("menuBtnLabel").textContent = t(lang, "menuBtn");
+    document.getElementById("menuNavLabel").textContent = t(lang, "menuNav");
     document.getElementById("menuPrefsLabel").textContent = t(lang, "menuPrefs");
+    document.getElementById("menuInfoLabel").textContent = t(lang, "menuInfo");
     document.getElementById("menuEditorLabel").textContent = t(lang, "menuEditor");
     document.getElementById("menuEditorDot").classList.toggle("hidden", !isEditor);
+
+    const tabLabels = {
+      schedule: t(lang, "tabSchedule"),
+      passes: t(lang, "tabPasses"),
+      rooms: t(lang, "tabRooms"),
+      contacts: t(lang, "tabContacts"),
+      print: t(lang, "tabPrint")
+    };
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      const key = btn.dataset.tab;
+      btn.textContent = tabLabels[key];
+      btn.classList.toggle("active", key === activeTab);
+    });
 
     const cardsBtn = document.getElementById("menuViewCardsBtn");
     const listBtn = document.getElementById("menuViewListBtn");
@@ -245,17 +280,25 @@
     document.getElementById("fontToggleBtn").textContent = fontLabels[fontSize] || "A";
     document.getElementById("themeToggleBtn").textContent = theme === "dark" ? t(lang, "themeLight") : t(lang, "themeDark");
     document.getElementById("langToggleBtn").textContent = lang === "es" ? "EN" : "ES";
+    document.getElementById("syncBtn").textContent = t(lang, "syncNow");
     document.getElementById("editorToggleBtn").textContent = isEditor ? t(lang, "lockEditor") : t(lang, "unlockEditor");
 
-    const online = navigator.onLine;
-    document.getElementById("networkDot").className = online ? "dot" : "dot offline";
-    document.getElementById("networkText").textContent = online ? t(lang, "online") : t(lang, "offline");
-    const syncMeta = getSyncMeta();
-    const checkedTxt = syncMeta && syncMeta.lastCheckedAt ? ` · ${t(lang, "lastChecked")}: ${formatDateTime(syncMeta.lastCheckedAt)}` : "";
-    document.getElementById("lastSyncText").textContent = `${t(lang, "lastSync")}: ${formatDateTime(appState.meta.updatedAt)}${checkedTxt}`;
-    document.getElementById("syncBtn").textContent = t(lang, "syncNow");
+    // Admin-only Info & Operational Status
+    const adminInfoSec = document.getElementById("adminInfoSection");
+    adminInfoSec.classList.toggle("hidden", !isEditor);
+    if (isEditor) {
+      const syncMeta = getSyncMeta();
+      const onlineStr = navigator.onLine ? t(lang, "online") : t(lang, "offline");
+      document.getElementById("adminInfoBox").innerHTML = `
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v10</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
+      `;
+    }
 
-    // Editor section inside contextual menu
+    // Editor actions inside menu
     document.getElementById("editorMenuSection").classList.toggle("hidden", !isEditor);
     document.getElementById("publishGithubBtn").textContent = t(lang, "publishGithubBtn");
     document.getElementById("copyGuestLinkBtn").textContent = t(lang, "copyGuestLink");
@@ -265,204 +308,213 @@
     document.getElementById("importJsonLabel").textContent = t(lang, "importJson");
     document.getElementById("resetServerBtn").textContent = t(lang, "resetLocal");
     document.getElementById("clearExamplesBtn").textContent = t(lang, "clearExamples");
+  }
 
-    // Tabs
-    const tabLabels = {
-      schedule: t(lang, "tabSchedule"),
-      passes: t(lang, "tabPasses"),
-      rooms: t(lang, "tabRooms"),
-      contacts: t(lang, "tabContacts"),
-      print: t(lang, "tabPrint")
-    };
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      const key = btn.dataset.tab;
-      btn.textContent = tabLabels[key];
-      btn.classList.toggle("active", key === activeTab);
+  // ---------- 1-Line Expandable Accordion Helper ----------
+
+  function wireAccordions(container) {
+    container.querySelectorAll(".accord-summary").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest(".accord-card");
+        card.classList.toggle("open");
+      });
     });
   }
 
   // ---------- Tab Renderers ----------
 
   function renderScheduleTab(container) {
-    const groupOptions = (appState.groups || [])
-      .map((g) => `<option value="${escapeHtml(g.id)}" ${filters.group === g.id ? "selected" : ""}>${escapeHtml(pickLang(g.label, lang))}</option>`)
-      .join("");
+    const allEvents = [...appState.schedule].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
 
-    const types = ["joint", "free", "transfer", "f1_paddock", "concert"];
-    const typeOptions = types
-      .map((tp) => `<option value="${tp}" ${filters.type === tp ? "selected" : ""}>${escapeHtml(t(lang, `type_${tp}`))}</option>`)
-      .join("");
-
-    const q = filters.query.trim().toLowerCase();
-    const filtered = appState.schedule
-      .filter((ev) => {
-        if (filters.day !== "all" && ev.date !== filters.day) return false;
-        if (filters.type !== "all" && ev.type !== filters.type) return false;
-        if (filters.group !== "all" && ev.groupId !== "all" && ev.groupId !== filters.group) return false;
-        if (q) {
-          const hay = [
-            pickLang(ev.title, lang),
-            pickLang(ev.location, lang),
-            pickLang(ev.publicNotes, lang),
-            isEditor ? ev.internalNotes : ""
-          ].join(" ").toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
-
-    const uniqueDays = [...new Set(filtered.map((e) => e.date))];
-    const todayStr = getAbuDhabiTodayStr();
-
-    const dayPillsHtml = `
-      <div class="day-pills">
-        <button class="day-btn ${filters.day === "all" ? "active" : ""}" data-day="all" type="button">${escapeHtml(t(lang, "allDays"))}</button>
-        ${DAYS.map((d) => {
-          const isPast = d < todayStr;
-          return `<button class="day-btn ${isPast ? "day-btn--past" : ""} ${filters.day === d ? "active" : ""}" data-day="${d}" type="button">${escapeHtml(formatDayLabel(d, lang))}</button>`;
-        }).join("")}
-      </div>
-    `;
-
-    let listHtml = "";
-    if (filtered.length === 0) {
-      listHtml = `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`;
-    } else if (filters.viewMode === "list") {
+    // List / PDF Mode
+    if (filters.viewMode === "list") {
+      const targetEvents = selectedDay ? allEvents.filter((e) => e.date === selectedDay) : allEvents;
+      const uniqueDays = [...new Set(targetEvents.map((e) => e.date))];
       const rowsHtml = uniqueDays
         .map((d) => {
-          const dayItems = filtered.filter((e) => e.date === d);
+          const dayItems = targetEvents.filter((e) => e.date === d);
           return `
             <tr class="pdf-day-sep"><td colspan="5">${escapeHtml(formatDayLabel(d, lang))} · ${d}</td></tr>
             ${dayItems
-              .map((ev) => {
-                const grp = (appState.groups || []).find((g) => g.id === ev.groupId);
-                const grpLabel = grp ? pickLang(grp.label, lang) : ev.groupId;
-                return `
-                  <tr>
-                    <td style="white-space:nowrap;"><strong>${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</strong></td>
-                    <td>${escapeHtml(t(lang, `type_${ev.type}`))}</td>
-                    <td><strong>${escapeHtml(pickLang(ev.title, lang))}</strong><br><span style="color:#475569;">${escapeHtml(grpLabel)}</span></td>
-                    <td>${escapeHtml(pickLang(ev.location, lang))}</td>
-                    <td>${escapeHtml(pickLang(ev.publicNotes, lang)) || "—"}</td>
-                  </tr>
-                `;
-              })
+              .map((ev) => `
+                <tr>
+                  <td style="white-space:nowrap;"><strong>${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</strong></td>
+                  <td>${escapeHtml(t(lang, `type_${ev.type}`))}</td>
+                  <td><strong>${escapeHtml(pickLang(ev.title, lang))}</strong></td>
+                  <td>${escapeHtml(pickLang(ev.location, lang))}</td>
+                  <td>${escapeHtml(pickLang(ev.publicNotes, lang)) || "—"}</td>
+                </tr>
+              `)
               .join("")}
           `;
         })
         .join("");
 
-      const tableHtml = `
-        <table class="pdf-table">
-          <thead>
-            <tr>
-              <th style="width:13%">${lang === "en" ? "Time" : "Horario"}</th>
-              <th style="width:14%">${escapeHtml(t(lang, "type"))}</th>
-              <th style="width:27%">${lang === "en" ? "Activity" : "Actividad"}</th>
-              <th style="width:22%">${lang === "en" ? "Venue" : "Lugar"}</th>
-              <th style="width:24%">${escapeHtml(t(lang, "notesLabel"))}</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+      container.innerHTML = `
+        <div class="section-bar">
+          <h2 class="section-title">${escapeHtml(t(lang, "tabSchedule"))}</h2>
+          ${isEditor ? `<button class="btn btn-primary btn-sm" id="addEventBtn" type="button">${escapeHtml(t(lang, "addEvent"))}</button>` : ""}
+        </div>
+        ${buildPdfZoomShell(
+          pickLang(appState.trip.title, lang),
+          pickLang(appState.trip.subtitle, lang),
+          `<table class="pdf-table">
+            <thead>
+              <tr>
+                <th style="width:13%">${lang === "en" ? "Time" : "Horario"}</th>
+                <th style="width:14%">${escapeHtml(t(lang, "type"))}</th>
+                <th style="width:27%">${lang === "en" ? "Activity" : "Actividad"}</th>
+                <th style="width:22%">${lang === "en" ? "Venue" : "Lugar"}</th>
+                <th style="width:24%">${escapeHtml(t(lang, "notesLabel"))}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>`
+        )}
       `;
-      listHtml = buildPdfZoomShell(pickLang(appState.trip.title, lang), pickLang(appState.trip.subtitle, lang), tableHtml);
-    } else {
-      for (const d of uniqueDays) {
-        const dayItems = filtered.filter((e) => e.date === d);
-        listHtml += `<div class="day-header"><h2>${escapeHtml(formatDayLabel(d, lang))} · ${d}</h2></div>`;
-        listHtml += `<div class="cards-grid">`;
-        for (const ev of dayItems) {
-          const grp = (appState.groups || []).find((g) => g.id === ev.groupId);
-          const grpLabel = grp ? pickLang(grp.label, lang) : ev.groupId;
-          const pubNotes = pickLang(ev.publicNotes, lang);
-
-          listHtml += `
-            <article class="card">
-              <div class="card-top">
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <span class="time-badge">${escapeHtml(ev.startTime)} – ${escapeHtml(ev.endTime)}</span>
-                  <span class="badge badge-${escapeHtml(ev.type)}">${escapeHtml(t(lang, `type_${ev.type}`))}</span>
-                </div>
-                <span class="pill">${escapeHtml(grpLabel)}</span>
-              </div>
-              <h3 class="card-title">${escapeHtml(pickLang(ev.title, lang))}</h3>
-              <div class="card-meta">${SVG.pin}<span>${escapeHtml(pickLang(ev.location, lang))}</span></div>
-              ${pubNotes ? `<div class="card-notes">${escapeHtml(pubNotes)}</div>` : ""}
-              ${
-                isEditor && ev.internalNotes
-                  ? `<div class="internal-notes">${SVG.lock} <strong>${escapeHtml(t(lang, "internalNotesLabel"))}:</strong> ${escapeHtml(ev.internalNotes)}</div>`
-                  : ""
-              }
-              ${
-                isEditor
-                  ? `<div class="card-actions">
-                      <button class="btn btn-sm" data-action="edit-event" data-id="${escapeHtml(ev.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
-                      <button class="btn btn-sm btn-danger" data-action="delete-event" data-id="${escapeHtml(ev.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
-                    </div>`
-                  : ""
-              }
-            </article>
-          `;
-        }
-        listHtml += `</div>`;
-      }
+      if (isEditor) document.getElementById("addEventBtn").addEventListener("click", () => openEventModal(null));
+      wirePdfZoomControls(container);
+      return;
     }
 
+    // Expanded Day Detail View (with dynamic spring transition + 1-line expandable cards)
+    if (selectedDay) {
+      const dayObj = DAYS.find((d) => d.date === selectedDay) || { date: selectedDay, img: "./assets/hero-f1-abudhabi.jpg" };
+      const dayEvents = allEvents.filter((e) => e.date === selectedDay);
+
+      container.innerHTML = `
+        <div class="day-detail-view">
+          <div class="day-detail-hero">
+            <img src="${dayObj.img}" alt="${escapeHtml(formatDayLabel(selectedDay, lang))}" />
+            <div class="day-detail-hero-inner">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <button class="back-pill" id="backToDaysBtn" type="button">${SVG.back}<span>${escapeHtml(t(lang, "backToDays"))}</span></button>
+                ${isEditor ? `<button class="btn btn-primary btn-sm" id="addEventBtn" type="button">${escapeHtml(t(lang, "addEvent"))}</button>` : ""}
+              </div>
+              <div>
+                <div class="day-cover-date">${escapeHtml(formatDayLabel(selectedDay, lang))}</div>
+                <div class="day-cover-summary">${dayEvents.length} ${escapeHtml(dayEvents.length === 1 ? t(lang, "eventSingular") : t(lang, "eventsCount"))}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accord-list">
+            ${
+              dayEvents.length === 0
+                ? `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`
+                : dayEvents
+                    .map((ev) => {
+                      const grp = (appState.groups || []).find((g) => g.id === ev.groupId);
+                      const grpLabel = grp ? pickLang(grp.label, lang) : ev.groupId;
+                      const pubNotes = pickLang(ev.publicNotes, lang);
+                      return `
+                        <article class="accord-card">
+                          <button class="accord-summary" type="button">
+                            <span class="accord-key">${escapeHtml(ev.startTime)}</span>
+                            <span class="accord-title">${escapeHtml(pickLang(ev.title, lang))}</span>
+                            ${SVG.chevron}
+                          </button>
+                          <div class="accord-body-wrap">
+                            <div class="accord-body-inner">
+                              <div class="accord-body">
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+                                  <span class="badge badge-${escapeHtml(ev.type)}">${escapeHtml(t(lang, `type_${ev.type}`))}</span>
+                                  <span class="pill">${escapeHtml(ev.startTime)} – ${escapeHtml(ev.endTime)}</span>
+                                  <span class="pill">${escapeHtml(grpLabel)}</span>
+                                </div>
+                                <div class="card-meta">${SVG.pin}<span>${escapeHtml(pickLang(ev.location, lang))}</span></div>
+                                ${pubNotes ? `<div class="card-notes">${escapeHtml(pubNotes)}</div>` : ""}
+                                ${
+                                  isEditor && ev.internalNotes
+                                    ? `<div class="internal-notes">${SVG.lock}<span><strong>${escapeHtml(t(lang, "internalNotesLabel"))}:</strong> ${escapeHtml(ev.internalNotes)}</span></div>`
+                                    : ""
+                                }
+                                ${
+                                  isEditor
+                                    ? `<div class="card-actions">
+                                        <button class="btn btn-sm" data-action="edit-event" data-id="${escapeHtml(ev.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                                        <button class="btn btn-sm btn-danger" data-action="delete-event" data-id="${escapeHtml(ev.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                                      </div>`
+                                    : ""
+                                }
+                              </div>
+                            </div>
+                          </div>
+                        </article>
+                      `;
+                    })
+                    .join("")
+            }
+          </div>
+        </div>
+      `;
+
+      document.getElementById("backToDaysBtn").addEventListener("click", () => {
+        selectedDay = null;
+        renderMain();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      if (isEditor) {
+        document.getElementById("addEventBtn").addEventListener("click", () => openEventModal({ date: selectedDay }));
+      }
+      wireAccordions(container);
+      return;
+    }
+
+    // Main Scroll: Visual Days Stack ONLY (1 image per day, click to dynamically expand)
+    const todayStr = getAbuDhabiTodayStr();
     container.innerHTML = `
-      <div class="view-toolbar">
-        <div class="pill">${escapeHtml(appState.trip.hotel.name)} · ${escapeHtml(appState.trip.hotel.emergencyPhone)}</div>
-        ${isEditor ? `<button class="btn btn-primary btn-sm" id="addEventBtn" type="button">${escapeHtml(t(lang, "addEvent"))}</button>` : ""}
+      ${
+        isEditor
+          ? `<div class="section-bar"><h2 class="section-title">${escapeHtml(t(lang, "tabSchedule"))}</h2><button class="btn btn-primary btn-sm" id="addEventBtn" type="button">${escapeHtml(t(lang, "addEvent"))}</button></div>`
+          : ""
+      }
+      <div class="days-stack">
+        ${DAYS.map((dObj) => {
+          const dayItems = allEvents.filter((e) => e.date === dObj.date);
+          const isPast = dObj.date < todayStr;
+          const summary = dayItems.map((e) => pickLang(e.title, lang)).slice(0, 2).join(" · ") || "—";
+          const countLabel = isPast
+            ? t(lang, "dayPassed")
+            : `${dayItems.length} ${dayItems.length === 1 ? t(lang, "eventSingular") : t(lang, "eventsCount")}`;
+          return `
+            <button class="day-cover-card ${isPast ? "day-cover-card--past" : ""}" data-open-day="${dObj.date}" type="button">
+              <img class="day-cover-img" src="${dObj.img}" alt="${escapeHtml(formatDayLabel(dObj.date, lang))}" loading="lazy" />
+              <div class="day-cover-overlay"></div>
+              <div class="day-cover-body">
+                <div class="day-cover-top">
+                  <span class="day-cover-date">${escapeHtml(formatDayLabel(dObj.date, lang))}</span>
+                  <span class="day-cover-count">${escapeHtml(countLabel)}</span>
+                </div>
+                ${!isPast ? `<p class="day-cover-summary">${escapeHtml(summary)}</p>` : ""}
+              </div>
+            </button>
+          `;
+        }).join("")}
       </div>
-      ${dayPillsHtml}
-      <div class="filters-bar">
-        <select class="select" id="filterType">
-          <option value="all">${escapeHtml(t(lang, "allTypes"))}</option>
-          ${typeOptions}
-        </select>
-        <select class="select" id="filterGroup">
-          <option value="all">${escapeHtml(t(lang, "allGroups"))}</option>
-          ${groupOptions}
-        </select>
-        <input class="input" id="filterQuery" type="search" value="${escapeHtml(filters.query)}" placeholder="${escapeHtml(t(lang, "searchPlaceholder"))}" />
-      </div>
-      ${listHtml}
     `;
 
-    container.querySelectorAll(".day-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        filters.day = btn.dataset.day;
+    container.querySelectorAll("[data-open-day]").forEach((card) => {
+      card.addEventListener("click", () => {
+        selectedDay = card.dataset.openDay;
         renderMain();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
-    });
-    document.getElementById("filterType").addEventListener("change", (e) => {
-      filters.type = e.target.value;
-      renderMain();
-    });
-    document.getElementById("filterGroup").addEventListener("change", (e) => {
-      filters.group = e.target.value;
-      renderMain();
-    });
-    document.getElementById("filterQuery").addEventListener("input", (e) => {
-      filters.query = e.target.value;
-      renderMain();
     });
     if (isEditor) {
       document.getElementById("addEventBtn").addEventListener("click", () => openEventModal(null));
     }
-    if (filters.viewMode === "list") {
-      wirePdfZoomControls(container);
-    }
+    observeScrollReveal(container);
   }
 
   function renderPassesTab(container) {
     const passes = appState.passes || [];
     container.innerHTML = `
-      <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+      <div class="section-bar">
+        <h2 class="section-title">${escapeHtml(t(lang, "tabPasses"))}</h2>
         ${isEditor ? `<button class="btn btn-primary btn-sm" id="addPassBtn" type="button">${escapeHtml(t(lang, "addPass"))}</button>` : ""}
       </div>
-      <div class="cards-grid">
+      <div class="accord-list">
         ${passes
           .map((p) => {
             const logoSrc =
@@ -472,39 +524,44 @@
                 ? "./assets/badge-tagheuer-paddock.jpg"
                 : "";
             return `
-              <article class="card">
-                <div class="card-top">
-                  <div style="display:flex;align-items:center;gap:10px;">
-                    ${logoSrc ? `<img class="paddock-logo-lg" src="${logoSrc}" alt="${escapeHtml(t(lang, `pass_${p.category}`))}" />` : ""}
-                    <span class="badge badge-f1_paddock">${escapeHtml(t(lang, `pass_${p.category}`))}</span>
+              <article class="accord-card">
+                <button class="accord-summary" type="button">
+                  ${logoSrc ? `<img class="mini-logo" src="${logoSrc}" alt="" />` : `<span class="status-dot status-dot--${escapeHtml(p.status)}"></span>`}
+                  <span class="accord-title">${escapeHtml(pickLang(p.title, lang))}</span>
+                  ${SVG.chevron}
+                </button>
+                <div class="accord-body-wrap">
+                  <div class="accord-body-inner">
+                    <div class="accord-body">
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                        <span class="badge badge-f1_paddock">${escapeHtml(t(lang, `pass_${p.category}`))}</span>
+                        <span class="badge badge-${escapeHtml(p.status)}">${escapeHtml(t(lang, `status_${p.status}`))}</span>
+                      </div>
+                      <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.55;">
+                        <strong>${escapeHtml(t(lang, "group"))}:</strong> ${escapeHtml(pickLang(p.holderGroup, lang))}<br/>
+                        <strong>${escapeHtml(t(lang, "gate"))}:</strong> ${escapeHtml(p.accessGate)}<br/>
+                        <strong>${escapeHtml(t(lang, "dressCode"))}:</strong> ${escapeHtml(pickLang(p.dressCode, lang))}
+                      </div>
+                      ${pickLang(p.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(p.notes, lang))}</div>` : ""}
+                      ${
+                        isEditor
+                          ? `<div class="card-actions">
+                              <button class="btn btn-sm" data-action="edit-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                              <button class="btn btn-sm btn-danger" data-action="delete-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                            </div>`
+                          : ""
+                      }
+                    </div>
                   </div>
-                  <span class="badge badge-${escapeHtml(p.status)}">${escapeHtml(t(lang, `status_${p.status}`))}</span>
                 </div>
-                <h3 class="card-title">${escapeHtml(pickLang(p.title, lang))}</h3>
-                <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.55;">
-                  <strong>${escapeHtml(t(lang, "group"))}:</strong> ${escapeHtml(pickLang(p.holderGroup, lang))}<br/>
-                  <strong>${escapeHtml(t(lang, "gate"))}:</strong> ${escapeHtml(p.accessGate)}<br/>
-                  <strong>${escapeHtml(t(lang, "dressCode"))}:</strong> ${escapeHtml(pickLang(p.dressCode, lang))}
-                </div>
-                ${pickLang(p.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(p.notes, lang))}</div>` : ""}
-                ${
-                  isEditor
-                    ? `<div class="card-actions">
-                        <button class="btn btn-sm" data-action="edit-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
-                        <button class="btn btn-sm btn-danger" data-action="delete-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
-                      </div>`
-                    : ""
-                }
               </article>
             `;
           })
           .join("")}
       </div>
     `;
-
-    if (isEditor) {
-      document.getElementById("addPassBtn").addEventListener("click", () => openPassModal(null));
-    }
+    wireAccordions(container);
+    if (isEditor) document.getElementById("addPassBtn").addEventListener("click", () => openPassModal(null));
   }
 
   function renderRoomsTab(container) {
@@ -520,7 +577,7 @@
       })
       .sort((a, b) => a.room.localeCompare(b.room, undefined, { numeric: true }));
 
-    const roomsBody =
+    const body =
       rooms.length === 0
         ? `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`
         : filters.viewMode === "list"
@@ -550,25 +607,33 @@
               </tbody>
             </table>`
           )
-        : `<div class="cards-grid">
+        : `<div class="accord-list">
             ${rooms
               .map(
                 (r) => `
-                <article class="card">
-                  <div class="card-top">
-                    <span class="time-badge">${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(r.room)}</span>
-                    <span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(t(lang, `status_${r.status}`))}</span>
+                <article class="accord-card">
+                  <button class="accord-summary" type="button">
+                    <span class="accord-key">${escapeHtml(r.room)}</span>
+                    <span class="accord-title">${escapeHtml(pickLang(r.items, lang))}</span>
+                    <span class="status-dot status-dot--${escapeHtml(r.status)}"></span>
+                    ${SVG.chevron}
+                  </button>
+                  <div class="accord-body-wrap">
+                    <div class="accord-body-inner">
+                      <div class="accord-body">
+                        <span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(t(lang, `status_${r.status}`))}</span>
+                        ${pickLang(r.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(r.notes, lang))}</div>` : ""}
+                        ${
+                          isEditor
+                            ? `<div class="card-actions">
+                                <button class="btn btn-sm" data-action="edit-room" data-id="${escapeHtml(r.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                                <button class="btn btn-sm btn-danger" data-action="delete-room" data-id="${escapeHtml(r.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                              </div>`
+                            : ""
+                        }
+                      </div>
+                    </div>
                   </div>
-                  <h3 class="card-title">${escapeHtml(pickLang(r.items, lang))}</h3>
-                  ${pickLang(r.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(r.notes, lang))}</div>` : ""}
-                  ${
-                    isEditor
-                      ? `<div class="card-actions">
-                          <button class="btn btn-sm" data-action="edit-room" data-id="${escapeHtml(r.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
-                          <button class="btn btn-sm btn-danger" data-action="delete-room" data-id="${escapeHtml(r.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
-                        </div>`
-                      : ""
-                  }
                 </article>
               `
               )
@@ -576,19 +641,20 @@
           </div>`;
 
     container.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-        <div class="filters-bar" style="flex:1;margin:0;">
-          <input class="input" id="roomSearchInput" type="search" value="${escapeHtml(filters.roomQuery)}" placeholder="${escapeHtml(t(lang, "roomPlaceholder"))}" />
-          <select class="select" id="roomStatusFilter">
-            <option value="all">${escapeHtml(t(lang, "allStatuses"))}</option>
-            <option value="pending" ${filters.roomStatus === "pending" ? "selected" : ""}>${escapeHtml(t(lang, "status_pending"))}</option>
-            <option value="confirmed" ${filters.roomStatus === "confirmed" ? "selected" : ""}>${escapeHtml(t(lang, "status_confirmed"))}</option>
-            <option value="delivered" ${filters.roomStatus === "delivered" ? "selected" : ""}>${escapeHtml(t(lang, "status_delivered"))}</option>
-          </select>
-        </div>
+      <div class="section-bar">
+        <h2 class="section-title">${escapeHtml(t(lang, "tabRooms"))}</h2>
         ${isEditor ? `<button class="btn btn-primary btn-sm" id="addRoomBtn" type="button">${escapeHtml(t(lang, "addRoomService"))}</button>` : ""}
       </div>
-      ${roomsBody}
+      <div class="filters-bar">
+        <input class="input" id="roomSearchInput" type="search" value="${escapeHtml(filters.roomQuery)}" placeholder="${escapeHtml(t(lang, "roomPlaceholder"))}" />
+        <select class="select" id="roomStatusFilter">
+          <option value="all">${escapeHtml(t(lang, "allStatuses"))}</option>
+          <option value="pending" ${filters.roomStatus === "pending" ? "selected" : ""}>${escapeHtml(t(lang, "status_pending"))}</option>
+          <option value="confirmed" ${filters.roomStatus === "confirmed" ? "selected" : ""}>${escapeHtml(t(lang, "status_confirmed"))}</option>
+          <option value="delivered" ${filters.roomStatus === "delivered" ? "selected" : ""}>${escapeHtml(t(lang, "status_delivered"))}</option>
+        </select>
+      </div>
+      ${body}
     `;
 
     document.getElementById("roomSearchInput").addEventListener("input", (e) => {
@@ -599,12 +665,9 @@
       filters.roomStatus = e.target.value;
       renderMain();
     });
-    if (isEditor) {
-      document.getElementById("addRoomBtn").addEventListener("click", () => openRoomModal(null));
-    }
-    if (filters.viewMode === "list") {
-      wirePdfZoomControls(container);
-    }
+    if (isEditor) document.getElementById("addRoomBtn").addEventListener("click", () => openRoomModal(null));
+    if (filters.viewMode === "list") wirePdfZoomControls(container);
+    else wireAccordions(container);
   }
 
   function renderContactsTab(container) {
@@ -618,7 +681,7 @@
       return hay.includes(q);
     });
 
-    const contactsBody =
+    const body =
       contacts.length === 0
         ? `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`
         : filters.viewMode === "list"
@@ -652,31 +715,39 @@
               </tbody>
             </table>`
           )
-        : `<div class="cards-grid">
+        : `<div class="accord-list">
             ${contacts
               .map((c) => {
                 const cleanDigits = String(c.phone || "").replace(/[^0-9+]/g, "");
                 const waDigits = cleanDigits.replace(/^\+/, "");
                 return `
-                  <article class="card">
-                    <div class="card-top">
-                      <h3 class="card-title" style="margin:0;">${escapeHtml(c.name)}</h3>
-                      ${c.room ? `<span class="time-badge">${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(c.room)}</span>` : ""}
+                  <article class="accord-card">
+                    <button class="accord-summary" type="button">
+                      ${renderPaddockMiniLogos(c.passType)}
+                      <span class="accord-title">${escapeHtml(c.name)}</span>
+                      ${c.room ? `<span class="accord-key" style="min-width:auto;font-size:0.82rem;">${escapeHtml(c.room)}</span>` : ""}
+                      ${SVG.chevron}
+                    </button>
+                    <div class="accord-body-wrap">
+                      <div class="accord-body-inner">
+                        <div class="accord-body">
+                          <div style="color:var(--text-muted);margin-bottom:6px;">${escapeHtml(pickLang(c.role, lang))}</div>
+                          ${renderPaddockBadges(c.passType)}
+                          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                            <a class="phone-link" href="tel:${escapeHtml(cleanDigits)}">${SVG.phone}<span>${escapeHtml(c.phone)}</span></a>
+                            ${waDigits ? `<a class="phone-link" href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer">${SVG.chat}<span>${escapeHtml(t(lang, "whatsappNow"))}</span></a>` : ""}
+                          </div>
+                          ${
+                            isEditor
+                              ? `<div class="card-actions">
+                                  <button class="btn btn-sm" data-action="edit-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                                  <button class="btn btn-sm btn-danger" data-action="delete-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                                </div>`
+                              : ""
+                          }
+                        </div>
+                      </div>
                     </div>
-                    <div class="card-meta" style="margin-top:4px;">${escapeHtml(pickLang(c.role, lang))}</div>
-                    ${renderPaddockBadges(c.passType)}
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                      <a class="phone-link" href="tel:${escapeHtml(cleanDigits)}">${SVG.phone}<span>${escapeHtml(c.phone)}</span></a>
-                      ${waDigits ? `<a class="phone-link" href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer">${SVG.chat}<span>${escapeHtml(t(lang, "whatsappNow"))}</span></a>` : ""}
-                    </div>
-                    ${
-                      isEditor
-                        ? `<div class="card-actions">
-                            <button class="btn btn-sm" data-action="edit-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
-                            <button class="btn btn-sm btn-danger" data-action="delete-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
-                          </div>`
-                        : ""
-                    }
                   </article>
                 `;
               })
@@ -684,18 +755,19 @@
           </div>`;
 
     container.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-        <div class="filters-bar" style="flex:1;margin:0;">
-          <input class="input" id="contactSearchInput" type="search" value="${escapeHtml(filters.contactQuery)}" placeholder="${escapeHtml(t(lang, "contactSearchPlaceholder"))}" />
-          <select class="select" id="contactPaddockFilter">
-            <option value="all">${escapeHtml(t(lang, "allPaddocks"))}</option>
-            <option value="mercedes_paddock" ${filters.contactPaddock === "mercedes_paddock" ? "selected" : ""}>${escapeHtml(t(lang, "pass_mercedes_paddock"))}</option>
-            <option value="tag_heuer" ${filters.contactPaddock === "tag_heuer" ? "selected" : ""}>${escapeHtml(t(lang, "pass_tag_heuer"))}</option>
-          </select>
-        </div>
+      <div class="section-bar">
+        <h2 class="section-title">${escapeHtml(t(lang, "tabContacts"))}</h2>
         ${isEditor ? `<button class="btn btn-primary btn-sm" id="addContactBtn" type="button">${escapeHtml(t(lang, "addContact"))}</button>` : ""}
       </div>
-      ${contactsBody}
+      <div class="filters-bar">
+        <input class="input" id="contactSearchInput" type="search" value="${escapeHtml(filters.contactQuery)}" placeholder="${escapeHtml(t(lang, "contactSearchPlaceholder"))}" />
+        <select class="select" id="contactPaddockFilter">
+          <option value="all">${escapeHtml(t(lang, "allPaddocks"))}</option>
+          <option value="mercedes_paddock" ${filters.contactPaddock === "mercedes_paddock" ? "selected" : ""}>${escapeHtml(t(lang, "pass_mercedes_paddock"))}</option>
+          <option value="tag_heuer" ${filters.contactPaddock === "tag_heuer" ? "selected" : ""}>${escapeHtml(t(lang, "pass_tag_heuer"))}</option>
+        </select>
+      </div>
+      ${body}
     `;
 
     document.getElementById("contactSearchInput").addEventListener("input", (e) => {
@@ -706,17 +778,14 @@
       filters.contactPaddock = e.target.value;
       renderMain();
     });
-    if (isEditor) {
-      document.getElementById("addContactBtn").addEventListener("click", () => openContactModal(null));
-    }
-    if (filters.viewMode === "list") {
-      wirePdfZoomControls(container);
-    }
+    if (isEditor) document.getElementById("addContactBtn").addEventListener("click", () => openContactModal(null));
+    if (filters.viewMode === "list") wirePdfZoomControls(container);
+    else wireAccordions(container);
   }
 
   function renderPrintTab(container) {
     const dayOptions = DAYS
-      .map((d) => `<option value="${d}" ${filters.printDay === d ? "selected" : ""}>${escapeHtml(formatDayLabel(d, lang))} (${d})</option>`)
+      .map((d) => `<option value="${d.date}" ${filters.printDay === d.date ? "selected" : ""}>${escapeHtml(formatDayLabel(d.date, lang))} (${d.date})</option>`)
       .join("");
 
     const previewHtml = buildPrintBodyHtml(appState, {
@@ -726,9 +795,10 @@
     });
 
     container.innerHTML = `
+      <div class="section-bar">
+        <h2 class="section-title">${escapeHtml(t(lang, "tabPrint"))}</h2>
+      </div>
       <section class="card" style="margin-bottom:14px;">
-        <h3 style="margin:0 0 6px;">${escapeHtml(t(lang, "printTitle"))}</h3>
-        <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 14px;">${escapeHtml(t(lang, "printSubtitle"))}</p>
         <div class="filters-bar">
           <div>
             <label class="field-label">${escapeHtml(t(lang, "printScope"))}</label>
@@ -751,14 +821,10 @@
             </select>
           </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn btn-primary" id="doPrintBtn" type="button">${escapeHtml(t(lang, "generatePrint"))}</button>
-        </div>
+        <button class="btn btn-primary" id="doPrintBtn" type="button">${escapeHtml(t(lang, "generatePrint"))}</button>
       </section>
 
-      <div id="inlinePrintPreview">
-        ${buildPdfZoomShell(pickLang(appState.trip.title, lang), t(lang, `scope${filters.printScope.charAt(0).toUpperCase() + filters.printScope.slice(1)}`), previewHtml)}
-      </div>
+      ${buildPdfZoomShell(pickLang(appState.trip.title, lang), t(lang, `scope${filters.printScope.charAt(0).toUpperCase() + filters.printScope.slice(1)}`), previewHtml)}
     `;
 
     wirePdfZoomControls(container);
@@ -811,27 +877,30 @@
   function openEventModal(existing) {
     const modal = document.getElementById("crudModal");
     const form = document.getElementById("crudForm");
-    document.getElementById("crudModalTitle").textContent = existing ? t(lang, "edit") : t(lang, "addEvent");
+    const isReal = existing && existing.id;
+    document.getElementById("crudModalTitle").textContent = isReal ? t(lang, "edit") : t(lang, "addEvent");
 
-    const ev = existing || {
-      id: `evt-${Date.now()}`,
-      date: DAYS[0],
-      startTime: "10:00",
-      endTime: "12:00",
-      type: "joint",
-      groupId: "all",
-      title: { es: "", en: "" },
-      location: { es: "", en: "" },
-      publicNotes: { es: "", en: "" },
-      internalNotes: ""
-    };
+    const ev = isReal
+      ? existing
+      : {
+          id: `evt-${Date.now()}`,
+          date: (existing && existing.date) || DAYS[0].date,
+          startTime: "10:00",
+          endTime: "12:00",
+          type: "joint",
+          groupId: "all",
+          title: { es: "", en: "" },
+          location: { es: "", en: "" },
+          publicNotes: { es: "", en: "" },
+          internalNotes: ""
+        };
 
     form.innerHTML = `
       <div class="form-row-2">
         <div>
           <label class="field-label">${t(lang, "date")}</label>
           <select class="select" name="date">
-            ${DAYS.map((d) => `<option value="${d}" ${ev.date === d ? "selected" : ""}>${d}</option>`).join("")}
+            ${DAYS.map((d) => `<option value="${d.date}" ${ev.date === d.date ? "selected" : ""}>${d.date}</option>`).join("")}
           </select>
         </div>
         <div>
@@ -1087,18 +1156,38 @@
   // ---------- Event Listeners & Boot ----------
 
   function wireGlobalEvents() {
-    // Contextual menu toggle & outside-click close
+    window.addEventListener("scroll", () => {
+      document.getElementById("stickyNav").classList.toggle("scrolled", window.scrollY > 8);
+    }, { passive: true });
+
+    document.getElementById("brandHomeBtn").addEventListener("click", () => {
+      activeTab = "schedule";
+      selectedDay = null;
+      filters.viewMode = "cards";
+      setMenuOpen(false);
+      renderMain();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
     document.getElementById("menuToggleBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       setMenuOpen(!menuOpen);
     });
     document.addEventListener("click", (e) => {
-      if (menuOpen && !e.target.closest(".menu-wrap")) {
-        setMenuOpen(false);
-      }
+      if (menuOpen && !e.target.closest(".menu-wrap")) setMenuOpen(false);
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && menuOpen) setMenuOpen(false);
+    });
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        if (activeTab === "schedule") selectedDay = null;
+        setMenuOpen(false);
+        renderMain();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     });
 
     document.getElementById("menuViewCardsBtn").addEventListener("click", () => {
@@ -1132,13 +1221,6 @@
       renderMain();
     });
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tab;
-        renderMain();
-      });
-    });
-
     document.getElementById("syncBtn").addEventListener("click", async () => {
       setMenuOpen(false);
       showToast(t(lang, "syncing"));
@@ -1161,7 +1243,6 @@
       }
     });
 
-    // Editor PIN modal
     const pinModal = document.getElementById("pinModal");
     document.getElementById("editorToggleBtn").addEventListener("click", () => {
       setMenuOpen(false);
@@ -1181,9 +1262,7 @@
       document.getElementById("pinInput").focus();
     });
 
-    document.getElementById("pinCancelBtn").addEventListener("click", () => {
-      pinModal.classList.add("hidden");
-    });
+    document.getElementById("pinCancelBtn").addEventListener("click", () => pinModal.classList.add("hidden"));
 
     document.getElementById("pinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1211,7 +1290,6 @@
       }
     });
 
-    // Editor-only Guest QR modal
     const qrModal = document.getElementById("qrModal");
     function renderEditorQrModal() {
       const publicUrl = getDefaultPublicUrl();
@@ -1255,11 +1333,8 @@
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById("qrCloseBtn").addEventListener("click", () => {
-      qrModal.classList.add("hidden");
-    });
+    document.getElementById("qrCloseBtn").addEventListener("click", () => qrModal.classList.add("hidden"));
 
-    // Editor JSON Export / Copy / Import / Reset / Clear
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       setMenuOpen(false);
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
@@ -1319,7 +1394,6 @@
       showToast(t(lang, "clearedExamples"));
     });
 
-    // GitHub Publish modal
     const pubModal = document.getElementById("publishModal");
     function refreshPublishModalFields() {
       const hasEnc = Boolean(appState.meta && appState.meta.encryptedPublishToken);
@@ -1437,7 +1511,6 @@
       }
     });
 
-    // Delegated edit/delete actions inside mainView
     document.getElementById("mainView").addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-action]");
       if (!btn || !isEditor) return;

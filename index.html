@@ -4,97 +4,82 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05080f" />
-  <title>Granada – Abu Dhabi 2026 | F1 Paddock Club</title>
+  <title>F1 MACHACA · Abu Dhabi 2026</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
-  <div class="app-shell no-print">
-    <!-- Minimal Glass Hero Header with Contextual Menu -->
-    <header class="hero-banner">
-      <div class="hero-bg"></div>
-      <!-- Minimal Yas Marina Circuit neon outline accent -->
-      <svg class="yas-circuit-svg" viewBox="0 0 220 110" fill="none" aria-hidden="true">
-        <path d="M22 76 L58 26 L98 20 L134 38 L188 28 L204 52 L176 74 L142 64 L112 88 L56 90 Z"
-              stroke="#00d2be" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-      </svg>
+  <!-- Sticky Glass Top Navigation Bar (always visible on scroll) -->
+  <header class="sticky-nav no-print" id="stickyNav">
+    <div class="sticky-nav-inner">
+      <button class="brand-btn" id="brandHomeBtn" type="button" aria-label="F1 MACHACA Home">
+        <img class="brand-logo" src="./assets/logo-f1-machaca.jpg" alt="F1 MACHACA" />
+      </button>
 
-      <div class="hero-content">
-        <div class="topbar-row">
-          <div>
-            <div class="kicker" id="appKicker"></div>
-            <h1 class="app-title" id="appTitle">Granada – Abu Dabi</h1>
-            <p class="app-subtitle" id="appSubtitle"></p>
+      <div class="menu-wrap">
+        <button class="menu-trigger" id="menuToggleBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="editor-dot hidden" id="menuEditorDot"></span>
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <span id="menuBtnLabel">Menú</span>
+        </button>
+
+        <!-- Frosted Glass Contextual Menu (all navigation + prefs + admin-only info) -->
+        <div class="context-menu hidden" id="contextMenu" role="menu">
+          <div class="context-section">
+            <div class="context-label" id="menuNavLabel"></div>
+            <button class="context-item nav-item active" data-tab="schedule" type="button"></button>
+            <button class="context-item nav-item" data-tab="passes" type="button"></button>
+            <button class="context-item nav-item" data-tab="rooms" type="button"></button>
+            <button class="context-item nav-item" data-tab="contacts" type="button"></button>
+            <button class="context-item nav-item" data-tab="print" type="button"></button>
           </div>
 
-          <!-- Single Contextual Menu Trigger -->
-          <div class="menu-wrap">
-            <button class="menu-trigger" id="menuToggleBtn" type="button" aria-haspopup="true" aria-expanded="false">
-              <span class="editor-dot hidden" id="menuEditorDot"></span>
-              <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-              <span id="menuBtnLabel">Menu</span>
-            </button>
-
-            <!-- Frosted Glass Contextual Menu -->
-            <div class="context-menu hidden" id="contextMenu" role="menu">
-              <div class="context-section">
-                <div class="context-label" id="menuPrefsLabel"></div>
-                <div class="context-row">
-                  <button class="seg-btn" id="menuViewCardsBtn" type="button"></button>
-                  <button class="seg-btn" id="menuViewListBtn" type="button"></button>
-                </div>
-                <div class="context-row">
-                  <button class="seg-btn" id="langToggleBtn" type="button">ES / EN</button>
-                  <button class="seg-btn" id="themeToggleBtn" type="button"></button>
-                  <button class="seg-btn" id="fontToggleBtn" type="button">A</button>
-                </div>
-              </div>
-
-              <div class="context-section">
-                <button class="context-item accent" id="syncBtn" type="button"></button>
-                <button class="context-item" id="editorToggleBtn" type="button"></button>
-              </div>
-
-              <!-- Editor-only Actions (shown only when PIN is unlocked) -->
-              <div class="context-section hidden" id="editorMenuSection">
-                <div class="context-label" id="menuEditorLabel"></div>
-                <button class="context-item accent" id="publishGithubBtn" type="button"></button>
-                <button class="context-item" id="copyGuestLinkBtn" type="button"></button>
-                <button class="context-item" id="editorQrBtn" type="button"></button>
-                <button class="context-item" id="exportJsonBtn" type="button"></button>
-                <button class="context-item" id="copyJsonBtn" type="button"></button>
-                <label class="context-item" style="cursor:pointer;">
-                  <span id="importJsonLabel"></span>
-                  <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
-                </label>
-                <button class="context-item" id="resetServerBtn" type="button"></button>
-                <button class="context-item danger" id="clearExamplesBtn" type="button"></button>
-              </div>
+          <div class="context-section">
+            <div class="context-label" id="menuPrefsLabel"></div>
+            <div class="context-row">
+              <button class="seg-btn" id="menuViewCardsBtn" type="button"></button>
+              <button class="seg-btn" id="menuViewListBtn" type="button"></button>
+            </div>
+            <div class="context-row">
+              <button class="seg-btn" id="langToggleBtn" type="button">ES / EN</button>
+              <button class="seg-btn" id="themeToggleBtn" type="button"></button>
+              <button class="seg-btn" id="fontToggleBtn" type="button">A</button>
             </div>
           </div>
-        </div>
 
-        <div class="hero-meta-strip">
-          <span class="pill" id="networkPill">
-            <span class="dot" id="networkDot"></span>
-            <span id="networkText"></span>
-          </span>
-          <span id="lastSyncText"></span>
+          <div class="context-section">
+            <button class="context-item accent" id="syncBtn" type="button"></button>
+            <button class="context-item" id="editorToggleBtn" type="button"></button>
+          </div>
+
+          <!-- Admin-Only Info & Operational Status -->
+          <div class="context-section hidden" id="adminInfoSection">
+            <div class="context-label" id="menuInfoLabel"></div>
+            <div class="admin-info-box" id="adminInfoBox"></div>
+          </div>
+
+          <!-- Editor-only Actions -->
+          <div class="context-section hidden" id="editorMenuSection">
+            <div class="context-label" id="menuEditorLabel"></div>
+            <button class="context-item accent" id="publishGithubBtn" type="button"></button>
+            <button class="context-item" id="copyGuestLinkBtn" type="button"></button>
+            <button class="context-item" id="editorQrBtn" type="button"></button>
+            <button class="context-item" id="exportJsonBtn" type="button"></button>
+            <button class="context-item" id="copyJsonBtn" type="button"></button>
+            <label class="context-item" style="cursor:pointer;">
+              <span id="importJsonLabel"></span>
+              <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+            </label>
+            <button class="context-item" id="resetServerBtn" type="button"></button>
+            <button class="context-item danger" id="clearExamplesBtn" type="button"></button>
+          </div>
         </div>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- Minimal Glass Navigation Tabs -->
-    <nav class="tabs" aria-label="Main navigation">
-      <button class="tab-btn active" data-tab="schedule" type="button"></button>
-      <button class="tab-btn" data-tab="passes" type="button"></button>
-      <button class="tab-btn" data-tab="rooms" type="button"></button>
-      <button class="tab-btn" data-tab="contacts" type="button"></button>
-      <button class="tab-btn" data-tab="print" type="button"></button>
-    </nav>
-
-    <!-- Main Dynamic View -->
+  <div class="app-shell no-print">
     <main id="mainView"></main>
   </div>
 
