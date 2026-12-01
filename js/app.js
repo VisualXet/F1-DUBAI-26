@@ -293,7 +293,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v10</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v11</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -391,7 +391,7 @@
                 <button class="back-pill" id="backToDaysBtn" type="button">${SVG.back}<span>${escapeHtml(t(lang, "backToDays"))}</span></button>
                 ${isEditor ? `<button class="btn btn-primary btn-sm" id="addEventBtn" type="button">${escapeHtml(t(lang, "addEvent"))}</button>` : ""}
               </div>
-              <div>
+              <div class="day-detail-title-anim">
                 <div class="day-cover-date">${escapeHtml(formatDayLabel(selectedDay, lang))}</div>
                 <div class="day-cover-summary">${dayEvents.length} ${escapeHtml(dayEvents.length === 1 ? t(lang, "eventSingular") : t(lang, "eventsCount"))}</div>
               </div>
@@ -403,12 +403,12 @@
               dayEvents.length === 0
                 ? `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`
                 : dayEvents
-                    .map((ev) => {
+                    .map((ev, idx) => {
                       const grp = (appState.groups || []).find((g) => g.id === ev.groupId);
                       const grpLabel = grp ? pickLang(grp.label, lang) : ev.groupId;
                       const pubNotes = pickLang(ev.publicNotes, lang);
                       return `
-                        <article class="accord-card">
+                        <article class="accord-card stagger-in" style="animation-delay:${180 + idx * 65}ms;">
                           <button class="accord-summary" type="button">
                             <span class="accord-key">${escapeHtml(ev.startTime)}</span>
                             <span class="accord-title">${escapeHtml(pickLang(ev.title, lang))}</span>
@@ -450,9 +450,13 @@
       `;
 
       document.getElementById("backToDaysBtn").addEventListener("click", () => {
-        selectedDay = null;
-        renderMain();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        const view = container.querySelector(".day-detail-view");
+        if (view) view.classList.add("exiting");
+        setTimeout(() => {
+          selectedDay = null;
+          renderMain();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 220);
       });
       if (isEditor) {
         document.getElementById("addEventBtn").addEventListener("click", () => openEventModal({ date: selectedDay }));
@@ -496,9 +500,7 @@
 
     container.querySelectorAll("[data-open-day]").forEach((card) => {
       card.addEventListener("click", () => {
-        selectedDay = card.dataset.openDay;
-        renderMain();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        openDayCinematically(card.dataset.openDay, card);
       });
     });
     if (isEditor) {
@@ -1552,7 +1554,76 @@
     window.addEventListener("offline", updateHeaderAndChrome);
   }
 
+  function openDayCinematically(dayDate, sourceCard) {
+    const srcRect = sourceCard ? sourceCard.getBoundingClientRect() : null;
+    const dayObj = DAYS.find((d) => d.date === dayDate) || { date: dayDate, img: "./assets/hero-f1-abudhabi.jpg" };
+
+    // Build full-screen cinematic speed streaks + FLIP hero morph layer
+    const layer = document.createElement("div");
+    layer.className = "cinema-transition-layer";
+    layer.innerHTML = `
+      <div class="cinema-streak cinema-streak--red"></div>
+      <div class="cinema-streak cinema-streak--teal"></div>
+    `;
+
+    let clone = null;
+    if (srcRect) {
+      clone = document.createElement("div");
+      clone.className = "cinema-hero-clone";
+      clone.style.top = `${srcRect.top}px`;
+      clone.style.left = `${srcRect.left}px`;
+      clone.style.width = `${srcRect.width}px`;
+      clone.style.height = `${srcRect.height}px`;
+      clone.innerHTML = `<img src="${dayObj.img}" alt="" />`;
+      layer.appendChild(clone);
+    }
+    document.body.appendChild(layer);
+
+    // Switch state & render target day detail immediately
+    selectedDay = dayDate;
+    renderMain();
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    const targetHero = document.querySelector(".day-detail-hero");
+    if (clone && targetHero) {
+      const dstRect = targetHero.getBoundingClientRect();
+      targetHero.style.visibility = "hidden";
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          clone.classList.add("morph-end");
+          clone.style.top = `${dstRect.top}px`;
+          clone.style.left = `${dstRect.left}px`;
+          clone.style.width = `${dstRect.width}px`;
+          clone.style.height = `${dstRect.height}px`;
+          clone.style.opacity = "0";
+        });
+      });
+      setTimeout(() => {
+        targetHero.style.visibility = "visible";
+      }, 360);
+    }
+
+    setTimeout(() => {
+      layer.remove();
+    }, 680);
+  }
+
+  function runIntroSplash() {
+    const splash = document.getElementById("introSplash");
+    if (!splash) return;
+    let dismissed = false;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      splash.classList.add("intro-exit");
+      setTimeout(() => splash.remove(), 650);
+    };
+    splash.addEventListener("click", dismiss);
+    setTimeout(dismiss, 2350);
+  }
+
   async function boot() {
+    runIntroSplash();
     if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }

@@ -409,30 +409,238 @@ button, input, select, textarea {
   text-overflow: ellipsis;
 }
 
-/* Dynamic Day Detail Transition */
-.day-detail-view {
-  animation: dayExpandIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+/* =========================================================
+   CINEMATIC F1 PADDOCK CLUB LAUNCH INTRO SPLASH
+   ========================================================= */
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes dayExpandIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.intro-splash.intro-exit {
+  opacity: 0;
+  transform: scale(1.1);
+  pointer-events: none;
+}
+
+.intro-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #15151e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: circle(88px at 50% 50%);
+  animation: introIrisExpand 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+}
+
+@keyframes introIrisExpand {
+  0%   { clip-path: circle(88px at 50% 50%); }
+  100% { clip-path: circle(150% at 50% 50%); }
+}
+
+/* Vertical F1 halftone dot-matrix columns at top and bottom */
+.intro-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 36vh;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.22) 1.3px, transparent 1.3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 44px, transparent 44px 78px);
+  background-size: 7px 7px, 100% 100%;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.intro-dots--top {
+  top: 0;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+.intro-dots--bottom {
+  bottom: 0;
+  mask-image: linear-gradient(0deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* Twin F1 Racing Red vertical speed stripes shooting from top & bottom */
+.intro-stripes {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  height: calc(50vh - 76px);
+  pointer-events: none;
+}
+
+.intro-stripes span {
+  display: block;
+  width: 11px;
+  height: 100%;
+  background: #e10600;
+  box-shadow: 0 0 24px rgba(225, 6, 0, 0.55);
+}
+
+.intro-stripes--top {
+  top: 0;
+  transform: translate(-50%, -110%);
+  animation: stripeDropTop 0.55s cubic-bezier(0.16, 1, 0.3, 1) 1.15s forwards;
+}
+
+.intro-stripes--top span {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%);
+}
+
+.intro-stripes--bottom {
+  bottom: 0;
+  transform: translate(-50%, 110%);
+  animation: stripeRiseBottom 0.55s cubic-bezier(0.16, 1, 0.3, 1) 1.15s forwards;
+}
+
+.intro-stripes--bottom span {
+  clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 100%);
+}
+
+@keyframes stripeDropTop {
+  from { transform: translate(-50%, -110%); }
+  to   { transform: translate(-50%, 0); }
+}
+
+@keyframes stripeRiseBottom {
+  from { transform: translate(-50%, 110%); }
+  to   { transform: translate(-50%, 0); }
+}
+
+.intro-lockup {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 0 20px;
+  transform: scale(0.76);
+  animation: introLockupScale 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+}
+
+@keyframes introLockupScale {
+  from { transform: scale(0.76); }
+  to   { transform: scale(1.06); }
+}
+
+.intro-f1-mark {
+  width: 116px;
+  height: auto;
+  display: block;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 0 14px rgba(225, 6, 0, 0.45));
+}
+
+.intro-wordmark {
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.intro-submark {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: rgba(255, 255, 255, 0.72);
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   SPECTACULAR CINEMATIC DAY TRANSITIONS (FLIP + STREAKS + 3D)
+   ========================================================= */
+.cinema-transition-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cinema-streak {
+  position: absolute;
+  top: -20%;
+  left: -40%;
+  width: 65%;
+  height: 140%;
+  transform: skewX(-24deg) translateX(-120%);
+  animation: cinemaStreakSweep 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cinema-streak--red {
+  background: linear-gradient(90deg, transparent, rgba(225, 6, 0, 0.55), rgba(225, 6, 0, 0.9), transparent);
+}
+
+.cinema-streak--teal {
+  background: linear-gradient(90deg, transparent, rgba(0, 210, 190, 0.35), rgba(0, 210, 190, 0.75), transparent);
+  animation-delay: 0.06s;
+}
+
+@keyframes cinemaStreakSweep {
+  0%   { transform: skewX(-24deg) translateX(-110%); opacity: 0.95; }
+  100% { transform: skewX(-24deg) translateX(260%); opacity: 0; }
+}
+
+.cinema-hero-clone {
+  position: fixed;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  transition: top 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              left 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              width 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.25s ease 0.38s;
+}
+
+.cinema-hero-clone img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.08);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cinema-hero-clone.morph-end img {
+  transform: scale(1);
+}
+
+.day-detail-view {
+  perspective: 950px;
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.day-detail-view.exiting {
+  opacity: 0;
+  transform: scale(0.94) translateY(18px);
 }
 
 .day-detail-hero {
   position: relative;
-  height: 170px;
-  border-radius: 20px;
+  height: 205px;
+  border-radius: 22px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  margin-bottom: 14px;
-  box-shadow: var(--shadow);
+  border: 1px solid var(--border-accent);
+  margin-bottom: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
 .day-detail-hero img {
@@ -441,18 +649,72 @@ button, input, select, textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  animation: heroKenBurns 8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroKenBurns {
+  0%   { transform: scale(1.16); filter: brightness(1.18); }
+  100% { transform: scale(1.02); filter: brightness(1); }
+}
+
+.day-detail-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 20%, rgba(0, 210, 190, 0.32) 50%, transparent 80%);
+  transform: translateX(-120%);
+  animation: heroTelemetrySweep 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+  pointer-events: none;
+  z-index: 3;
+}
+
+@keyframes heroTelemetrySweep {
+  from { transform: translateX(-120%); }
+  to   { transform: translateX(130%); }
 }
 
 .day-detail-hero-inner {
   position: relative;
   z-index: 2;
   height: 100%;
-  padding: 14px 16px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: linear-gradient(180deg, rgba(4, 7, 13, 0.55) 0%, rgba(4, 7, 13, 0.88) 100%);
+  background: linear-gradient(180deg, rgba(4, 7, 13, 0.42) 0%, rgba(4, 7, 13, 0.9) 100%);
   color: #f4f7fb;
+}
+
+.day-detail-title-anim {
+  animation: titleSlide3D 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+@keyframes titleSlide3D {
+  from {
+    opacity: 0;
+    transform: translateY(22px) rotateX(18deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+.accord-card.stagger-in {
+  opacity: 0;
+  transform: translateY(26px) rotateX(10deg) scale(0.96);
+  animation: cardCascade3D 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cardCascade3D {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotateX(10deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0) scale(1);
+  }
 }
 
 .back-pill {
