@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b111e" />
+  <title>Granada – Abu Dabi 2026 | F1 &amp; Conciertos</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div class="app-shell no-print">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div>
+          <div class="kicker" id="appKicker"></div>
+          <h1 class="app-title" id="appTitle">Granada – Abu Dabi – Granada</h1>
+          <p class="app-subtitle" id="appSubtitle"></p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm" id="fontToggleBtn" type="button" title="Font size">A</button>
+          <button class="btn btn-sm" id="themeToggleBtn" type="button">☀️ / 🌙</button>
+          <button class="btn btn-sm" id="langToggleBtn" type="button">EN / ES</button>
+          <button class="btn btn-sm" id="editorToggleBtn" type="button"></button>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill" id="networkPill">
+            <span class="dot" id="networkDot"></span>
+            <span id="networkText"></span>
+          </span>
+          <span id="lastSyncText"></span>
+        </div>
+        <button class="btn btn-sm btn-primary" id="syncBtn" type="button"></button>
+      </div>
+    </header>
+
+    <!-- Editor Banner (only when unlocked) -->
+    <section class="editor-banner hidden" id="editorBanner">
+      <h3 id="editorBannerTitle"></h3>
+      <p id="editorBannerDesc"></p>
+      <div class="editor-toolbar">
+        <button class="btn btn-sm btn-primary" id="publishGithubBtn" type="button"></button>
+        <button class="btn btn-sm" id="copyGuestLinkBtn" type="button"></button>
+        <button class="btn btn-sm btn-gold" id="exportJsonBtn" type="button"></button>
+        <button class="btn btn-sm" id="copyJsonBtn" type="button"></button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          <span id="importJsonLabel"></span>
+          <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+        </label>
+        <button class="btn btn-sm" id="resetServerBtn" type="button"></button>
+        <button class="btn btn-sm btn-danger" id="clearExamplesBtn" type="button"></button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab-btn active" data-tab="schedule" type="button"></button>
+      <button class="tab-btn" data-tab="passes" type="button"></button>
+      <button class="tab-btn" data-tab="rooms" type="button"></button>
+      <button class="tab-btn" data-tab="contacts" type="button"></button>
+      <button class="tab-btn" data-tab="print" type="button"></button>
+    </nav>
+
+    <!-- Main Dynamic View -->
+    <main id="mainView"></main>
+  </div>
+
+  <!-- Printable Document Container -->
+  <div id="printArea"></div>
+
+  <!-- PIN Modal -->
+  <div class="modal-backdrop hidden" id="pinModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="pinModalTitle"></h3>
+      <p id="pinModalPrompt" style="font-size:13px;color:var(--text-muted);margin:0 0 10px;"></p>
+      <form id="pinForm" class="form-grid">
+        <input class="input" type="password" id="pinInput" autocomplete="off" required />
+        <div id="pinError" class="hidden" style="color:#fca5a5;font-size:12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" type="button" id="pinCancelBtn"></button>
+          <button class="btn btn-primary" type="submit" id="pinSubmitBtn"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generic Editor CRUD Modal -->
+  <div class="modal-backdrop hidden" id="crudModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="crudModalTitle"></h3>
+      <form id="crudForm" class="form-grid"></form>
+    </div>
+  </div>
+
+  <!-- GitHub Publish Modal (supports AES-256-GCM encrypted token or runtime-only token) -->
+  <div class="modal-backdrop hidden" id="publishModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="publishModalTitle"></h3>
+      <p id="publishModalDesc" style="font-size:12px;color:var(--text-muted);margin:0 0 10px;"></p>
+      <form id="publishForm" class="form-grid">
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" id="ghOwnerLabel"></label>
+            <input class="input" id="ghOwnerInput" value="VisualXet" placeholder="tu-usuario-github" required />
+          </div>
+          <div>
+            <label class="field-label" id="ghRepoLabel"></label>
+            <input class="input" id="ghRepoInput" value="F1-DUBAI-26" required />
+          </div>
+        </div>
+
+        <div id="encryptedPublishBox" class="hidden">
+          <label class="field-label" id="ghPassphraseLabel"></label>
+          <input class="input" type="password" id="ghPassphraseInput" autocomplete="off" />
+        </div>
+
+        <div id="rawTokenPublishBox">
+          <label class="field-label" id="ghTokenLabel"></label>
+          <input class="input" type="password" id="ghTokenInput" autocomplete="off" />
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
+          <button class="btn btn-sm" type="button" id="toggleSetupEncryptBtn"></button>
+          <div id="setupEncryptBox" class="hidden form-grid" style="margin-top:10px;">
+            <p id="setupEncryptDesc" style="font-size:12px;color:var(--text-muted);margin:0;"></p>
+            <input class="input" type="password" id="setupRawTokenInput" placeholder="ghp_..." autocomplete="off" />
+            <input class="input" type="password" id="setupPassphraseInput" autocomplete="off" />
+            <button class="btn btn-sm btn-gold" type="button" id="saveEncryptedTokenBtn"></button>
+          </div>
+        </div>
+
+        <div id="publishStatusMsg" class="hidden" style="font-size:12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" type="button" id="publishCancelBtn"></button>
+          <button class="btn btn-primary" type="submit" id="publishSubmitBtn"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script defer src="./js/default-state.js"></script>
+  <script defer src="./js/i18n.js"></script>
+  <script defer src="./js/qr.js"></script>
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/print.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>

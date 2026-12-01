@@ -1,0 +1,343 @@
+/**
+ * Bilingual dictionary (ES / EN) for Granada - Abu Dhabi 2026 PWA
+ */
+window.GAD26 = window.GAD26 || {};
+const I18N = {
+  es: {
+    appTag: "OPERATIVA DE VIAJE · 2–8 DIC 2026",
+    offlineReady: "Modo Offline activo",
+    online: "En línea",
+    offline: "Sin conexión",
+    lastSync: "Última actualización",
+    syncNow: "Comprobar actualizaciones",
+    syncing: "Sincronizando...",
+    syncSuccess: "Datos actualizados desde GitHub",
+    syncUpToDate: "Ya tienes la última versión",
+    syncError: "Sin conexión o error al comprobar GitHub (usando copia local)",
+    guestMode: "Vista Invitados",
+    editorMode: "Modo Editor",
+    unlockEditor: "Acceso Editores",
+    lockEditor: "Salir de Editor",
+    pinPrompt: "Introduce el PIN de editor (solo 2 editores autorizados):",
+    pinPlaceholder: "PIN",
+    pinInvalid: "PIN incorrecto",
+    unlock: "Desbloquear",
+    cancel: "Cancelar",
+
+    // Tabs
+    tabSchedule: "Agenda",
+    tabPasses: "F1 y Conciertos",
+    tabRooms: "Habitaciones",
+    tabContacts: "Teléfonos",
+    tabPrint: "Imprimir / QR",
+
+    themeLight: "☀️ Claro",
+    themeDark: "🌙 Oscuro",
+    fontNormal: "A",
+    fontLarge: "A+",
+    fontXLarge: "A++",
+    viewCards: "Tarjetas",
+    viewList: "Lista",
+    pastDayMark: "✓",
+    clearExamples: "Borrar ejemplos (empezar de cero)",
+    confirmClearExamples: "¿Seguro? Se borrarán TODOS los eventos, pases, habitaciones y teléfonos de ejemplo para empezar la agenda desde cero.",
+    clearedExamples: "Ejemplos borrados. Agenda lista para datos reales.",
+
+    contactSearchPlaceholder: "Buscar nombre, teléfono, habitación...",
+    addContact: "+ Añadir teléfono",
+    contactName: "Nombre",
+    contactPhone: "Teléfono (con prefijo, ej. +34...)",
+    contactRoleEs: "Rol / Nota (ES)",
+    contactRoleEn: "Rol / Nota (EN)",
+    callNow: "Llamar",
+    whatsappNow: "WhatsApp",
+
+    publishGithubBtn: "Publicar en GitHub (F1-DUBAI-26)",
+    publishModalTitle: "Publicar trip-state.json en GitHub",
+    publishModalDesc: "Usa el token cifrado con tu Clave de Publicación (recomendado para tu compañero) o pega un token en memoria.",
+    ghOwnerLabel: "Usuario de GitHub",
+    ghRepoLabel: "Repositorio",
+    ghPassphraseLabel: "Clave secreta de publicación (descifra el token solo en RAM)",
+    ghTokenLabel: "Token GitHub (solo en memoria)",
+    setupEncryptBtn: "🔐 Cifrar token para los 2 editores (AES-256)",
+    setupEncryptDesc: "Introduce tu token GitHub una sola vez y una Clave de Publicación fuerte (mín. 8 caracteres). Se guardará cifrado con AES-256-GCM.",
+    setupPassphrasePlaceholder: "Nueva clave secreta de publicación (mín. 8 caracteres)",
+    saveEncryptedTokenBtn: "Cifrar y guardar token",
+    encryptedSavedOk: "Token cifrado (AES-256-GCM). Tu compañero solo necesitará la Clave de Publicación.",
+    publishNow: "Subir ahora",
+    publishSuccess: "Publicado en GitHub correctamente",
+    publishError: "Error al publicar en GitHub",
+
+    // Filters
+    allDays: "Todos los días",
+    allTypes: "Todos los tipos",
+    allGroups: "Todos los grupos",
+    searchPlaceholder: "Buscar actividad, lugar, nota...",
+    noResults: "No hay elementos que coincidan con los filtros.",
+
+    // Event types
+    type_joint: "Conjunto",
+    type_free: "Por libre / Subgrupo",
+    type_transfer: "Traslado",
+    type_f1_paddock: "F1 Paddock",
+    type_concert: "Concierto",
+
+    // Passes
+    pass_mercedes_paddock: "Paddock Club Mercedes",
+    pass_tag_heuer: "TAG Heuer",
+    pass_concert: "Concierto",
+    gate: "Acceso",
+    dressCode: "Vestimenta",
+    group: "Grupo",
+    status_confirmed: "Confirmado",
+    status_pending: "Pendiente",
+    status_distributed: "Entregado",
+    status_delivered: "Entregado",
+
+    // Rooms
+    roomNumber: "Habitación",
+    roomPlaceholder: "Buscar habitación o petición (ej. 222, agua...)",
+    addRoomService: "+ Nueva petición",
+    allStatuses: "Todos los estados",
+    itemsLabel: "Petición / Artículos",
+    notesLabel: "Notas",
+    internalNotesLabel: "Notas internas (solo editores)",
+
+    // Editor actions
+    addEvent: "+ Añadir evento",
+    addPass: "+ Añadir pase",
+    edit: "Editar",
+    delete: "Eliminar",
+    save: "Guardar",
+    confirmDelete: "¿Eliminar este elemento?",
+    editorBannerTitle: "Panel de Edición Activo",
+    editorBannerDesc: "Los cambios se guardan al instante en tu dispositivo. Para publicarlos a los 20 invitados, exporta el JSON y súbelo mediante GitHub Actions (sin tokens en el navegador).",
+    exportJson: "Descargar trip-state.json",
+    copyGuestLink: "🔗 Copiar enlace para invitados",
+    copiedGuestLink: "Enlace de solo consulta copiado (seguro para los 20 invitados)",
+    copyJson: "Copiar JSON",
+    copiedJson: "JSON copiado al portapapeles",
+    importJson: "Importar JSON",
+    resetLocal: "Restablecer desde servidor",
+    ghActionsGuide: "Publicar vía GitHub Actions",
+
+    // Print & QR
+    printTitle: "Impresión para Copistería & QR Invitados",
+    printSubtitle: "Genera una hoja limpia (sin notas internas ni enlaces de administración) lista para imprimir o guardar como PDF.",
+    printScope: "Qué imprimir",
+    scopeDay: "Un día concreto",
+    scopeFull: "Escaleta completa (2–8 Dic)",
+    scopeRooms: "Servicios por habitación",
+    scopeGuest: "Resumen rápido de invitados",
+    printDaySelect: "Seleccionar día",
+    printLang: "Idioma del documento",
+    generatePrint: "Abrir vista de impresión / Guardar PDF",
+    qrTitle: "Código QR para Invitados",
+    qrDesc: "Apunta exclusivamente a la URL pública de consulta (nunca al repositorio ni al modo editor).",
+    publicUrlLabel: "URL pública de invitados",
+    updateQr: "Actualizar QR",
+    downloadQr: "Descargar QR (SVG)",
+
+    // Modal fields
+    date: "Fecha",
+    startTime: "Inicio",
+    endTime: "Fin",
+    type: "Tipo",
+    titleEs: "Título (ES)",
+    titleEn: "Título (EN)",
+    locationEs: "Ubicación (ES)",
+    locationEn: "Ubicación (EN)",
+    publicNotesEs: "Notas públicas (ES)",
+    publicNotesEn: "Notas públicas (EN)",
+    itemsEs: "Artículos (ES)",
+    itemsEn: "Artículos (EN)",
+    notesEs: "Notas (ES)",
+    notesEn: "Notas (EN)",
+    status: "Estado",
+    category: "Categoría",
+    holderGroupEs: "Grupo / Titular (ES)",
+    holderGroupEn: "Grupo / Titular (EN)",
+    dressCodeEs: "Vestimenta (ES)",
+    dressCodeEn: "Vestimenta (EN)",
+
+    hotelInfo: "Hotel base"
+  },
+  en: {
+    appTag: "TRIP OPERATIONS · DEC 2–8, 2026",
+    offlineReady: "Offline Ready",
+    online: "Online",
+    offline: "Offline",
+    lastSync: "Last updated",
+    syncNow: "Check for updates",
+    syncing: "Syncing...",
+    syncSuccess: "Data updated from GitHub",
+    syncUpToDate: "You are on the latest version",
+    syncError: "Offline or unable to reach GitHub (using local cache)",
+    guestMode: "Guest View",
+    editorMode: "Editor Mode",
+    unlockEditor: "Editor Access",
+    lockEditor: "Exit Editor",
+    pinPrompt: "Enter editor PIN (2 authorized editors only):",
+    pinPlaceholder: "PIN",
+    pinInvalid: "Invalid PIN",
+    unlock: "Unlock",
+    cancel: "Cancel",
+
+    tabSchedule: "Schedule",
+    tabPasses: "F1 & Concerts",
+    tabRooms: "Room Services",
+    tabContacts: "Contacts",
+    tabPrint: "Print / QR",
+
+    themeLight: "☀️ Light",
+    themeDark: "🌙 Dark",
+    fontNormal: "A",
+    fontLarge: "A+",
+    fontXLarge: "A++",
+    viewCards: "Cards",
+    viewList: "List",
+    pastDayMark: "✓",
+    clearExamples: "Clear examples (start fresh)",
+    confirmClearExamples: "Are you sure? This will delete ALL sample events, passes, room services and contacts so you can start fresh.",
+    clearedExamples: "Sample data cleared. Ready for real data.",
+
+    contactSearchPlaceholder: "Search name, phone, room...",
+    addContact: "+ Add phone",
+    contactName: "Name",
+    contactPhone: "Phone (with country code, e.g. +34...)",
+    contactRoleEs: "Role / Note (ES)",
+    contactRoleEn: "Role / Note (EN)",
+    callNow: "Call",
+    whatsappNow: "WhatsApp",
+
+    publishGithubBtn: "Publish to GitHub (F1-DUBAI-26)",
+    publishModalTitle: "Publish trip-state.json to GitHub",
+    publishModalDesc: "Use the encrypted token with your Publish Passphrase (recommended for co-editor) or paste a runtime token.",
+    ghOwnerLabel: "GitHub Username",
+    ghRepoLabel: "Repository",
+    ghPassphraseLabel: "Secret Publish Passphrase (decrypts in RAM only)",
+    ghTokenLabel: "GitHub Token (memory only)",
+    setupEncryptBtn: "🔐 Encrypt token for both editors (AES-256)",
+    setupEncryptDesc: "Enter your GitHub token once and a strong Publish Passphrase (min 8 chars). Stored encrypted with AES-256-GCM.",
+    setupPassphrasePlaceholder: "New secret publish passphrase (min 8 chars)",
+    saveEncryptedTokenBtn: "Encrypt & save token",
+    encryptedSavedOk: "Token encrypted (AES-256-GCM). Co-editor only needs the Publish Passphrase.",
+    publishNow: "Upload now",
+    publishSuccess: "Published to GitHub successfully",
+    publishError: "Error publishing to GitHub",
+
+    allDays: "All days",
+    allTypes: "All types",
+    allGroups: "All groups",
+    searchPlaceholder: "Search activity, venue, notes...",
+    noResults: "No items match the current filters.",
+
+    type_joint: "Joint",
+    type_free: "Free / Subgroup",
+    type_transfer: "Transfer",
+    type_f1_paddock: "F1 Paddock",
+    type_concert: "Concert",
+
+    pass_mercedes_paddock: "Mercedes Paddock Club",
+    pass_tag_heuer: "TAG Heuer",
+    pass_concert: "Concert",
+    gate: "Access",
+    dressCode: "Dress code",
+    group: "Group",
+    status_confirmed: "Confirmed",
+    status_pending: "Pending",
+    status_distributed: "Distributed",
+    status_delivered: "Delivered",
+
+    roomNumber: "Room",
+    roomPlaceholder: "Search room or request (e.g. 222, water...)",
+    addRoomService: "+ New request",
+    allStatuses: "All statuses",
+    itemsLabel: "Request / Items",
+    notesLabel: "Notes",
+    internalNotesLabel: "Internal notes (editors only)",
+
+    addEvent: "+ Add event",
+    addPass: "+ Add pass",
+    edit: "Edit",
+    delete: "Delete",
+    save: "Save",
+    confirmDelete: "Delete this item?",
+    editorBannerTitle: "Editor Mode Active",
+    editorBannerDesc: "Changes are saved locally on your device. To publish to all 20 guests, export the JSON and push via GitHub Actions (zero tokens in browser).",
+    exportJson: "Download trip-state.json",
+    copyGuestLink: "🔗 Copy guest link",
+    copiedGuestLink: "Read-only guest link copied (safe to share with all 20 guests)",
+    copyJson: "Copy JSON",
+    copiedJson: "JSON copied to clipboard",
+    importJson: "Import JSON",
+    resetLocal: "Reset from server",
+    ghActionsGuide: "Publish via GitHub Actions",
+
+    printTitle: "Print Shop Export & Guest QR",
+    printSubtitle: "Generates a clean printable sheet (zero internal notes or admin links) ready for printing or Save as PDF.",
+    printScope: "What to print",
+    scopeDay: "Specific day",
+    scopeFull: "Full schedule (Dec 2–8)",
+    scopeRooms: "Room service list",
+    scopeGuest: "Guest quick summary",
+    printDaySelect: "Select day",
+    printLang: "Document language",
+    generatePrint: "Open Print View / Save PDF",
+    qrTitle: "Guest QR Code",
+    qrDesc: "Points strictly to the public guest URL (never to the repository or editor mode).",
+    publicUrlLabel: "Public guest URL",
+    updateQr: "Update QR",
+    downloadQr: "Download QR (SVG)",
+
+    date: "Date",
+    startTime: "Start",
+    endTime: "End",
+    type: "Type",
+    titleEs: "Title (ES)",
+    titleEn: "Title (EN)",
+    locationEs: "Location (ES)",
+    locationEn: "Location (EN)",
+    publicNotesEs: "Public notes (ES)",
+    publicNotesEn: "Public notes (EN)",
+    itemsEs: "Items (ES)",
+    itemsEn: "Items (EN)",
+    notesEs: "Notes (ES)",
+    notesEn: "Notes (EN)",
+    status: "Status",
+    category: "Category",
+    holderGroupEs: "Group / Holder (ES)",
+    holderGroupEn: "Group / Holder (EN)",
+    dressCodeEs: "Dress code (ES)",
+    dressCodeEn: "Dress code (EN)",
+
+    hotelInfo: "Base Hotel"
+  }
+};
+
+function t(lang, key) {
+  return (I18N[lang] && I18N[lang][key]) || I18N.es[key] || key;
+}
+
+function pickLang(obj, lang) {
+  if (!obj) return "";
+  if (typeof obj === "string") return obj;
+  return obj[lang] || obj.es || obj.en || "";
+}
+
+function formatDayLabel(dateStr, lang) {
+  try {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "es-ES", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC"
+    }).format(dt);
+  } catch {
+    return dateStr;
+  }
+}
+
+window.GAD26.i18n = { I18N, t, pickLang, formatDayLabel };

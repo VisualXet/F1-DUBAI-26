@@ -13,7 +13,7 @@
     "startDate": "2026-12-02",
     "endDate": "2026-12-08",
     "timezone": "Asia/Dubai (UTC+4)",
-    "publicUrl": "https://example.github.io/agenda-abu-dhabi-2026/",
+    "publicUrl": "https://visualxet.github.io/F1-DUBAI-26/",
     "hotel": {
       "name": "W Abu Dhabi – Yas Island",
       "address": "Yas Island, Abu Dhabi, UAE",
@@ -24,9 +24,9 @@
     "version": 1,
     "updatedAt": "2026-11-30T22:30:00+01:00",
     "updatedBy": "Coordinación / Ops",
-    "editorPinHash": "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab",
     "githubOwner": "VisualXet",
-    "githubRepo": "F1-DUBAI-26"
+    "githubRepo": "F1-DUBAI-26",
+    "editorPinHash": "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab"
   },
   "groups": [
     {

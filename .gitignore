@@ -1,0 +1,6 @@
+.secrets/
+*token*.txt
+GitHub Token.txt
+node_modules/
+.DS_Store
+Thumbs.db

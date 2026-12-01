@@ -1,0 +1,1208 @@
+(() => {
+  const { t, pickLang, formatDayLabel } = window.GAD26.i18n;
+  const {
+    initAppState,
+    saveLocalState,
+    fetchRemoteState,
+    getSavedLang,
+    saveLang,
+    getSavedTheme,
+    saveTheme,
+    getSavedFont,
+    saveFont,
+    verifyEditorPin,
+    encryptTokenWithPassphrase,
+    decryptTokenWithPassphrase,
+    publishToGithub
+  } = window.GAD26.storage;
+  const { generateQrSvg } = window.GAD26.qr;
+  const { renderPrintDocument } = window.GAD26.print;
+
+const DAYS = [
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05",
+  "2026-12-06",
+  "2026-12-07",
+  "2026-12-08"
+];
+
+let appState = null;
+let lang = getSavedLang();
+let theme = getSavedTheme();
+let fontSize = getSavedFont();
+let activeTab = "schedule";
+let isEditor = false;
+
+// Filter states
+const filters = {
+  day: "all",
+  type: "all",
+  group: "all",
+  query: "",
+  viewMode: "cards", // "cards" | "list"
+  roomQuery: "",
+  roomStatus: "all",
+  contactQuery: "",
+  printScope: "day",
+  printDay: "2026-12-04",
+  printLang: lang,
+  customPublicUrl: ""
+};
+
+function getAbuDhabiTodayStr() {
+  try {
+    return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" });
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
+function formatDateTime(iso) {
+  if (!iso) return "—";
+  try {
+    return new Date(iso).toLocaleString(lang === "en" ? "en-GB" : "es-ES", {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function getDefaultPublicUrl() {
+  if (filters.customPublicUrl) return filters.customPublicUrl;
+  const current = window.location.origin + window.location.pathname;
+  if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+    return (appState && appState.trip && appState.trip.publicUrl) || current;
+  }
+  return current.replace(/index\.html$/, "");
+}
+
+function updateHeaderAndChrome() {
+  document.documentElement.lang = lang;
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.setAttribute("data-font", fontSize);
+
+  document.getElementById("appKicker").textContent = t(lang, "appTag");
+  document.getElementById("appTitle").textContent = pickLang(appState.trip.title, lang);
+  document.getElementById("appSubtitle").textContent = pickLang(appState.trip.subtitle, lang);
+
+  const fontLabels = { normal: t(lang, "fontNormal"), large: t(lang, "fontLarge"), xlarge: t(lang, "fontXLarge") };
+  document.getElementById("fontToggleBtn").textContent = fontLabels[fontSize] || "A";
+  document.getElementById("themeToggleBtn").textContent = theme === "dark" ? t(lang, "themeLight") : t(lang, "themeDark");
+  document.getElementById("langToggleBtn").textContent = lang === "es" ? "EN" : "ES";
+  document.getElementById("editorToggleBtn").textContent = isEditor
+    ? t(lang, "lockEditor")
+    : t(lang, "unlockEditor");
+
+  const online = navigator.onLine;
+  document.getElementById("networkDot").className = online ? "dot" : "dot offline";
+  document.getElementById("networkText").textContent = online ? t(lang, "online") : t(lang, "offline");
+  document.getElementById("lastSyncText").textContent = `${t(lang, "lastSync")}: ${formatDateTime(appState.meta.updatedAt)}`;
+  document.getElementById("syncBtn").textContent = t(lang, "syncNow");
+
+  // Editor banner
+  const banner = document.getElementById("editorBanner");
+  banner.classList.toggle("hidden", !isEditor);
+  document.getElementById("editorBannerTitle").textContent = t(lang, "editorBannerTitle");
+  document.getElementById("editorBannerDesc").textContent = t(lang, "editorBannerDesc");
+  document.getElementById("publishGithubBtn").textContent = t(lang, "publishGithubBtn");
+  document.getElementById("copyGuestLinkBtn").textContent = t(lang, "copyGuestLink");
+  document.getElementById("exportJsonBtn").textContent = t(lang, "exportJson");
+  document.getElementById("copyJsonBtn").textContent = t(lang, "copyJson");
+  document.getElementById("importJsonLabel").textContent = t(lang, "importJson");
+  document.getElementById("resetServerBtn").textContent = t(lang, "resetLocal");
+  document.getElementById("clearExamplesBtn").textContent = t(lang, "clearExamples");
+
+  // Tabs
+  const tabLabels = {
+    schedule: t(lang, "tabSchedule"),
+    passes: t(lang, "tabPasses"),
+    rooms: t(lang, "tabRooms"),
+    contacts: t(lang, "tabContacts"),
+    print: t(lang, "tabPrint")
+  };
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    const key = btn.dataset.tab;
+    btn.textContent = tabLabels[key];
+    btn.classList.toggle("active", key === activeTab);
+  });
+}
+
+function renderScheduleTab(container) {
+  const groupOptions = (appState.groups || [])
+    .map((g) => `<option value="${escapeHtml(g.id)}" ${filters.group === g.id ? "selected" : ""}>${escapeHtml(pickLang(g.label, lang))}</option>`)
+    .join("");
+
+  const dayOptions = DAYS
+    .map((d) => `<option value="${d}" ${filters.day === d ? "selected" : ""}>${escapeHtml(formatDayLabel(d, lang))}</option>`)
+    .join("");
+
+  const types = ["joint", "free", "transfer", "f1_paddock", "concert"];
+  const typeOptions = types
+    .map((tp) => `<option value="${tp}" ${filters.type === tp ? "selected" : ""}>${escapeHtml(t(lang, `type_${tp}`))}</option>`)
+    .join("");
+
+  const q = filters.query.trim().toLowerCase();
+  const filtered = appState.schedule
+    .filter((ev) => {
+      if (filters.day !== "all" && ev.date !== filters.day) return false;
+      if (filters.type !== "all" && ev.type !== filters.type) return false;
+      if (filters.group !== "all" && ev.groupId !== "all" && ev.groupId !== filters.group) return false;
+      if (q) {
+        const hay = [
+          pickLang(ev.title, lang),
+          pickLang(ev.location, lang),
+          pickLang(ev.publicNotes, lang),
+          isEditor ? ev.internalNotes : ""
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+
+  const uniqueDays = [...new Set(filtered.map((e) => e.date))];
+
+  const todayStr = getAbuDhabiTodayStr();
+  const dayPillsHtml = `
+    <div class="day-pills">
+      <button class="day-btn ${filters.day === "all" ? "active" : ""}" data-day="all" type="button">${escapeHtml(t(lang, "allDays"))}</button>
+      ${DAYS.map((d) => {
+        const isPast = d < todayStr;
+        const label = formatDayLabel(d, lang) + (isPast ? " ✓" : "");
+        return `<button class="day-btn ${isPast ? "day-btn--past" : ""} ${filters.day === d ? "active" : ""}" data-day="${d}" type="button">${escapeHtml(label)}</button>`;
+      }).join("")}
+    </div>
+  `;
+
+  let listHtml = "";
+  if (filtered.length === 0) {
+    listHtml = `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`;
+  } else {
+    for (const d of uniqueDays) {
+      const dayItems = filtered.filter((e) => e.date === d);
+      listHtml += `<div class="day-header"><h2>${escapeHtml(formatDayLabel(d, lang))} · ${d}</h2></div>`;
+
+      if (filters.viewMode === "list") {
+        listHtml += `<div class="list-view">`;
+        for (const ev of dayItems) {
+          listHtml += `
+            <div class="list-row">
+              <div class="list-row-time">${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</div>
+              <div>
+                <div class="list-row-title">${escapeHtml(pickLang(ev.title, lang))}</div>
+                <div class="list-row-sub">
+                  <span class="badge badge-${escapeHtml(ev.type)}">${escapeHtml(t(lang, `type_${ev.type}`))}</span>
+                  · 📍 ${escapeHtml(pickLang(ev.location, lang))}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                ${
+                  isEditor
+                    ? `<button class="btn btn-sm" data-action="edit-event" data-id="${escapeHtml(ev.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                       <button class="btn btn-sm btn-danger" data-action="delete-event" data-id="${escapeHtml(ev.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+        }
+        listHtml += `</div>`;
+      } else {
+        listHtml += `<div class="cards-grid">`;
+        for (const ev of dayItems) {
+          const grp = (appState.groups || []).find((g) => g.id === ev.groupId);
+          const grpLabel = grp ? pickLang(grp.label, lang) : ev.groupId;
+          const pubNotes = pickLang(ev.publicNotes, lang);
+
+          listHtml += `
+            <article class="card">
+              <div class="card-top">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="time-badge">${escapeHtml(ev.startTime)} – ${escapeHtml(ev.endTime)}</span>
+                  <span class="badge badge-${escapeHtml(ev.type)}">${escapeHtml(t(lang, `type_${ev.type}`))}</span>
+                </div>
+                <span class="pill">${escapeHtml(grpLabel)}</span>
+              </div>
+              <h3 class="card-title">${escapeHtml(pickLang(ev.title, lang))}</h3>
+              <div class="card-meta">📍 ${escapeHtml(pickLang(ev.location, lang))}</div>
+              ${pubNotes ? `<div class="card-notes">${escapeHtml(pubNotes)}</div>` : ""}
+              ${
+                isEditor && ev.internalNotes
+                  ? `<div class="internal-notes">🔒 <strong>${escapeHtml(t(lang, "internalNotesLabel"))}:</strong> ${escapeHtml(ev.internalNotes)}</div>`
+                  : ""
+              }
+              ${
+                isEditor
+                  ? `<div class="card-actions">
+                      <button class="btn btn-sm" data-action="edit-event" data-id="${escapeHtml(ev.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                      <button class="btn btn-sm btn-danger" data-action="delete-event" data-id="${escapeHtml(ev.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                    </div>`
+                  : ""
+              }
+            </article>
+          `;
+        }
+        listHtml += `</div>`;
+      }
+    }
+  }
+
+  container.innerHTML = `
+    <div class="view-toolbar">
+      <div class="pill">🏨 ${escapeHtml(appState.trip.hotel.name)} · ${escapeHtml(appState.trip.hotel.emergencyPhone)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm ${filters.viewMode === "cards" ? "btn-primary" : ""}" id="viewCardsBtn" type="button">🗂️ ${escapeHtml(t(lang, "viewCards"))}</button>
+        <button class="btn btn-sm ${filters.viewMode === "list" ? "btn-primary" : ""}" id="viewListBtn" type="button">☰ ${escapeHtml(t(lang, "viewList"))}</button>
+        ${isEditor ? `<button class="btn btn-primary btn-sm" id="addEventBtn" type="button">${escapeHtml(t(lang, "addEvent"))}</button>` : ""}
+      </div>
+    </div>
+    ${dayPillsHtml}
+    <div class="filters-bar">
+      <select class="select" id="filterType">
+        <option value="all">${escapeHtml(t(lang, "allTypes"))}</option>
+        ${typeOptions}
+      </select>
+      <select class="select" id="filterGroup">
+        <option value="all">${escapeHtml(t(lang, "allGroups"))}</option>
+        ${groupOptions}
+      </select>
+      <input class="input" id="filterQuery" type="search" value="${escapeHtml(filters.query)}" placeholder="${escapeHtml(t(lang, "searchPlaceholder"))}" />
+    </div>
+    ${listHtml}
+  `;
+
+  container.querySelectorAll(".day-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filters.day = btn.dataset.day;
+      renderMain();
+    });
+  });
+  document.getElementById("viewCardsBtn").addEventListener("click", () => {
+    filters.viewMode = "cards";
+    renderMain();
+  });
+  document.getElementById("viewListBtn").addEventListener("click", () => {
+    filters.viewMode = "list";
+    renderMain();
+  });
+  document.getElementById("filterType").addEventListener("change", (e) => {
+    filters.type = e.target.value;
+    renderMain();
+  });
+  document.getElementById("filterGroup").addEventListener("change", (e) => {
+    filters.group = e.target.value;
+    renderMain();
+  });
+  document.getElementById("filterQuery").addEventListener("input", (e) => {
+    filters.query = e.target.value;
+    renderMain();
+  });
+  if (isEditor) {
+    document.getElementById("addEventBtn").addEventListener("click", () => openEventModal(null));
+  }
+}
+
+function renderPassesTab(container) {
+  const passes = appState.passes || [];
+  container.innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+      ${isEditor ? `<button class="btn btn-primary btn-sm" id="addPassBtn" type="button">${escapeHtml(t(lang, "addPass"))}</button>` : ""}
+    </div>
+    <div class="cards-grid">
+      ${passes
+        .map(
+          (p) => `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge badge-f1_paddock">${escapeHtml(t(lang, `pass_${p.category}`))}</span>
+              <span class="badge badge-${escapeHtml(p.status)}">${escapeHtml(t(lang, `status_${p.status}`))}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(pickLang(p.title, lang))}</h3>
+            <div class="card-meta">
+              <strong>${escapeHtml(t(lang, "group"))}:</strong> ${escapeHtml(pickLang(p.holderGroup, lang))}<br/>
+              <strong>${escapeHtml(t(lang, "gate"))}:</strong> ${escapeHtml(p.accessGate)}<br/>
+              <strong>${escapeHtml(t(lang, "dressCode"))}:</strong> ${escapeHtml(pickLang(p.dressCode, lang))}
+            </div>
+            ${pickLang(p.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(p.notes, lang))}</div>` : ""}
+            ${
+              isEditor
+                ? `<div class="card-actions">
+                    <button class="btn btn-sm" data-action="edit-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                  </div>`
+                : ""
+            }
+          </article>
+        `
+        )
+        .join("")}
+    </div>
+  `;
+
+  if (isEditor) {
+    document.getElementById("addPassBtn").addEventListener("click", () => openPassModal(null));
+  }
+}
+
+function renderRoomsTab(container) {
+  const q = filters.roomQuery.trim().toLowerCase();
+  const rooms = (appState.roomServices || [])
+    .filter((r) => {
+      if (filters.roomStatus !== "all" && r.status !== filters.roomStatus) return false;
+      if (q) {
+        const hay = `${r.room} ${pickLang(r.items, lang)} ${pickLang(r.notes, lang)}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => a.room.localeCompare(b.room, undefined, { numeric: true }));
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+      <div class="filters-bar" style="flex:1;margin:0;">
+        <input class="input" id="roomSearchInput" type="search" value="${escapeHtml(filters.roomQuery)}" placeholder="${escapeHtml(t(lang, "roomPlaceholder"))}" />
+        <select class="select" id="roomStatusFilter">
+          <option value="all">${escapeHtml(t(lang, "allStatuses"))}</option>
+          <option value="pending" ${filters.roomStatus === "pending" ? "selected" : ""}>${escapeHtml(t(lang, "status_pending"))}</option>
+          <option value="confirmed" ${filters.roomStatus === "confirmed" ? "selected" : ""}>${escapeHtml(t(lang, "status_confirmed"))}</option>
+          <option value="delivered" ${filters.roomStatus === "delivered" ? "selected" : ""}>${escapeHtml(t(lang, "status_delivered"))}</option>
+        </select>
+      </div>
+      ${isEditor ? `<button class="btn btn-primary btn-sm" id="addRoomBtn" type="button">${escapeHtml(t(lang, "addRoomService"))}</button>` : ""}
+    </div>
+
+    <div class="cards-grid">
+      ${
+        rooms.length === 0
+          ? `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`
+          : rooms
+              .map(
+                (r) => `
+                <article class="card">
+                  <div class="card-top">
+                    <span class="time-badge">${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(r.room)}</span>
+                    <span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(t(lang, `status_${r.status}`))}</span>
+                  </div>
+                  <h3 class="card-title">${escapeHtml(pickLang(r.items, lang))}</h3>
+                  ${pickLang(r.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(r.notes, lang))}</div>` : ""}
+                  ${
+                    isEditor
+                      ? `<div class="card-actions">
+                          <button class="btn btn-sm" data-action="edit-room" data-id="${escapeHtml(r.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                          <button class="btn btn-sm btn-danger" data-action="delete-room" data-id="${escapeHtml(r.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                        </div>`
+                      : ""
+                  }
+                </article>
+              `
+              )
+              .join("")
+      }
+    </div>
+  `;
+
+  document.getElementById("roomSearchInput").addEventListener("input", (e) => {
+    filters.roomQuery = e.target.value;
+    renderMain();
+  });
+  document.getElementById("roomStatusFilter").addEventListener("change", (e) => {
+    filters.roomStatus = e.target.value;
+    renderMain();
+  });
+  if (isEditor) {
+    document.getElementById("addRoomBtn").addEventListener("click", () => openRoomModal(null));
+  }
+}
+
+function renderPrintTab(container) {
+  const publicUrl = getDefaultPublicUrl();
+  let qrSvg = "";
+  try {
+    qrSvg = generateQrSvg(publicUrl, 210);
+  } catch (err) {
+    qrSvg = `<p style="color:#b91c1c;font-size:12px;">${escapeHtml(err.message)}</p>`;
+  }
+
+  const dayOptions = DAYS
+    .map((d) => `<option value="${d}" ${filters.printDay === d ? "selected" : ""}>${escapeHtml(formatDayLabel(d, lang))} (${d})</option>`)
+    .join("");
+
+  container.innerHTML = `
+    <div class="panel-grid">
+      <section class="card">
+        <h3 style="margin:0 0 6px;">🖨️ ${escapeHtml(t(lang, "printTitle"))}</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">${escapeHtml(t(lang, "printSubtitle"))}</p>
+        <div class="form-grid">
+          <div>
+            <label class="field-label">${escapeHtml(t(lang, "printScope"))}</label>
+            <select class="select" id="printScopeSelect">
+              <option value="day" ${filters.printScope === "day" ? "selected" : ""}>${escapeHtml(t(lang, "scopeDay"))}</option>
+              <option value="full" ${filters.printScope === "full" ? "selected" : ""}>${escapeHtml(t(lang, "scopeFull"))}</option>
+              <option value="guest" ${filters.printScope === "guest" ? "selected" : ""}>${escapeHtml(t(lang, "scopeGuest"))}</option>
+              <option value="rooms" ${filters.printScope === "rooms" ? "selected" : ""}>${escapeHtml(t(lang, "scopeRooms"))}</option>
+            </select>
+          </div>
+          <div id="printDayWrap" class="${filters.printScope === "day" ? "" : "hidden"}">
+            <label class="field-label">${escapeHtml(t(lang, "printDaySelect"))}</label>
+            <select class="select" id="printDaySelect">${dayOptions}</select>
+          </div>
+          <div>
+            <label class="field-label">${escapeHtml(t(lang, "printLang"))}</label>
+            <select class="select" id="printLangSelect">
+              <option value="es" ${filters.printLang === "es" ? "selected" : ""}>Español (ES)</option>
+              <option value="en" ${filters.printLang === "en" ? "selected" : ""}>English (EN)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="doPrintBtn" type="button">${escapeHtml(t(lang, "generatePrint"))}</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 style="margin:0 0 6px;">📱 ${escapeHtml(t(lang, "qrTitle"))}</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">${escapeHtml(t(lang, "qrDesc"))}</p>
+        <label class="field-label">${escapeHtml(t(lang, "publicUrlLabel"))}</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input class="input" id="publicUrlInput" type="url" value="${escapeHtml(publicUrl)}" />
+          <button class="btn btn-sm" id="updateQrBtn" type="button">${escapeHtml(t(lang, "updateQr"))}</button>
+        </div>
+        <div class="qr-preview" id="qrPreviewBox">${qrSvg}</div>
+        <button class="btn btn-sm" id="downloadQrBtn" type="button">${escapeHtml(t(lang, "downloadQr"))}</button>
+      </section>
+    </div>
+  `;
+
+  document.getElementById("printScopeSelect").addEventListener("change", (e) => {
+    filters.printScope = e.target.value;
+    renderMain();
+  });
+  document.getElementById("printDaySelect").addEventListener("change", (e) => {
+    filters.printDay = e.target.value;
+  });
+  document.getElementById("printLangSelect").addEventListener("change", (e) => {
+    filters.printLang = e.target.value;
+  });
+  document.getElementById("doPrintBtn").addEventListener("click", () => {
+    renderPrintDocument(appState, {
+      scope: filters.printScope,
+      day: filters.printDay,
+      lang: filters.printLang,
+      publicUrl: getDefaultPublicUrl()
+    });
+    window.print();
+  });
+  document.getElementById("updateQrBtn").addEventListener("click", () => {
+    const val = document.getElementById("publicUrlInput").value.trim();
+    if (val) {
+      filters.customPublicUrl = val;
+      renderMain();
+    }
+  });
+  document.getElementById("downloadQrBtn").addEventListener("click", () => {
+    const svg = generateQrSvg(getDefaultPublicUrl(), 400);
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "qr-invitados-abu-dhabi-2026.svg";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
+function renderContactsTab(container) {
+  const q = filters.contactQuery.trim().toLowerCase();
+  const contacts = (appState.contacts || []).filter((c) => {
+    if (!q) return true;
+    const hay = `${c.name} ${c.phone} ${c.room || ""} ${pickLang(c.role, lang)}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+      <input class="input" style="flex:1;min-width:200px;" id="contactSearchInput" type="search" value="${escapeHtml(filters.contactQuery)}" placeholder="${escapeHtml(t(lang, "contactSearchPlaceholder"))}" />
+      ${isEditor ? `<button class="btn btn-primary btn-sm" id="addContactBtn" type="button">${escapeHtml(t(lang, "addContact"))}</button>` : ""}
+    </div>
+    <div class="cards-grid">
+      ${
+        contacts.length === 0
+          ? `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`
+          : contacts
+              .map((c) => {
+                const cleanDigits = String(c.phone || "").replace(/[^0-9+]/g, "");
+                const waDigits = cleanDigits.replace(/^\+/, "");
+                return `
+                  <article class="card">
+                    <div class="card-top">
+                      <h3 class="card-title" style="margin:0;">${escapeHtml(c.name)}</h3>
+                      ${c.room ? `<span class="time-badge">${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(c.room)}</span>` : ""}
+                    </div>
+                    <div class="card-meta" style="margin-top:4px;">${escapeHtml(pickLang(c.role, lang))}</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                      <a class="phone-link" href="tel:${escapeHtml(cleanDigits)}">📞 ${escapeHtml(c.phone)}</a>
+                      ${waDigits ? `<a class="phone-link" href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer">💬 ${escapeHtml(t(lang, "whatsappNow"))}</a>` : ""}
+                    </div>
+                    ${
+                      isEditor
+                        ? `<div class="card-actions">
+                            <button class="btn btn-sm" data-action="edit-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                            <button class="btn btn-sm btn-danger" data-action="delete-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                          </div>`
+                        : ""
+                    }
+                  </article>
+                `;
+              })
+              .join("")
+      }
+    </div>
+  `;
+
+  document.getElementById("contactSearchInput").addEventListener("input", (e) => {
+    filters.contactQuery = e.target.value;
+    renderMain();
+  });
+  if (isEditor) {
+    document.getElementById("addContactBtn").addEventListener("click", () => openContactModal(null));
+  }
+}
+
+function renderMain() {
+  updateHeaderAndChrome();
+  const main = document.getElementById("mainView");
+  if (activeTab === "schedule") renderScheduleTab(main);
+  else if (activeTab === "passes") renderPassesTab(main);
+  else if (activeTab === "rooms") renderRoomsTab(main);
+  else if (activeTab === "contacts") renderContactsTab(main);
+  else renderPrintTab(main);
+}
+
+// ---------- Editor Modals (Schedule, Passes, Rooms) ----------
+
+function closeCrudModal() {
+  document.getElementById("crudModal").classList.add("hidden");
+}
+
+async function commitLocalEdit() {
+  appState.meta.version = (appState.meta.version || 1) + 1;
+  appState.meta.updatedAt = new Date().toISOString();
+  await saveLocalState(appState);
+  renderMain();
+}
+
+function openEventModal(existing) {
+  const modal = document.getElementById("crudModal");
+  const form = document.getElementById("crudForm");
+  document.getElementById("crudModalTitle").textContent = existing ? t(lang, "edit") : t(lang, "addEvent");
+
+  const ev = existing || {
+    id: `evt-${Date.now()}`,
+    date: DAYS[0],
+    startTime: "10:00",
+    endTime: "12:00",
+    type: "joint",
+    groupId: "all",
+    title: { es: "", en: "" },
+    location: { es: "", en: "" },
+    publicNotes: { es: "", en: "" },
+    internalNotes: ""
+  };
+
+  form.innerHTML = `
+    <div class="form-row-2">
+      <div>
+        <label class="field-label">${t(lang, "date")}</label>
+        <select class="select" name="date">
+          ${DAYS.map((d) => `<option value="${d}" ${ev.date === d ? "selected" : ""}>${d}</option>`).join("")}
+        </select>
+      </div>
+      <div>
+        <label class="field-label">${t(lang, "type")}</label>
+        <select class="select" name="type">
+          ${["joint", "free", "transfer", "f1_paddock", "concert"]
+            .map((tp) => `<option value="${tp}" ${ev.type === tp ? "selected" : ""}>${t(lang, `type_${tp}`)}</option>`)
+            .join("")}
+        </select>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div><label class="field-label">${t(lang, "startTime")}</label><input class="input" name="startTime" value="${escapeHtml(ev.startTime)}" required /></div>
+      <div><label class="field-label">${t(lang, "endTime")}</label><input class="input" name="endTime" value="${escapeHtml(ev.endTime)}" required /></div>
+    </div>
+    <div>
+      <label class="field-label">${t(lang, "group")}</label>
+      <select class="select" name="groupId">
+        ${(appState.groups || []).map((g) => `<option value="${g.id}" ${ev.groupId === g.id ? "selected" : ""}>${escapeHtml(pickLang(g.label, lang))}</option>`).join("")}
+      </select>
+    </div>
+    <div><label class="field-label">${t(lang, "titleEs")}</label><input class="input" name="titleEs" value="${escapeHtml(ev.title.es)}" required /></div>
+    <div><label class="field-label">${t(lang, "titleEn")}</label><input class="input" name="titleEn" value="${escapeHtml(ev.title.en)}" required /></div>
+    <div><label class="field-label">${t(lang, "locationEs")}</label><input class="input" name="locationEs" value="${escapeHtml(ev.location.es)}" /></div>
+    <div><label class="field-label">${t(lang, "locationEn")}</label><input class="input" name="locationEn" value="${escapeHtml(ev.location.en)}" /></div>
+    <div><label class="field-label">${t(lang, "publicNotesEs")}</label><textarea class="textarea" name="pubEs">${escapeHtml(ev.publicNotes.es)}</textarea></div>
+    <div><label class="field-label">${t(lang, "publicNotesEn")}</label><textarea class="textarea" name="pubEn">${escapeHtml(ev.publicNotes.en)}</textarea></div>
+    <div><label class="field-label">${t(lang, "internalNotesLabel")}</label><textarea class="textarea" name="internalNotes">${escapeHtml(ev.internalNotes || "")}</textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" type="button" id="crudCancel">${t(lang, "cancel")}</button>
+      <button class="btn btn-primary" type="submit">${t(lang, "save")}</button>
+    </div>
+  `;
+
+  modal.classList.remove("hidden");
+  document.getElementById("crudCancel").onclick = closeCrudModal;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const updated = {
+      id: ev.id,
+      date: fd.get("date"),
+      startTime: fd.get("startTime"),
+      endTime: fd.get("endTime"),
+      type: fd.get("type"),
+      groupId: fd.get("groupId"),
+      title: { es: fd.get("titleEs"), en: fd.get("titleEn") },
+      location: { es: fd.get("locationEs"), en: fd.get("locationEn") },
+      publicNotes: { es: fd.get("pubEs"), en: fd.get("pubEn") },
+      internalNotes: fd.get("internalNotes")
+    };
+    const idx = appState.schedule.findIndex((x) => x.id === ev.id);
+    if (idx >= 0) appState.schedule[idx] = updated;
+    else appState.schedule.push(updated);
+    closeCrudModal();
+    await commitLocalEdit();
+  };
+}
+
+function openPassModal(existing) {
+  const modal = document.getElementById("crudModal");
+  const form = document.getElementById("crudForm");
+  document.getElementById("crudModalTitle").textContent = existing ? t(lang, "edit") : t(lang, "addPass");
+
+  const p = existing || {
+    id: `pass-${Date.now()}`,
+    category: "mercedes_paddock",
+    day: "2026-12-04",
+    title: { es: "", en: "" },
+    holderGroup: { es: "", en: "" },
+    accessGate: "",
+    dressCode: { es: "", en: "" },
+    status: "confirmed",
+    notes: { es: "", en: "" }
+  };
+
+  form.innerHTML = `
+    <div class="form-row-2">
+      <div>
+        <label class="field-label">${t(lang, "category")}</label>
+        <select class="select" name="category">
+          <option value="mercedes_paddock" ${p.category === "mercedes_paddock" ? "selected" : ""}>${t(lang, "pass_mercedes_paddock")}</option>
+          <option value="tag_heuer" ${p.category === "tag_heuer" ? "selected" : ""}>${t(lang, "pass_tag_heuer")}</option>
+          <option value="concert" ${p.category === "concert" ? "selected" : ""}>${t(lang, "pass_concert")}</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">${t(lang, "status")}</label>
+        <select class="select" name="status">
+          <option value="confirmed" ${p.status === "confirmed" ? "selected" : ""}>${t(lang, "status_confirmed")}</option>
+          <option value="pending" ${p.status === "pending" ? "selected" : ""}>${t(lang, "status_pending")}</option>
+          <option value="distributed" ${p.status === "distributed" ? "selected" : ""}>${t(lang, "status_distributed")}</option>
+        </select>
+      </div>
+    </div>
+    <div><label class="field-label">${t(lang, "titleEs")}</label><input class="input" name="titleEs" value="${escapeHtml(p.title.es)}" required /></div>
+    <div><label class="field-label">${t(lang, "titleEn")}</label><input class="input" name="titleEn" value="${escapeHtml(p.title.en)}" required /></div>
+    <div><label class="field-label">${t(lang, "holderGroupEs")}</label><input class="input" name="groupEs" value="${escapeHtml(p.holderGroup.es)}" /></div>
+    <div><label class="field-label">${t(lang, "holderGroupEn")}</label><input class="input" name="groupEn" value="${escapeHtml(p.holderGroup.en)}" /></div>
+    <div><label class="field-label">${t(lang, "gate")}</label><input class="input" name="gate" value="${escapeHtml(p.accessGate)}" /></div>
+    <div><label class="field-label">${t(lang, "dressCodeEs")}</label><input class="input" name="dressEs" value="${escapeHtml(p.dressCode.es)}" /></div>
+    <div><label class="field-label">${t(lang, "dressCodeEn")}</label><input class="input" name="dressEn" value="${escapeHtml(p.dressCode.en)}" /></div>
+    <div><label class="field-label">${t(lang, "notesEs")}</label><textarea class="textarea" name="notesEs">${escapeHtml(p.notes.es)}</textarea></div>
+    <div><label class="field-label">${t(lang, "notesEn")}</label><textarea class="textarea" name="notesEn">${escapeHtml(p.notes.en)}</textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" type="button" id="crudCancel">${t(lang, "cancel")}</button>
+      <button class="btn btn-primary" type="submit">${t(lang, "save")}</button>
+    </div>
+  `;
+
+  modal.classList.remove("hidden");
+  document.getElementById("crudCancel").onclick = closeCrudModal;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const updated = {
+      id: p.id,
+      category: fd.get("category"),
+      day: p.day,
+      title: { es: fd.get("titleEs"), en: fd.get("titleEn") },
+      holderGroup: { es: fd.get("groupEs"), en: fd.get("groupEn") },
+      accessGate: fd.get("gate"),
+      dressCode: { es: fd.get("dressEs"), en: fd.get("dressEn") },
+      status: fd.get("status"),
+      notes: { es: fd.get("notesEs"), en: fd.get("notesEn") }
+    };
+    const idx = appState.passes.findIndex((x) => x.id === p.id);
+    if (idx >= 0) appState.passes[idx] = updated;
+    else appState.passes.push(updated);
+    closeCrudModal();
+    await commitLocalEdit();
+  };
+}
+
+function openRoomModal(existing) {
+  const modal = document.getElementById("crudModal");
+  const form = document.getElementById("crudForm");
+  document.getElementById("crudModalTitle").textContent = existing ? t(lang, "edit") : t(lang, "addRoomService");
+
+  const r = existing || {
+    id: `rs-${Date.now()}`,
+    room: "",
+    items: { es: "", en: "" },
+    status: "pending",
+    notes: { es: "", en: "" }
+  };
+
+  form.innerHTML = `
+    <div class="form-row-2">
+      <div><label class="field-label">${t(lang, "roomNumber")}</label><input class="input" name="room" value="${escapeHtml(r.room)}" required /></div>
+      <div>
+        <label class="field-label">${t(lang, "status")}</label>
+        <select class="select" name="status">
+          <option value="pending" ${r.status === "pending" ? "selected" : ""}>${t(lang, "status_pending")}</option>
+          <option value="confirmed" ${r.status === "confirmed" ? "selected" : ""}>${t(lang, "status_confirmed")}</option>
+          <option value="delivered" ${r.status === "delivered" ? "selected" : ""}>${t(lang, "status_delivered")}</option>
+        </select>
+      </div>
+    </div>
+    <div><label class="field-label">${t(lang, "itemsEs")}</label><input class="input" name="itemsEs" value="${escapeHtml(r.items.es)}" required /></div>
+    <div><label class="field-label">${t(lang, "itemsEn")}</label><input class="input" name="itemsEn" value="${escapeHtml(r.items.en)}" required /></div>
+    <div><label class="field-label">${t(lang, "notesEs")}</label><textarea class="textarea" name="notesEs">${escapeHtml(r.notes.es)}</textarea></div>
+    <div><label class="field-label">${t(lang, "notesEn")}</label><textarea class="textarea" name="notesEn">${escapeHtml(r.notes.en)}</textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" type="button" id="crudCancel">${t(lang, "cancel")}</button>
+      <button class="btn btn-primary" type="submit">${t(lang, "save")}</button>
+    </div>
+  `;
+
+  modal.classList.remove("hidden");
+  document.getElementById("crudCancel").onclick = closeCrudModal;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const updated = {
+      id: r.id,
+      room: fd.get("room"),
+      guestName: `Habitación ${fd.get("room")}`,
+      items: { es: fd.get("itemsEs"), en: fd.get("itemsEn") },
+      status: fd.get("status"),
+      notes: { es: fd.get("notesEs"), en: fd.get("notesEn") },
+      updatedAt: new Date().toISOString()
+    };
+    const idx = appState.roomServices.findIndex((x) => x.id === r.id);
+    if (idx >= 0) appState.roomServices[idx] = updated;
+    else appState.roomServices.push(updated);
+    closeCrudModal();
+    await commitLocalEdit();
+  };
+}
+
+function openContactModal(existing) {
+  const modal = document.getElementById("crudModal");
+  const form = document.getElementById("crudForm");
+  document.getElementById("crudModalTitle").textContent = existing ? t(lang, "edit") : t(lang, "addContact");
+
+  const c = existing || {
+    id: `ct-${Date.now()}`,
+    name: "",
+    phone: "",
+    groupId: "all",
+    role: { es: "", en: "" },
+    room: ""
+  };
+
+  form.innerHTML = `
+    <div><label class="field-label">${t(lang, "contactName")}</label><input class="input" name="name" value="${escapeHtml(c.name)}" required /></div>
+    <div class="form-row-2">
+      <div><label class="field-label">${t(lang, "contactPhone")}</label><input class="input" name="phone" value="${escapeHtml(c.phone)}" required /></div>
+      <div><label class="field-label">${t(lang, "roomNumber")}</label><input class="input" name="room" value="${escapeHtml(c.room || "")}" /></div>
+    </div>
+    <div><label class="field-label">${t(lang, "contactRoleEs")}</label><input class="input" name="roleEs" value="${escapeHtml(c.role.es)}" /></div>
+    <div><label class="field-label">${t(lang, "contactRoleEn")}</label><input class="input" name="roleEn" value="${escapeHtml(c.role.en)}" /></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" type="button" id="crudCancel">${t(lang, "cancel")}</button>
+      <button class="btn btn-primary" type="submit">${t(lang, "save")}</button>
+    </div>
+  `;
+
+  modal.classList.remove("hidden");
+  document.getElementById("crudCancel").onclick = closeCrudModal;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const updated = {
+      id: c.id,
+      name: fd.get("name"),
+      phone: fd.get("phone"),
+      groupId: c.groupId || "all",
+      role: { es: fd.get("roleEs"), en: fd.get("roleEn") },
+      room: fd.get("room")
+    };
+    appState.contacts = appState.contacts || [];
+    const idx = appState.contacts.findIndex((x) => x.id === c.id);
+    if (idx >= 0) appState.contacts[idx] = updated;
+    else appState.contacts.push(updated);
+    closeCrudModal();
+    await commitLocalEdit();
+  };
+}
+
+// ---------- Event Listeners & Boot ----------
+
+function wireGlobalEvents() {
+  document.getElementById("fontToggleBtn").addEventListener("click", () => {
+    const order = ["normal", "large", "xlarge"];
+    fontSize = order[(order.indexOf(fontSize) + 1) % order.length];
+    saveFont(fontSize);
+    updateHeaderAndChrome();
+  });
+
+  document.getElementById("themeToggleBtn").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    saveTheme(theme);
+    updateHeaderAndChrome();
+  });
+
+  document.getElementById("langToggleBtn").addEventListener("click", () => {
+    lang = lang === "es" ? "en" : "es";
+    filters.printLang = lang;
+    saveLang(lang);
+    renderMain();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeTab = btn.dataset.tab;
+      renderMain();
+    });
+  });
+
+  document.getElementById("syncBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("syncBtn");
+    btn.textContent = t(lang, "syncing");
+    btn.disabled = true;
+    try {
+      const remote = await fetchRemoteState();
+      const localVer = (appState.meta && appState.meta.version) || 0;
+      const remoteVer = (remote.meta && remote.meta.version) || 0;
+      if (remoteVer !== localVer || remote.meta.updatedAt !== appState.meta.updatedAt) {
+        appState = remote;
+        await saveLocalState(appState);
+        showToast(t(lang, "syncSuccess"));
+      } else {
+        showToast(t(lang, "syncUpToDate"));
+      }
+      renderMain();
+    } catch {
+      showToast(t(lang, "syncError"));
+    } finally {
+      btn.disabled = false;
+      updateHeaderAndChrome();
+    }
+  });
+
+  // Editor PIN modal
+  const pinModal = document.getElementById("pinModal");
+  document.getElementById("editorToggleBtn").addEventListener("click", () => {
+    if (isEditor) {
+      isEditor = false;
+      renderMain();
+      return;
+    }
+    document.getElementById("pinModalTitle").textContent = t(lang, "unlockEditor");
+    document.getElementById("pinModalPrompt").textContent = t(lang, "pinPrompt");
+    document.getElementById("pinInput").placeholder = t(lang, "pinPlaceholder");
+    document.getElementById("pinInput").value = "";
+    document.getElementById("pinError").classList.add("hidden");
+    document.getElementById("pinCancelBtn").textContent = t(lang, "cancel");
+    document.getElementById("pinSubmitBtn").textContent = t(lang, "unlock");
+    pinModal.classList.remove("hidden");
+    document.getElementById("pinInput").focus();
+  });
+
+  document.getElementById("pinCancelBtn").addEventListener("click", () => {
+    pinModal.classList.add("hidden");
+  });
+
+  document.getElementById("pinForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pin = document.getElementById("pinInput").value;
+    const ok = await verifyEditorPin(pin, appState.meta.editorPinHash);
+    if (!ok) {
+      const errEl = document.getElementById("pinError");
+      errEl.textContent = t(lang, "pinInvalid");
+      errEl.classList.remove("hidden");
+      return;
+    }
+    isEditor = true;
+    pinModal.classList.add("hidden");
+    renderMain();
+  });
+
+  document.getElementById("copyGuestLinkBtn").addEventListener("click", async () => {
+    const url = getDefaultPublicUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(`${t(lang, "copiedGuestLink")}: ${url}`);
+    } catch {
+      prompt(t(lang, "copiedGuestLink"), url);
+    }
+  });
+
+  // Editor JSON Export / Copy / Import / Reset
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "trip-state.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+    await navigator.clipboard.writeText(JSON.stringify(appState, null, 2));
+    showToast(t(lang, "copiedJson"));
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!parsed.trip || !Array.isArray(parsed.schedule)) throw new Error("Invalid");
+      appState = parsed;
+      await saveLocalState(appState);
+      renderMain();
+      showToast(t(lang, "syncSuccess"));
+    } catch {
+      showToast("JSON inválido");
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("resetServerBtn").addEventListener("click", async () => {
+    try {
+      const remote = await fetchRemoteState();
+      appState = remote;
+      await saveLocalState(appState);
+      renderMain();
+      showToast(t(lang, "syncSuccess"));
+    } catch {
+      showToast(t(lang, "syncError"));
+    }
+  });
+
+  document.getElementById("clearExamplesBtn").addEventListener("click", async () => {
+    if (!confirm(t(lang, "confirmClearExamples"))) return;
+    appState.schedule = [];
+    appState.passes = [];
+    appState.roomServices = [];
+    appState.contacts = [];
+    await commitLocalEdit();
+    showToast(t(lang, "clearedExamples"));
+  });
+
+  // GitHub Publish modal (supports AES-256-GCM encrypted token or runtime-only token)
+  const pubModal = document.getElementById("publishModal");
+  function refreshPublishModalFields() {
+    const hasEnc = Boolean(appState.meta && appState.meta.encryptedPublishToken);
+    document.getElementById("encryptedPublishBox").classList.toggle("hidden", !hasEnc);
+    document.getElementById("rawTokenPublishBox").classList.toggle("hidden", hasEnc);
+    if (appState.meta && appState.meta.githubOwner && !document.getElementById("ghOwnerInput").value) {
+      document.getElementById("ghOwnerInput").value = appState.meta.githubOwner;
+    }
+    if (appState.meta && appState.meta.githubRepo) {
+      document.getElementById("ghRepoInput").value = appState.meta.githubRepo;
+    }
+  }
+
+  document.getElementById("publishGithubBtn").addEventListener("click", () => {
+    document.getElementById("publishModalTitle").textContent = t(lang, "publishModalTitle");
+    document.getElementById("publishModalDesc").textContent = t(lang, "publishModalDesc");
+    document.getElementById("ghOwnerLabel").textContent = t(lang, "ghOwnerLabel");
+    document.getElementById("ghRepoLabel").textContent = t(lang, "ghRepoLabel");
+    document.getElementById("ghPassphraseLabel").textContent = t(lang, "ghPassphraseLabel");
+    document.getElementById("ghTokenLabel").textContent = t(lang, "ghTokenLabel");
+    document.getElementById("toggleSetupEncryptBtn").textContent = t(lang, "setupEncryptBtn");
+    document.getElementById("setupEncryptDesc").textContent = t(lang, "setupEncryptDesc");
+    document.getElementById("setupPassphraseInput").placeholder = t(lang, "setupPassphrasePlaceholder");
+    document.getElementById("saveEncryptedTokenBtn").textContent = t(lang, "saveEncryptedTokenBtn");
+    document.getElementById("publishCancelBtn").textContent = t(lang, "cancel");
+    document.getElementById("publishSubmitBtn").textContent = t(lang, "publishNow");
+
+    document.getElementById("ghTokenInput").value = "";
+    document.getElementById("ghPassphraseInput").value = "";
+    document.getElementById("setupRawTokenInput").value = "";
+    document.getElementById("setupPassphraseInput").value = "";
+    document.getElementById("setupEncryptBox").classList.add("hidden");
+    document.getElementById("publishStatusMsg").classList.add("hidden");
+    refreshPublishModalFields();
+    pubModal.classList.remove("hidden");
+  });
+
+  document.getElementById("toggleSetupEncryptBtn").addEventListener("click", () => {
+    document.getElementById("setupEncryptBox").classList.toggle("hidden");
+  });
+
+  document.getElementById("saveEncryptedTokenBtn").addEventListener("click", async () => {
+    const rawTok = document.getElementById("setupRawTokenInput").value.trim();
+    const pass = document.getElementById("setupPassphraseInput").value;
+    const owner = document.getElementById("ghOwnerInput").value.trim();
+    const repo = document.getElementById("ghRepoInput").value.trim() || "F1-DUBAI-26";
+    const statusEl = document.getElementById("publishStatusMsg");
+    statusEl.classList.remove("hidden");
+
+    if (!rawTok || pass.length < 8) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = lang === "en" ? "Enter token and passphrase (min 8 chars)." : "Introduce el token y una clave de al menos 8 caracteres.";
+      return;
+    }
+    try {
+      const encObj = await encryptTokenWithPassphrase(rawTok, pass);
+      appState.meta.encryptedPublishToken = encObj;
+      if (owner) appState.meta.githubOwner = owner;
+      appState.meta.githubRepo = repo;
+      await commitLocalEdit();
+      document.getElementById("setupRawTokenInput").value = "";
+      document.getElementById("setupPassphraseInput").value = "";
+      document.getElementById("setupEncryptBox").classList.add("hidden");
+      refreshPublishModalFields();
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = t(lang, "encryptedSavedOk");
+    } catch (err) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = err.message;
+    }
+  });
+
+  document.getElementById("publishCancelBtn").addEventListener("click", () => {
+    document.getElementById("ghTokenInput").value = "";
+    document.getElementById("ghPassphraseInput").value = "";
+    pubModal.classList.add("hidden");
+  });
+
+  document.getElementById("publishForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const owner = document.getElementById("ghOwnerInput").value;
+    const repo = document.getElementById("ghRepoInput").value;
+    const statusEl = document.getElementById("publishStatusMsg");
+    statusEl.classList.remove("hidden");
+    statusEl.style.color = "var(--text-muted)";
+    statusEl.textContent = t(lang, "syncing");
+
+    let token = "";
+    try {
+      const hasEnc = Boolean(appState.meta && appState.meta.encryptedPublishToken);
+      if (hasEnc) {
+        const pass = document.getElementById("ghPassphraseInput").value;
+        if (!pass) throw new Error(lang === "en" ? "Enter Publish Passphrase" : "Introduce la Clave de Publicación");
+        token = await decryptTokenWithPassphrase(appState.meta.encryptedPublishToken, pass);
+      } else {
+        token = document.getElementById("ghTokenInput").value.trim();
+        if (!token) throw new Error(lang === "en" ? "Enter GitHub Token" : "Introduce el Token de GitHub");
+      }
+
+      appState.meta.githubOwner = owner.trim();
+      appState.meta.githubRepo = repo.trim();
+      await saveLocalState(appState);
+
+      await publishToGithub(owner, repo, token, appState);
+      token = "";
+      document.getElementById("ghTokenInput").value = "";
+      document.getElementById("ghPassphraseInput").value = "";
+      pubModal.classList.add("hidden");
+      showToast(t(lang, "publishSuccess"));
+    } catch (err) {
+      token = "";
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = `${t(lang, "publishError")}: ${err.message}`;
+    }
+  });
+
+  // Delegated edit/delete actions inside mainView
+  document.getElementById("mainView").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn || !isEditor) return;
+    const action = btn.dataset.action;
+    const id = btn.dataset.id;
+
+    if (action === "edit-event") {
+      openEventModal(appState.schedule.find((x) => x.id === id));
+    } else if (action === "delete-event") {
+      if (confirm(t(lang, "confirmDelete"))) {
+        appState.schedule = appState.schedule.filter((x) => x.id !== id);
+        await commitLocalEdit();
+      }
+    } else if (action === "edit-pass") {
+      openPassModal(appState.passes.find((x) => x.id === id));
+    } else if (action === "delete-pass") {
+      if (confirm(t(lang, "confirmDelete"))) {
+        appState.passes = appState.passes.filter((x) => x.id !== id);
+        await commitLocalEdit();
+      }
+    } else if (action === "edit-room") {
+      openRoomModal(appState.roomServices.find((x) => x.id === id));
+    } else if (action === "delete-room") {
+      if (confirm(t(lang, "confirmDelete"))) {
+        appState.roomServices = appState.roomServices.filter((x) => x.id !== id);
+        await commitLocalEdit();
+      }
+    } else if (action === "edit-contact") {
+      openContactModal((appState.contacts || []).find((x) => x.id === id));
+    } else if (action === "delete-contact") {
+      if (confirm(t(lang, "confirmDelete"))) {
+        appState.contacts = (appState.contacts || []).filter((x) => x.id !== id);
+        await commitLocalEdit();
+      }
+    }
+  });
+
+  window.addEventListener("online", updateHeaderAndChrome);
+  window.addEventListener("offline", updateHeaderAndChrome);
+}
+
+async function boot() {
+  if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+  const { state } = await initAppState();
+  appState = state;
+  wireGlobalEvents();
+  renderMain();
+}
+
+boot();
+})();
