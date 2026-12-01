@@ -107,22 +107,48 @@ button, input, select, textarea {
   align-items: center;
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 2px 0;
   cursor: pointer;
+  text-align: left;
 }
 
-.brand-logo {
-  height: 36px;
+.brand-lockup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.brand-top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-f1-mark {
+  height: 30px;
   width: auto;
-  max-width: 190px;
-  object-fit: cover;
-  border-radius: 8px;
-  mix-blend-mode: lighten;
+  filter: drop-shadow(0 0 10px rgba(225, 6, 0, 0.45));
+  flex-shrink: 0;
 }
 
-[data-theme="light"] .brand-logo {
-  mix-blend-mode: normal;
-  border: 1px solid rgba(15, 23, 42, 0.14);
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  line-height: 0.92;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.brand-dates {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  text-transform: uppercase;
+  padding-left: 2px;
 }
 
 .app-shell {
@@ -439,12 +465,12 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  clip-path: circle(88px at 50% 50%);
+  clip-path: circle(122px at 50% 50%);
   animation: introIrisExpand 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
 }
 
 @keyframes introIrisExpand {
-  0%   { clip-path: circle(88px at 50% 50%); }
+  0%   { clip-path: circle(122px at 50% 50%); }
   100% { clip-path: circle(150% at 50% 50%); }
 }
 
@@ -480,8 +506,8 @@ button, input, select, textarea {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 7px;
-  height: calc(50vh - 76px);
+  gap: 8px;
+  height: calc(50vh - 104px);
   pointer-events: none;
 }
 
@@ -538,29 +564,38 @@ button, input, select, textarea {
 }
 
 .intro-f1-mark {
-  width: 116px;
+  width: 168px;
   height: auto;
   display: block;
-  margin: 0 auto 8px;
-  filter: drop-shadow(0 0 14px rgba(225, 6, 0, 0.45));
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 0 18px rgba(225, 6, 0, 0.55));
 }
 
 .intro-wordmark {
   font-family: var(--font-display);
-  font-size: 2.35rem;
+  font-size: 3.35rem;
   font-weight: 800;
   font-style: italic;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: #ffffff;
-  line-height: 1;
+  line-height: 0.96;
 }
 
 .intro-submark {
-  margin-top: 6px;
-  font-size: 0.72rem;
+  margin-top: 8px;
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.26em;
   color: rgba(255, 255, 255, 0.72);
+  text-transform: uppercase;
+}
+
+.intro-dates {
+  margin-top: 8px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #00d2be;
   text-transform: uppercase;
 }
 
