@@ -21,8 +21,8 @@ window.GAD26_DEFAULT_STATE = {
     }
   },
   "meta": {
-    "version": 1,
-    "updatedAt": "2026-11-30T22:30:00+01:00",
+    "version": 2,
+    "updatedAt": "2026-12-01T14:46:00+01:00",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",

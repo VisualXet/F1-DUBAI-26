@@ -10,13 +10,14 @@
     saveTheme,
     getSavedFont,
     saveFont,
+    getSyncMeta,
     verifyEditorPin,
     encryptTokenWithPassphrase,
     decryptTokenWithPassphrase,
     publishToGithub
   } = window.GAD26.storage;
   const { generateQrSvg } = window.GAD26.qr;
-  const { renderPrintDocument } = window.GAD26.print;
+  const { renderPrintDocument, buildPrintBodyHtml } = window.GAD26.print;
 
 const DAYS = [
   "2026-12-02",
@@ -201,7 +202,9 @@ function updateHeaderAndChrome() {
   const online = navigator.onLine;
   document.getElementById("networkDot").className = online ? "dot" : "dot offline";
   document.getElementById("networkText").textContent = online ? t(lang, "online") : t(lang, "offline");
-  document.getElementById("lastSyncText").textContent = `${t(lang, "lastSync")}: ${formatDateTime(appState.meta.updatedAt)}`;
+  const syncMeta = getSyncMeta();
+  const checkedTxt = syncMeta && syncMeta.lastCheckedAt ? ` · ${t(lang, "lastChecked")}: ${formatDateTime(syncMeta.lastCheckedAt)}` : "";
+  document.getElementById("lastSyncText").textContent = `${t(lang, "lastSync")}: ${formatDateTime(appState.meta.updatedAt)}${checkedTxt}`;
   document.getElementById("syncBtn").textContent = t(lang, "syncNow");
 
   // Editor banner
@@ -211,6 +214,7 @@ function updateHeaderAndChrome() {
   document.getElementById("editorBannerDesc").textContent = t(lang, "editorBannerDesc");
   document.getElementById("publishGithubBtn").textContent = t(lang, "publishGithubBtn");
   document.getElementById("copyGuestLinkBtn").textContent = t(lang, "copyGuestLink");
+  document.getElementById("editorQrBtn").textContent = t(lang, "editorQrBtn");
   document.getElementById("exportJsonBtn").textContent = t(lang, "exportJson");
   document.getElementById("copyJsonBtn").textContent = t(lang, "copyJson");
   document.getElementById("importJsonLabel").textContent = t(lang, "importJson");
@@ -579,61 +583,53 @@ function renderRoomsTab(container) {
 }
 
 function renderPrintTab(container) {
-  const publicUrl = getDefaultPublicUrl();
-  let qrSvg = "";
-  try {
-    qrSvg = generateQrSvg(publicUrl, 210);
-  } catch (err) {
-    qrSvg = `<p style="color:#b91c1c;font-size:12px;">${escapeHtml(err.message)}</p>`;
-  }
-
   const dayOptions = DAYS
     .map((d) => `<option value="${d}" ${filters.printDay === d ? "selected" : ""}>${escapeHtml(formatDayLabel(d, lang))} (${d})</option>`)
     .join("");
 
-  container.innerHTML = `
-    <div class="panel-grid">
-      <section class="card">
-        <h3 style="margin:0 0 6px;">🖨️ ${escapeHtml(t(lang, "printTitle"))}</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">${escapeHtml(t(lang, "printSubtitle"))}</p>
-        <div class="form-grid">
-          <div>
-            <label class="field-label">${escapeHtml(t(lang, "printScope"))}</label>
-            <select class="select" id="printScopeSelect">
-              <option value="day" ${filters.printScope === "day" ? "selected" : ""}>${escapeHtml(t(lang, "scopeDay"))}</option>
-              <option value="full" ${filters.printScope === "full" ? "selected" : ""}>${escapeHtml(t(lang, "scopeFull"))}</option>
-              <option value="guest" ${filters.printScope === "guest" ? "selected" : ""}>${escapeHtml(t(lang, "scopeGuest"))}</option>
-              <option value="rooms" ${filters.printScope === "rooms" ? "selected" : ""}>${escapeHtml(t(lang, "scopeRooms"))}</option>
-            </select>
-          </div>
-          <div id="printDayWrap" class="${filters.printScope === "day" ? "" : "hidden"}">
-            <label class="field-label">${escapeHtml(t(lang, "printDaySelect"))}</label>
-            <select class="select" id="printDaySelect">${dayOptions}</select>
-          </div>
-          <div>
-            <label class="field-label">${escapeHtml(t(lang, "printLang"))}</label>
-            <select class="select" id="printLangSelect">
-              <option value="es" ${filters.printLang === "es" ? "selected" : ""}>Español (ES)</option>
-              <option value="en" ${filters.printLang === "en" ? "selected" : ""}>English (EN)</option>
-            </select>
-          </div>
-          <button class="btn btn-primary" id="doPrintBtn" type="button">${escapeHtml(t(lang, "generatePrint"))}</button>
-        </div>
-      </section>
+  const previewHtml = buildPrintBodyHtml(appState, {
+    scope: filters.printScope,
+    day: filters.printDay,
+    lang: filters.printLang
+  });
 
-      <section class="card">
-        <h3 style="margin:0 0 6px;">📱 ${escapeHtml(t(lang, "qrTitle"))}</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">${escapeHtml(t(lang, "qrDesc"))}</p>
-        <label class="field-label">${escapeHtml(t(lang, "publicUrlLabel"))}</label>
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <input class="input" id="publicUrlInput" type="url" value="${escapeHtml(publicUrl)}" />
-          <button class="btn btn-sm" id="updateQrBtn" type="button">${escapeHtml(t(lang, "updateQr"))}</button>
+  container.innerHTML = `
+    <section class="card" style="margin-bottom:14px;">
+      <h3 style="margin:0 0 6px;">🖨️ ${escapeHtml(t(lang, "printTitle"))}</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">${escapeHtml(t(lang, "printSubtitle"))}</p>
+      <div class="filters-bar">
+        <div>
+          <label class="field-label">${escapeHtml(t(lang, "printScope"))}</label>
+          <select class="select" id="printScopeSelect">
+            <option value="day" ${filters.printScope === "day" ? "selected" : ""}>${escapeHtml(t(lang, "scopeDay"))}</option>
+            <option value="full" ${filters.printScope === "full" ? "selected" : ""}>${escapeHtml(t(lang, "scopeFull"))}</option>
+            <option value="guest" ${filters.printScope === "guest" ? "selected" : ""}>${escapeHtml(t(lang, "scopeGuest"))}</option>
+            <option value="rooms" ${filters.printScope === "rooms" ? "selected" : ""}>${escapeHtml(t(lang, "scopeRooms"))}</option>
+          </select>
         </div>
-        <div class="qr-preview" id="qrPreviewBox">${qrSvg}</div>
-        <button class="btn btn-sm" id="downloadQrBtn" type="button">${escapeHtml(t(lang, "downloadQr"))}</button>
-      </section>
+        <div id="printDayWrap" class="${filters.printScope === "day" ? "" : "hidden"}">
+          <label class="field-label">${escapeHtml(t(lang, "printDaySelect"))}</label>
+          <select class="select" id="printDaySelect">${dayOptions}</select>
+        </div>
+        <div>
+          <label class="field-label">${escapeHtml(t(lang, "printLang"))}</label>
+          <select class="select" id="printLangSelect">
+            <option value="es" ${filters.printLang === "es" ? "selected" : ""}>Español (ES)</option>
+            <option value="en" ${filters.printLang === "en" ? "selected" : ""}>English (EN)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn btn-primary" id="doPrintBtn" type="button">${escapeHtml(t(lang, "generatePrint"))}</button>
+      </div>
+    </section>
+
+    <div id="inlinePrintPreview">
+      ${buildPdfZoomShell(pickLang(appState.trip.title, lang), t(lang, `scope${filters.printScope.charAt(0).toUpperCase() + filters.printScope.slice(1)}`), previewHtml)}
     </div>
   `;
+
+  wirePdfZoomControls(container);
 
   document.getElementById("printScopeSelect").addEventListener("change", (e) => {
     filters.printScope = e.target.value;
@@ -641,35 +637,19 @@ function renderPrintTab(container) {
   });
   document.getElementById("printDaySelect").addEventListener("change", (e) => {
     filters.printDay = e.target.value;
+    renderMain();
   });
   document.getElementById("printLangSelect").addEventListener("change", (e) => {
     filters.printLang = e.target.value;
+    renderMain();
   });
   document.getElementById("doPrintBtn").addEventListener("click", () => {
     renderPrintDocument(appState, {
       scope: filters.printScope,
       day: filters.printDay,
-      lang: filters.printLang,
-      publicUrl: getDefaultPublicUrl()
+      lang: filters.printLang
     });
     window.print();
-  });
-  document.getElementById("updateQrBtn").addEventListener("click", () => {
-    const val = document.getElementById("publicUrlInput").value.trim();
-    if (val) {
-      filters.customPublicUrl = val;
-      renderMain();
-    }
-  });
-  document.getElementById("downloadQrBtn").addEventListener("click", () => {
-    const svg = generateQrSvg(getDefaultPublicUrl(), 400);
-    const blob = new Blob([svg], { type: "image/svg+xml" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "qr-invitados-abu-dhabi-2026.svg";
-    a.click();
-    URL.revokeObjectURL(url);
   });
 }
 
@@ -1162,6 +1142,53 @@ function wireGlobalEvents() {
     } catch {
       prompt(t(lang, "copiedGuestLink"), url);
     }
+  });
+
+  // Editor-only Guest QR modal
+  const qrModal = document.getElementById("qrModal");
+  function renderEditorQrModal() {
+    const publicUrl = getDefaultPublicUrl();
+    document.getElementById("qrModalTitle").textContent = `📱 ${t(lang, "qrTitle")}`;
+    document.getElementById("qrModalDesc").textContent = t(lang, "qrDesc");
+    document.getElementById("qrUrlLabel").textContent = t(lang, "publicUrlLabel");
+    document.getElementById("qrUrlInput").value = publicUrl;
+    document.getElementById("qrUpdateBtn").textContent = t(lang, "updateQr");
+    document.getElementById("qrDownloadBtn").textContent = t(lang, "downloadQr");
+    document.getElementById("qrCloseBtn").textContent = t(lang, "close");
+    try {
+      document.getElementById("qrModalPreview").innerHTML = generateQrSvg(publicUrl, 220);
+    } catch (err) {
+      document.getElementById("qrModalPreview").innerHTML = `<p style="color:#b91c1c;font-size:12px;">${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  document.getElementById("editorQrBtn").addEventListener("click", () => {
+    if (!isEditor) return;
+    renderEditorQrModal();
+    qrModal.classList.remove("hidden");
+  });
+
+  document.getElementById("qrUpdateBtn").addEventListener("click", () => {
+    const val = document.getElementById("qrUrlInput").value.trim();
+    if (val) {
+      filters.customPublicUrl = val;
+      renderEditorQrModal();
+    }
+  });
+
+  document.getElementById("qrDownloadBtn").addEventListener("click", () => {
+    const svg = generateQrSvg(getDefaultPublicUrl(), 400);
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "qr-invitados-abu-dhabi-2026.svg";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("qrCloseBtn").addEventListener("click", () => {
+    qrModal.classList.add("hidden");
   });
 
   // Editor JSON Export / Copy / Import / Reset

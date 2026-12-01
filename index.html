@@ -46,6 +46,7 @@
       <div class="editor-toolbar">
         <button class="btn btn-sm btn-primary" id="publishGithubBtn" type="button"></button>
         <button class="btn btn-sm" id="copyGuestLinkBtn" type="button"></button>
+        <button class="btn btn-sm" id="editorQrBtn" type="button"></button>
         <button class="btn btn-sm btn-gold" id="exportJsonBtn" type="button"></button>
         <button class="btn btn-sm" id="copyJsonBtn" type="button"></button>
         <label class="btn btn-sm" style="cursor:pointer;">
@@ -140,6 +141,24 @@
           <button class="btn btn-primary" type="submit" id="publishSubmitBtn"></button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Editor-Only Guest QR Modal -->
+  <div class="modal-backdrop hidden" id="qrModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="qrModalTitle"></h3>
+      <p id="qrModalDesc" style="font-size:13px;color:var(--text-muted);margin:0 0 12px;"></p>
+      <label class="field-label" id="qrUrlLabel"></label>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input class="input" id="qrUrlInput" type="url" />
+        <button class="btn btn-sm" id="qrUpdateBtn" type="button"></button>
+      </div>
+      <div class="qr-preview" id="qrModalPreview"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+        <button class="btn btn-sm" id="qrDownloadBtn" type="button"></button>
+        <button class="btn btn-sm btn-primary" id="qrCloseBtn" type="button"></button>
+      </div>
     </div>
   </div>
 

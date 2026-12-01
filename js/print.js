@@ -15,23 +15,8 @@ window.GAD26 = window.GAD26 || {};
    * Generates a clean, print-shop-ready document inside #printArea.
    * SECURITY/PRIVACY: Never includes internalNotes, PIN hashes, or GitHub repo URLs.
    */
-  function renderPrintDocument(state, options) {
-    const { scope, day, lang, publicUrl } = options;
-    const container = document.getElementById("printArea");
-    if (!container) return;
-
-    const title = pickLang(state.trip.title, lang);
-    const subtitle = pickLang(state.trip.subtitle, lang);
-    const hotel = state.trip.hotel;
-    const qrSvg = publicUrl ? generateQrSvg(publicUrl, 92) : "";
-
-    const scopeTitleMap = {
-      day: `${t(lang, "scopeDay")}: ${formatDayLabel(day, lang)} (${day})`,
-      full: t(lang, "scopeFull"),
-      rooms: t(lang, "scopeRooms"),
-      guest: t(lang, "scopeGuest")
-    };
-
+  function buildPrintBodyHtml(state, options) {
+    const { scope, day, lang } = options;
     let bodyHtml = "";
 
     if (scope === "day" || scope === "full" || scope === "guest") {
@@ -132,6 +117,29 @@ window.GAD26 = window.GAD26 || {};
     </section>`;
     }
 
+    return bodyHtml;
+  }
+
+  /**
+   * Generates a clean, print-shop-ready document inside #printArea.
+   * SECURITY/PRIVACY: Never includes internalNotes, PIN hashes, QR admin links, or GitHub repo URLs.
+   */
+  function renderPrintDocument(state, options) {
+    const { scope, day, lang } = options;
+    const container = document.getElementById("printArea");
+    if (!container) return;
+
+    const title = pickLang(state.trip.title, lang);
+    const subtitle = pickLang(state.trip.subtitle, lang);
+    const hotel = state.trip.hotel;
+    const scopeTitleMap = {
+      day: `${t(lang, "scopeDay")}: ${formatDayLabel(day, lang)} (${day})`,
+      full: t(lang, "scopeFull"),
+      rooms: t(lang, "scopeRooms"),
+      guest: t(lang, "scopeGuest")
+    };
+    const bodyHtml = buildPrintBodyHtml(state, options);
+
     container.innerHTML = `
     <div class="print-doc">
       <header class="print-header">
@@ -143,13 +151,6 @@ window.GAD26 = window.GAD26 || {};
             <strong>${escapeHtml(t(lang, "hotelInfo"))}:</strong> ${escapeHtml(hotel.name)} · ${escapeHtml(hotel.emergencyPhone)}
           </p>
         </div>
-        ${qrSvg
-        ? `<div class="print-qr-box">
-                ${qrSvg}
-                <div class="print-qr-caption">${lang === "en" ? "Guest Live App" : "App Invitados"}</div>
-              </div>`
-        : ""
-      }
       </header>
       ${bodyHtml}
       <footer class="print-footer">
@@ -160,5 +161,5 @@ window.GAD26 = window.GAD26 || {};
   `;
   }
 
-  window.GAD26.print = { renderPrintDocument };
+  window.GAD26.print = { renderPrintDocument, buildPrintBodyHtml };
 })();
