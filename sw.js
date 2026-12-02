@@ -1,4 +1,4 @@
-const CACHE_NAME = "abu-dhabi-26-v13";
+const CACHE_NAME = "abu-dhabi-26-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -16,6 +16,11 @@ const APP_SHELL = [
   "./assets/day-06.jpg",
   "./assets/day-07.jpg",
   "./assets/day-08.jpg",
+  "./assets/concert-02.jpg",
+  "./assets/concert-03.jpg",
+  "./assets/concert-04.jpg",
+  "./assets/concert-05.jpg",
+  "./assets/concert-06.jpg",
   "./js/default-state.js",
   "./js/app.js",
   "./js/i18n.js",

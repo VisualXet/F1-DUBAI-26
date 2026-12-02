@@ -279,6 +279,10 @@
         local.contacts = JSON.parse(JSON.stringify(window.GAD26_DEFAULT_STATE.contacts));
         dirty = true;
       }
+      if (!Array.isArray(local.concerts) && window.GAD26_DEFAULT_STATE && Array.isArray(window.GAD26_DEFAULT_STATE.concerts)) {
+        local.concerts = JSON.parse(JSON.stringify(window.GAD26_DEFAULT_STATE.concerts));
+        dirty = true;
+      }
       if (dirty) await saveLocalState(local);
       return { state: local, source: "local" };
     }

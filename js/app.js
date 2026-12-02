@@ -294,7 +294,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v13</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v14</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -515,58 +515,119 @@
 
   function renderPassesTab(container) {
     const passes = appState.passes || [];
+    const concerts = appState.concerts || [];
+
+    const passesHtml = passes
+      .map((p) => {
+        const logoSrc =
+          p.category === "mercedes_paddock"
+            ? "./assets/badge-mercedes-paddock.jpg"
+            : p.category === "tag_heuer"
+            ? "./assets/badge-tagheuer-paddock.jpg"
+            : "";
+        const schedHtml =
+          Array.isArray(p.scheduleItems) && p.scheduleItems.length
+            ? `<div class="hosp-schedule">
+                <div class="hosp-schedule-title">${escapeHtml(t(lang, "hospitalityScheduleLabel"))}</div>
+                ${p.scheduleItems
+                  .map(
+                    (it) => `<div class="hosp-row">
+                      <strong>${escapeHtml(pickLang(it.day, lang))}</strong>
+                      <span>${escapeHtml(pickLang(it.text, lang))}</span>
+                    </div>`
+                  )
+                  .join("")}
+              </div>`
+            : "";
+
+        return `
+          <article class="accord-card">
+            <button class="accord-summary" type="button">
+              ${logoSrc ? `<img class="mini-logo" src="${logoSrc}" alt="" />` : `<span class="status-dot status-dot--${escapeHtml(p.status)}"></span>`}
+              <span class="accord-title">${escapeHtml(pickLang(p.title, lang))}</span>
+              ${SVG.chevron}
+            </button>
+            <div class="accord-body-wrap">
+              <div class="accord-body-inner">
+                <div class="accord-body">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <span class="badge badge-f1_paddock">${escapeHtml(t(lang, `pass_${p.category}`))}</span>
+                    <span class="badge badge-${escapeHtml(p.status)}">${escapeHtml(t(lang, `status_${p.status}`))}</span>
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.55;">
+                    <strong>${escapeHtml(t(lang, "group"))}:</strong> ${escapeHtml(pickLang(p.holderGroup, lang))}<br/>
+                    <strong>${escapeHtml(t(lang, "gate"))}:</strong> ${escapeHtml(p.accessGate)}<br/>
+                    <strong>${escapeHtml(t(lang, "dressCode"))}:</strong> ${escapeHtml(pickLang(p.dressCode, lang))}
+                  </div>
+                  ${pickLang(p.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(p.notes, lang))}</div>` : ""}
+                  ${schedHtml}
+                  ${
+                    isEditor
+                      ? `<div class="card-actions">
+                          <button class="btn btn-sm" data-action="edit-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                          <button class="btn btn-sm btn-danger" data-action="delete-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                        </div>`
+                      : ""
+                  }
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    const concertsHtml = concerts
+      .map(
+        (c) => `
+          <article class="concert-card">
+            <button class="concert-cover-btn" type="button">
+              <img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.artist)}" loading="lazy" />
+              <div class="concert-cover-overlay"></div>
+              <div class="concert-cover-body">
+                <div class="concert-top-meta">
+                  <span class="concert-day-pill">${escapeHtml(formatDayLabel(c.date, lang))} · ${escapeHtml(c.time)}</span>
+                  <span class="concert-day-pill" style="color:var(--gold);border-color:rgba(212,168,83,0.4);">${escapeHtml(pickLang(c.tag, lang))}</span>
+                </div>
+                <div>
+                  <div class="concert-artist">${escapeHtml(c.artist)}</div>
+                  <div class="concert-sub">${escapeHtml(c.venue)}</div>
+                </div>
+              </div>
+            </button>
+            <div class="concert-details-wrap">
+              <div class="concert-details-inner">
+                <div class="concert-details-body">
+                  <div class="card-meta">${SVG.pin}<span>${escapeHtml(c.venue)} · ${escapeHtml(c.time)}</span></div>
+                  <div style="font-size:0.8rem;color:var(--accent);font-weight:600;margin-bottom:6px;">${escapeHtml(pickLang(c.access, lang))}</div>
+                  <div class="card-notes">${escapeHtml(pickLang(c.notes, lang))}</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `
+      )
+      .join("");
+
     container.innerHTML = `
       <div class="section-bar">
         <h2 class="section-title">${escapeHtml(t(lang, "tabPasses"))}</h2>
         ${isEditor ? `<button class="btn btn-primary btn-sm" id="addPassBtn" type="button">${escapeHtml(t(lang, "addPass"))}</button>` : ""}
       </div>
-      <div class="accord-list">
-        ${passes
-          .map((p) => {
-            const logoSrc =
-              p.category === "mercedes_paddock"
-                ? "./assets/badge-mercedes-paddock.jpg"
-                : p.category === "tag_heuer"
-                ? "./assets/badge-tagheuer-paddock.jpg"
-                : "";
-            return `
-              <article class="accord-card">
-                <button class="accord-summary" type="button">
-                  ${logoSrc ? `<img class="mini-logo" src="${logoSrc}" alt="" />` : `<span class="status-dot status-dot--${escapeHtml(p.status)}"></span>`}
-                  <span class="accord-title">${escapeHtml(pickLang(p.title, lang))}</span>
-                  ${SVG.chevron}
-                </button>
-                <div class="accord-body-wrap">
-                  <div class="accord-body-inner">
-                    <div class="accord-body">
-                      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                        <span class="badge badge-f1_paddock">${escapeHtml(t(lang, `pass_${p.category}`))}</span>
-                        <span class="badge badge-${escapeHtml(p.status)}">${escapeHtml(t(lang, `status_${p.status}`))}</span>
-                      </div>
-                      <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.55;">
-                        <strong>${escapeHtml(t(lang, "group"))}:</strong> ${escapeHtml(pickLang(p.holderGroup, lang))}<br/>
-                        <strong>${escapeHtml(t(lang, "gate"))}:</strong> ${escapeHtml(p.accessGate)}<br/>
-                        <strong>${escapeHtml(t(lang, "dressCode"))}:</strong> ${escapeHtml(pickLang(p.dressCode, lang))}
-                      </div>
-                      ${pickLang(p.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(p.notes, lang))}</div>` : ""}
-                      ${
-                        isEditor
-                          ? `<div class="card-actions">
-                              <button class="btn btn-sm" data-action="edit-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
-                              <button class="btn btn-sm btn-danger" data-action="delete-pass" data-id="${escapeHtml(p.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
-                            </div>`
-                          : ""
-                      }
-                    </div>
-                  </div>
-                </div>
-              </article>
-            `;
-          })
-          .join("")}
-      </div>
+      <div class="sub-heading">${escapeHtml(t(lang, "hospitalityHeading"))}</div>
+      <div class="accord-list">${passesHtml}</div>
+
+      ${
+        concerts.length
+          ? `<div class="sub-heading">${escapeHtml(t(lang, "concertsHeading"))}</div>
+             <div class="concerts-stack">${concertsHtml}</div>`
+          : ""
+      }
     `;
     wireAccordions(container);
+    container.querySelectorAll(".concert-cover-btn").forEach((btn) => {
+      btn.addEventListener("click", () => btn.closest(".concert-card").classList.toggle("open"));
+    });
     if (isEditor) document.getElementById("addPassBtn").addEventListener("click", () => openPassModal(null));
   }
 
@@ -683,7 +744,7 @@
       if (filters.contactPaddock === "mercedes_paddock" && pt !== "mercedes_paddock" && pt !== "both") return false;
       if (filters.contactPaddock === "tag_heuer" && pt !== "tag_heuer" && pt !== "both") return false;
       if (!q) return true;
-      const hay = `${c.name} ${c.phone} ${c.room || ""} ${pickLang(c.role, lang)}`.toLowerCase();
+      const hay = `${c.name} ${c.hotel || ""} ${c.phone} ${c.room || ""} ${pickLang(c.role, lang)}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -697,11 +758,11 @@
             `<table class="pdf-table">
               <thead>
                 <tr>
-                  <th style="width:24%">${escapeHtml(t(lang, "contactName"))}</th>
-                  <th style="width:20%">${escapeHtml(t(lang, "contactPhone"))}</th>
-                  <th style="width:12%">${escapeHtml(t(lang, "roomNumber"))}</th>
-                  <th style="width:22%">Paddock Club</th>
-                  <th style="width:22%">${lang === "en" ? "Role" : "Rol"}</th>
+                  <th style="width:22%">${escapeHtml(t(lang, "contactName"))}</th>
+                  <th style="width:18%">${escapeHtml(t(lang, "contactPhone"))}</th>
+                  <th style="width:24%">${escapeHtml(t(lang, "contactHotelLabel"))}</th>
+                  <th style="width:10%">${escapeHtml(t(lang, "roomNumber"))}</th>
+                  <th style="width:26%">Paddock Club</th>
                 </tr>
               </thead>
               <tbody>
@@ -709,12 +770,13 @@
                   .map((c) => {
                     const cleanDigits = String(c.phone || "").replace(/[^0-9+]/g, "");
                     const ptLabel = c.passType && c.passType !== "none" ? t(lang, `pass_${c.passType}`) : "—";
+                    const hotelName = c.hotel || appState.trip.hotel.name;
                     return `<tr>
                       <td><strong>${escapeHtml(c.name)}</strong></td>
                       <td><a href="tel:${escapeHtml(cleanDigits)}" style="color:#0f766e;font-weight:700;">${escapeHtml(c.phone)}</a></td>
+                      <td>${escapeHtml(hotelName)}</td>
                       <td>${escapeHtml(c.room || "—")}</td>
                       <td>${escapeHtml(ptLabel)}</td>
-                      <td>${escapeHtml(pickLang(c.role, lang)) || "—"}</td>
                     </tr>`;
                   })
                   .join("")}
@@ -726,6 +788,7 @@
               .map((c) => {
                 const cleanDigits = String(c.phone || "").replace(/[^0-9+]/g, "");
                 const waDigits = cleanDigits.replace(/^\+/, "");
+                const hotelName = c.hotel || appState.trip.hotel.name;
                 return `
                   <article class="accord-card">
                     <button class="accord-summary" type="button">
@@ -737,6 +800,7 @@
                     <div class="accord-body-wrap">
                       <div class="accord-body-inner">
                         <div class="accord-body">
+                          <div class="card-meta">${SVG.pin}<span><strong>${escapeHtml(hotelName)}</strong>${c.room ? ` · ${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(c.room)}` : ""}</span></div>
                           <div style="color:var(--text-muted);margin-bottom:6px;">${escapeHtml(pickLang(c.role, lang))}</div>
                           ${renderPaddockBadges(c.passType)}
                           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -1107,6 +1171,7 @@
       id: `ct-${Date.now()}`,
       name: "",
       phone: "",
+      hotel: appState.trip.hotel.name,
       groupId: "all",
       passType: "mercedes_paddock",
       role: { es: "", en: "" },
@@ -1115,6 +1180,7 @@
 
     form.innerHTML = `
       <div><label class="field-label">${t(lang, "contactName")}</label><input class="input" name="name" value="${escapeHtml(c.name)}" required /></div>
+      <div><label class="field-label">${t(lang, "contactHotelLabel")}</label><input class="input" name="hotel" value="${escapeHtml(c.hotel || appState.trip.hotel.name)}" placeholder="W Abu Dhabi – Yas Island" required /></div>
       <div class="form-row-2">
         <div><label class="field-label">${t(lang, "contactPhone")}</label><input class="input" name="phone" value="${escapeHtml(c.phone)}" required /></div>
         <div><label class="field-label">${t(lang, "roomNumber")}</label><input class="input" name="room" value="${escapeHtml(c.room || "")}" /></div>
@@ -1145,6 +1211,7 @@
         id: c.id,
         name: fd.get("name"),
         phone: fd.get("phone"),
+        hotel: fd.get("hotel"),
         groupId: c.groupId || "all",
         passType: fd.get("passType"),
         role: { es: fd.get("roleEs"), en: fd.get("roleEn") },

@@ -21,8 +21,8 @@ window.GAD26_DEFAULT_STATE = {
     }
   },
   "meta": {
-    "version": 5,
-    "updatedAt": "2026-12-02T00:40:00+01:00",
+    "version": 6,
+    "updatedAt": "2026-12-02T01:07:00+01:00",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -507,9 +507,32 @@ window.GAD26_DEFAULT_STATE = {
       },
       "status": "confirmed",
       "notes": {
-        "es": "Incluye Pit Lane Walk diario, barra libre premium y acceso a terraza sobre boxes.",
-        "en": "Includes daily Pit Lane Walk, premium hospitality and pit-lane terrace access."
-      }
+        "es": "Suite sobre Curva 1 / Recta principal (Abu Dhabi Club). Incluye Pit Lane Walk diario, gastronomía gourmet, champagne y visitas de pilotos Mercedes.",
+        "en": "Turn 1 / Main Straight Suite (Abu Dhabi Club). Includes daily Pit Lane Walk, gourmet dining, champagne and Mercedes driver appearances."
+      },
+      "scheduleItems": [
+        {
+          "day": { "es": "Vie 4 Dic", "en": "Fri Dec 4" },
+          "text": {
+            "es": "09:30 Apertura Paddock Club y desayuno · 12:15–13:15 Pit Lane Walk · 13:30 FP1 · 17:00 FP2 · Q&A equipo Mercedes",
+            "en": "09:30 Doors open & breakfast · 12:15–13:15 Pit Lane Walk · 13:30 FP1 · 17:00 FP2 · Mercedes team Q&A"
+          }
+        },
+        {
+          "day": { "es": "Sáb 5 Dic", "en": "Sat Dec 5" },
+          "text": {
+            "es": "10:00 Apertura y terraza boxes · 12:30–13:30 Pit Lane Walk · 14:30 FP3 · 18:00 Clasificación al atardecer · Barra libre champagne",
+            "en": "10:00 Doors open & pit terrace · 12:30–13:30 Pit Lane Walk · 14:30 FP3 · 18:00 Sunset Qualifying · Champagne bar"
+          }
+        },
+        {
+          "day": { "es": "Dom 6 Dic", "en": "Sun Dec 6" },
+          "text": {
+            "es": "10:30 Apertura y almuerzo de gala · 12:30–13:30 Pit Lane Walk · 15:00 Drivers Parade · 17:00 Gran Premio · 19:00 Fuegos artificiales",
+            "en": "10:30 Doors open & gala lunch · 12:30–13:30 Pit Lane Walk · 15:00 Drivers Parade · 17:00 Grand Prix · 19:00 Fireworks"
+          }
+        }
+      ]
     },
     {
       "id": "pass-02",
@@ -523,61 +546,117 @@ window.GAD26_DEFAULT_STATE = {
         "es": "Subgrupo TAG Heuer (8 pax)",
         "en": "TAG Heuer Subgroup (8 pax)"
       },
-      "accessGate": "Marina Gate · TAG Heuer Lounge",
+      "accessGate": "Marina Gate · TAG Heuer Paddock Lounge",
       "dressCode": {
         "es": "Smart Casual elegante",
         "en": "Elevated Smart Casual"
       },
       "status": "confirmed",
       "notes": {
-        "es": "Presentar pase físico + documento de identidad en el primer acceso.",
-        "en": "Present physical pass + photo ID on first entry."
+        "es": "Cronometrador Oficial F1. Presentar pase físico + ID en primer acceso. Exposición Carrera Chronograph, simulador de reflejos y Aramco F1 Pit Lane Walk.",
+        "en": "Official F1 Timekeeper. Present physical pass + ID on first entry. Carrera Chronograph showcase, reflex simulator & Aramco F1 Pit Lane Walk."
+      },
+      "scheduleItems": [
+        {
+          "day": { "es": "Jue 3 Dic (VIP)", "en": "Thu Dec 3 (VIP)" },
+          "text": {
+            "es": "Acceso opcional previo: tour de pista, exposición de alta relojería TAG Heuer y reto de simulador",
+            "en": "Optional preview access: track tour, TAG Heuer horology showcase & simulator challenge"
+          }
+        },
+        {
+          "day": { "es": "Vie 4 Dic", "en": "Fri Dec 4" },
+          "text": {
+            "es": "10:00 Apertura Lounge TAG Heuer · 12:15–13:15 Aramco F1 Pit Lane Walk · 13:30 FP1 · 17:00 FP2 bajo focos",
+            "en": "10:00 TAG Heuer Lounge opens · 12:15–13:15 Aramco F1 Pit Lane Walk · 13:30 FP1 · 17:00 Floodlit FP2"
+          }
+        },
+        {
+          "day": { "es": "Sáb 5 Dic", "en": "Sat Dec 5" },
+          "text": {
+            "es": "10:30 Apertura y gastronomía · 12:30–13:30 Pit Lane Walk · 14:30 FP3 · 18:00 Clasificación + networking nocturno",
+            "en": "10:30 Opens & fine dining · 12:30–13:30 Pit Lane Walk · 14:30 FP3 · 18:00 Qualifying + evening networking"
+          }
+        },
+        {
+          "day": { "es": "Dom 6 Dic", "en": "Sun Dec 6" },
+          "text": {
+            "es": "11:00 Apertura y almuerzo VIP · 12:30–13:30 Pit Lane Walk · 15:00 Drivers Parade · 17:00 Carrera · 19:00 Fuegos y conciertos",
+            "en": "11:00 Opens & VIP lunch · 12:30–13:30 Pit Lane Walk · 15:00 Drivers Parade · 17:00 Race · 19:00 Fireworks & concerts"
+          }
+        }
+      ]
+    }
+  ],
+  "concerts": [
+    {
+      "id": "con-02",
+      "date": "2026-12-02",
+      "img": "./assets/concert-02.jpg",
+      "artist": "Andrea Bocelli",
+      "tag": { "es": "Yasalam Classics", "en": "Yasalam Classics" },
+      "time": "20:30",
+      "venue": "Etihad Arena · Yas Bay",
+      "access": { "es": "Entrada independiente (opcional)", "en": "Separate ticket (optional)" },
+      "notes": {
+        "es": "Concierto de apertura de la semana del GP de Abu Dabi. Ideal para quienes lleguen el miércoles antes de la noche.",
+        "en": "Abu Dhabi GP race-week opening gala concert. Ideal for guests arriving Wednesday afternoon."
       }
     },
     {
-      "id": "pass-03",
-      "category": "concert",
-      "day": "2026-12-03",
-      "title": {
-        "es": "Yasalam After-Race (Jue 3 – Dom 6): Cartel Completo",
-        "en": "Yasalam After-Race (Thu 3 – Sun 6): Full Lineup"
-      },
-      "holderGroup": {
-        "es": "Todos los asistentes (20 pax)",
-        "en": "All attendees (20 pax)"
-      },
-      "accessGate": "Etihad Live (antiguo Etihad Park) · Golden Circle",
-      "dressCode": {
-        "es": "Cómodo / Casual",
-        "en": "Comfortable / Casual"
-      },
-      "status": "distributed",
+      "id": "con-03",
+      "date": "2026-12-03",
+      "img": "./assets/concert-03.jpg",
+      "artist": "Kings of Leon & Lewis Capaldi",
+      "tag": { "es": "Yasalam After-Race", "en": "Yasalam After-Race" },
+      "time": "21:30",
+      "venue": "Etihad Live (antiguo Etihad Park)",
+      "access": { "es": "Incluido con pase F1 del jueves (Golden Circle disponible)", "en": "Included with Thu F1 pass (Golden Circle available)" },
       "notes": {
-        "es": "Jue 3 Dic: Kings of Leon & Lewis Capaldi · Vie 4 Dic: Jennifer Lopez & Alex Warren · Sáb 5 Dic: Imagine Dragons · Dom 6 Dic: The Chainsmokers & The Script. Incluido con pase F1 del día.",
-        "en": "Thu Dec 3: Kings of Leon & Lewis Capaldi · Fri Dec 4: Jennifer Lopez & Alex Warren · Sat Dec 5: Imagine Dragons · Sun Dec 6: The Chainsmokers & The Script. Included with same-day F1 pass."
+        "es": "Noche inaugural de conciertos Yasalam al aire libre en Yas Island.",
+        "en": "Opening night of Yasalam open-air After-Race concerts on Yas Island."
       }
     },
     {
-      "id": "pass-04",
-      "category": "concert",
-      "day": "2026-12-02",
-      "title": {
-        "es": "Ocio Extra: Andrea Bocelli, Anyma & Trackside 16/360 DJs",
-        "en": "Extra Leisure: Andrea Bocelli, Anyma & Trackside 16/360 DJs"
-      },
-      "holderGroup": {
-        "es": "Opcional / Por libre",
-        "en": "Optional / Free choice"
-      },
-      "accessGate": "Etihad Arena · Yas Gateway Park · Trackside 16/360",
-      "dressCode": {
-        "es": "Smart Casual / Club",
-        "en": "Smart Casual / Club"
-      },
-      "status": "pending",
+      "id": "con-04",
+      "date": "2026-12-04",
+      "img": "./assets/concert-04.jpg",
+      "artist": "Jennifer Lopez & Alex Warren",
+      "tag": { "es": "After-Race + Anyma ÆDEN", "en": "After-Race + Anyma ÆDEN" },
+      "time": "20:00",
+      "venue": "Etihad Live · Yas Gateway Park",
+      "access": { "es": "Etihad Live incluido con pase F1 · Anyma entrada aparte", "en": "Etihad Live included with F1 pass · Anyma separate ticket" },
       "notes": {
-        "es": "Mié 2 Dic: Andrea Bocelli (Etihad Arena, entrada aparte) · Vie 4 Dic: Anyma presents ÆDEN (Yas Gateway Park, entrada aparte) · Trackside 16/360 DJs: Shimza (Vie), CamelPhat (Sáb) y Black Coffee (Dom).",
-        "en": "Wed Dec 2: Andrea Bocelli (Etihad Arena, separate ticket) · Fri Dec 4: Anyma presents ÆDEN (Yas Gateway Park, separate ticket) · Trackside 16/360 DJs: Shimza (Fri), CamelPhat (Sat) & Black Coffee (Sun)."
+        "es": "20:00 Jennifer Lopez & Alex Warren (Etihad Live) · 23:30 After-Party Oficial: Anyma presents ÆDEN (Yas Gateway Park) · Trackside 16/360 DJ: Shimza.",
+        "en": "20:00 Jennifer Lopez & Alex Warren (Etihad Live) · 23:30 Official After-Party: Anyma presents ÆDEN (Yas Gateway Park) · Trackside 16/360 DJ: Shimza."
+      }
+    },
+    {
+      "id": "con-05",
+      "date": "2026-12-05",
+      "img": "./assets/concert-05.jpg",
+      "artist": "Imagine Dragons",
+      "tag": { "es": "After-Race + CamelPhat", "en": "After-Race + CamelPhat" },
+      "time": "21:00",
+      "venue": "Etihad Live & Trackside 16/360",
+      "access": { "es": "Incluido con pase F1 de sábado (Golden Circle VIP)", "en": "Included with Sat F1 pass (Golden Circle VIP)" },
+      "notes": {
+        "es": "Show principal de Imagine Dragons tras la clasificación, más sesión electrónica de CamelPhat en Trackside 16/360.",
+        "en": "Imagine Dragons headline show after Qualifying, plus CamelPhat electronic set at Trackside 16/360."
+      }
+    },
+    {
+      "id": "con-06",
+      "date": "2026-12-06",
+      "img": "./assets/concert-06.jpg",
+      "artist": "The Chainsmokers & The Script",
+      "tag": { "es": "Clausura + Black Coffee", "en": "Finale + Black Coffee" },
+      "time": "21:15",
+      "venue": "Etihad Live & Trackside 16/360",
+      "access": { "es": "Incluido con pase F1 de domingo (Golden Circle VIP)", "en": "Included with Sun F1 pass (Golden Circle VIP)" },
+      "notes": {
+        "es": "Gran concierto de cierre de temporada F1 con The Chainsmokers y The Script, más sesión exclusiva de Black Coffee en Trackside 16/360.",
+        "en": "F1 Season Finale closing concert with The Chainsmokers & The Script, plus exclusive Black Coffee set at Trackside 16/360."
       }
     }
   ],
@@ -635,6 +714,7 @@ window.GAD26_DEFAULT_STATE = {
       "phone": "+34 600 111 222",
       "groupId": "granada",
       "passType": "mercedes_paddock",
+      "hotel": "W Abu Dhabi – Yas Island",
       "role": {
         "es": "Editor / Coordinación",
         "en": "Editor / Coordinator"
@@ -647,6 +727,7 @@ window.GAD26_DEFAULT_STATE = {
       "phone": "+34 600 333 444",
       "groupId": "all",
       "passType": "both",
+      "hotel": "W Abu Dhabi – Yas Island",
       "role": {
         "es": "Editor / Paddock y Traslados",
         "en": "Editor / Paddock & Transfers"
@@ -659,6 +740,7 @@ window.GAD26_DEFAULT_STATE = {
       "phone": "+44 7700 900123",
       "groupId": "intl",
       "passType": "tag_heuer",
+      "hotel": "Hilton Abu Dhabi Yas Island",
       "role": {
         "es": "Invitado · TAG Heuer",
         "en": "Guest · TAG Heuer"
