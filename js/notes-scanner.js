@@ -191,31 +191,39 @@ Devuelve SOLO JSON válido con esta estructura exacta:
 
     let res = null;
     let lastErr = "";
+    const tried = new Set();
 
     for (const model of candidates) {
+      tried.add(model);
       res = await callModel(model);
       if (res.ok) break;
       lastErr = `Gemini API ${res.status} (${model}): ${(await res.text()).slice(0, 140)}`;
-      if (res.status !== 404) break; // Stop immediately on auth/quota errors
+      // Stop immediately only on invalid key / permission denied
+      if (res.status === 401 || res.status === 403) break;
+      // On 404 (deprecated), 429 (quota), 500/503 (high demand), try the next model automatically
     }
 
-    // Dynamic discovery fallback if all preset model names returned 404
-    if (!res || res.status === 404) {
+    // Dynamic discovery fallback if all preset models failed with 404/429/503
+    if (!res || (!res.ok && res.status !== 401 && res.status !== 403)) {
       const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
       if (listRes.ok) {
         const listData = await listRes.json();
         const available = (listData.models || [])
           .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-          .map((m) => m.name);
-        const preferred =
-          available.find((n) => /gemini-3.*flash/i.test(n)) ||
-          available.find((n) => /gemini.*flash/i.test(n) && !/2\.5-flash$/i.test(n)) ||
-          available.find((n) => /gemini/i.test(n));
-        if (preferred) {
-          res = await callModel(preferred);
-          if (!res.ok) {
-            lastErr = `Gemini API ${res.status} (${preferred}): ${(await res.text()).slice(0, 140)}`;
-          }
+          .map((m) => m.name.replace(/^models\//, ""))
+          .filter((n) => /gemini/i.test(n) && !tried.has(n));
+
+        // Prefer newest flash/lite models first
+        available.sort((a, b) => {
+          const score = (n) => (/flash/i.test(n) ? 10 : 0) + (/lite/i.test(n) ? 5 : 0) + (/3|4/i.test(n) ? 3 : 0);
+          return score(b) - score(a);
+        });
+
+        for (const model of available.slice(0, 4)) {
+          res = await callModel(model);
+          if (res.ok) break;
+          lastErr = `Gemini API ${res.status} (${model}): ${(await res.text()).slice(0, 140)}`;
+          if (res.status === 401 || res.status === 403) break;
         }
       }
     }
