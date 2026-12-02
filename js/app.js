@@ -274,6 +274,9 @@
     document.querySelectorAll(".nav-item").forEach((btn) => {
       const key = btn.dataset.tab;
       btn.textContent = tabLabels[key];
+      if (key === "rooms") {
+        btn.classList.toggle("hidden", !isEditor);
+      }
       btn.classList.toggle("active", key === activeTab);
     });
 
@@ -301,7 +304,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v17</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v18</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -862,6 +865,9 @@
   }
 
   function renderPrintTab(container) {
+    if (!isEditor && filters.printScope === "rooms") {
+      filters.printScope = "day";
+    }
     const dayOptions = DAYS
       .map((d) => `<option value="${d.date}" ${filters.printDay === d.date ? "selected" : ""}>${escapeHtml(formatDayLabel(d.date, lang))} (${d.date})</option>`)
       .join("");
@@ -884,7 +890,7 @@
               <option value="day" ${filters.printScope === "day" ? "selected" : ""}>${escapeHtml(t(lang, "scopeDay"))}</option>
               <option value="full" ${filters.printScope === "full" ? "selected" : ""}>${escapeHtml(t(lang, "scopeFull"))}</option>
               <option value="guest" ${filters.printScope === "guest" ? "selected" : ""}>${escapeHtml(t(lang, "scopeGuest"))}</option>
-              <option value="rooms" ${filters.printScope === "rooms" ? "selected" : ""}>${escapeHtml(t(lang, "scopeRooms"))}</option>
+              ${isEditor ? `<option value="rooms" ${filters.printScope === "rooms" ? "selected" : ""}>${escapeHtml(t(lang, "scopeRooms"))}</option>` : ""}
             </select>
           </div>
           <div id="printDayWrap" class="${filters.printScope === "day" ? "" : "hidden"}">
@@ -930,6 +936,9 @@
   }
 
   function renderMain() {
+    if (activeTab === "rooms" && !isEditor) {
+      activeTab = "schedule";
+    }
     updateHeaderAndChrome();
     const main = document.getElementById("mainView");
     if (activeTab === "schedule") renderScheduleTab(main);
