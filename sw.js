@@ -1,4 +1,4 @@
-const CACHE_NAME = "abu-dhabi-26-v14";
+const CACHE_NAME = "abu-dhabi-26-v15";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -25,6 +25,7 @@ const APP_SHELL = [
   "./js/app.js",
   "./js/i18n.js",
   "./js/storage.js",
+  "./js/notes-scanner.js",
   "./js/qr.js",
   "./js/print.js",
   "./data/trip-state.json"

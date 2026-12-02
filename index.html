@@ -96,6 +96,7 @@
           <!-- Editor-only Actions -->
           <div class="context-section hidden" id="editorMenuSection">
             <div class="context-label" id="menuEditorLabel"></div>
+            <button class="context-item accent" id="openScannerBtn" type="button"></button>
             <button class="context-item accent" id="publishGithubBtn" type="button"></button>
             <button class="context-item" id="copyGuestLinkBtn" type="button"></button>
             <button class="context-item" id="editorQrBtn" type="button"></button>
@@ -214,6 +215,63 @@
     </div>
   </div>
 
+  <!-- Editor-Only Handwritten Notes Photo Scanner Modal -->
+  <div class="modal-backdrop hidden" id="scannerModal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:600px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <h3 id="scannerModalTitle" style="margin:0;"></h3>
+        <button class="btn btn-sm" id="scannerCloseBtn" type="button"></button>
+      </div>
+      <p id="scannerModalDesc" style="font-size:0.8rem;color:var(--text-muted);margin:0 0 12px;"></p>
+
+      <!-- Capture Controls -->
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="btn btn-primary" style="cursor:pointer;flex:1;">
+            <span id="scannerTakePhotoLabel"></span>
+            <input type="file" id="scannerPhotoInput" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <button class="btn" id="scannerRetakeBtn" type="button" style="display:none;"></button>
+        </div>
+
+        <div id="scannerPreviewWrap" class="hidden">
+          <img id="scannerPreviewImg" class="scanner-preview-img" alt="Preview" />
+        </div>
+
+        <div id="scannerRetakeAlert" class="scanner-alert hidden"></div>
+
+        <!-- Optional Gemini Vision Key (stored locally on editor's phone only) -->
+        <div class="form-row-2" style="align-items:end;">
+          <div>
+            <label class="field-label" id="scannerApiKeyLabel"></label>
+            <input class="input" type="password" id="scannerApiKeyInput" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <button class="btn btn-gold" id="scannerAnalyzeBtn" type="button"></button>
+        </div>
+
+        <!-- Offline / Voice-Dictation Fallback -->
+        <details class="scanner-fallback">
+          <summary id="scannerFallbackSummary"></summary>
+          <div class="form-grid" style="margin-top:8px;">
+            <textarea class="textarea" id="scannerManualText" placeholder="Ej: Hab 222: 2 cajas Coca-Cola Zero&#10;4 dic 14:30 Comida equipo en Cipriani&#10;Carlos +34 600 999 888 Hab 310 Mercedes"></textarea>
+            <button class="btn btn-sm" id="scannerParseLocalBtn" type="button"></button>
+          </div>
+        </details>
+      </div>
+
+      <div id="scannerStatus" class="hidden" style="font-size:0.8rem;margin-bottom:10px;"></div>
+
+      <!-- Review & Approval Queue -->
+      <div id="scannerQueueWrap" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong id="scannerQueueTitle" style="font-size:0.86rem;"></strong>
+          <button class="btn btn-sm btn-primary" id="scannerApproveAllBtn" type="button"></button>
+        </div>
+        <div id="scannerQueueList" class="form-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast hidden" id="toast"></div>
 
@@ -221,6 +279,7 @@
   <script defer src="./js/i18n.js"></script>
   <script defer src="./js/qr.js"></script>
   <script defer src="./js/storage.js"></script>
+  <script defer src="./js/notes-scanner.js"></script>
   <script defer src="./js/print.js"></script>
   <script defer src="./js/app.js"></script>
 </body>

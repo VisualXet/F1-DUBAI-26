@@ -18,6 +18,13 @@
   } = window.GAD26.storage;
   const { generateQrSvg } = window.GAD26.qr;
   const { renderPrintDocument, buildPrintBodyHtml } = window.GAD26.print;
+  const {
+    getSavedGeminiKey,
+    saveGeminiKey,
+    prepareImageAndCheckQuality,
+    analyzePhotoWithGemini,
+    parseRawNotesLocally
+  } = window.GAD26.scanner;
 
   const DAYS = [
     { date: "2026-12-02", img: "./assets/day-02.jpg" },
@@ -294,7 +301,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v14</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v15</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -304,6 +311,7 @@
     document.getElementById("updateBannerBtn").textContent = t(lang, "updateNowBtn");
     document.getElementById("updateBanner").classList.toggle("hidden", !pendingRemoteState);
     document.getElementById("editorMenuSection").classList.toggle("hidden", !isEditor);
+    document.getElementById("openScannerBtn").textContent = t(lang, "openScannerBtn");
     document.getElementById("publishGithubBtn").textContent = t(lang, "publishGithubBtn");
     document.getElementById("copyGuestLinkBtn").textContent = t(lang, "copyGuestLink");
     document.getElementById("editorQrBtn").textContent = t(lang, "editorQrBtn");
@@ -1621,6 +1629,8 @@
       }
     });
 
+    wireScannerModal();
+
     document.getElementById("updateBannerBtn").addEventListener("click", async () => {
       if (!pendingRemoteState) return;
       appState = pendingRemoteState;
@@ -1639,6 +1649,314 @@
       if (document.visibilityState === "visible" && navigator.onLine) {
         checkForRemoteUpdate();
       }
+    });
+  }
+
+  function wireScannerModal() {
+    const modal = document.getElementById("scannerModal");
+    const photoInput = document.getElementById("scannerPhotoInput");
+    const previewWrap = document.getElementById("scannerPreviewWrap");
+    const previewImg = document.getElementById("scannerPreviewImg");
+    const retakeBtn = document.getElementById("scannerRetakeBtn");
+    const retakeAlert = document.getElementById("scannerRetakeAlert");
+    const apiKeyInput = document.getElementById("scannerApiKeyInput");
+    const statusEl = document.getElementById("scannerStatus");
+    const queueWrap = document.getElementById("scannerQueueWrap");
+    const queueList = document.getElementById("scannerQueueList");
+    const manualText = document.getElementById("scannerManualText");
+
+    let capturedBase64 = null;
+    let scanQueue = [];
+    let editingId = null;
+
+    function refreshScannerLabels() {
+      document.getElementById("scannerModalTitle").textContent = t(lang, "scannerTitle");
+      document.getElementById("scannerModalDesc").textContent = t(lang, "scannerDesc");
+      document.getElementById("scannerCloseBtn").textContent = t(lang, "close");
+      document.getElementById("scannerTakePhotoLabel").textContent = t(lang, "scannerTakePhoto");
+      retakeBtn.textContent = t(lang, "scannerRetake");
+      document.getElementById("scannerApiKeyLabel").textContent = t(lang, "scannerApiKeyLabel");
+      document.getElementById("scannerAnalyzeBtn").textContent = t(lang, "scannerAnalyze");
+      document.getElementById("scannerFallbackSummary").textContent = t(lang, "scannerFallbackSummary");
+      document.getElementById("scannerParseLocalBtn").textContent = t(lang, "scannerParseLocal");
+      document.getElementById("scannerQueueTitle").textContent = t(lang, "scannerQueueTitle");
+      document.getElementById("scannerApproveAllBtn").textContent = t(lang, "scannerApproveAll");
+    }
+
+    function placeScanItemIntoState(it) {
+      if (it.target === "roomServices") {
+        appState.roomServices.push({
+          id: `rs-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          room: it.room || "000",
+          guestName: `Habitación ${it.room || "000"}`,
+          items: { es: it.titleEs || it.titleEn || "", en: it.titleEn || it.titleEs || "" },
+          status: it.status || "pending",
+          notes: { es: it.notesEs || "", en: it.notesEn || it.notesEs || "" },
+          updatedAt: new Date().toISOString()
+        });
+      } else if (it.target === "contacts") {
+        appState.contacts = appState.contacts || [];
+        appState.contacts.push({
+          id: `ct-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          name: it.name || it.titleEs || "Contacto",
+          phone: it.phone || "",
+          hotel: it.hotel || appState.trip.hotel.name,
+          groupId: "all",
+          passType: it.passType || "none",
+          role: { es: it.notesEs || "", en: it.notesEn || it.notesEs || "" },
+          room: it.room || ""
+        });
+      } else if (it.target === "passes") {
+        appState.passes.push({
+          id: `pass-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          category: it.category || "mercedes_paddock",
+          day: it.date || "2026-12-04",
+          title: { es: it.titleEs || "", en: it.titleEn || it.titleEs || "" },
+          holderGroup: { es: "Grupo", en: "Group" },
+          accessGate: it.accessGate || "Yas Marina Circuit",
+          dressCode: { es: "Smart Casual", en: "Smart Casual" },
+          status: it.status || "confirmed",
+          notes: { es: it.notesEs || "", en: it.notesEn || it.notesEs || "" }
+        });
+      } else {
+        appState.schedule.push({
+          id: `evt-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          date: it.date || "2026-12-04",
+          startTime: it.startTime || "10:00",
+          endTime: it.endTime || it.startTime || "12:00",
+          type: it.type || "joint",
+          groupId: "all",
+          title: { es: it.titleEs || "", en: it.titleEn || it.titleEs || "" },
+          location: { es: it.locationEs || "Abu Dabi", en: it.locationEn || it.locationEs || "Abu Dhabi" },
+          publicNotes: { es: it.notesEs || "", en: it.notesEn || it.notesEs || "" },
+          internalNotes: ""
+        });
+      }
+    }
+
+    function renderScanQueue() {
+      queueWrap.classList.toggle("hidden", scanQueue.length === 0);
+      if (scanQueue.length === 0) {
+        queueList.innerHTML = "";
+        return;
+      }
+
+      queueList.innerHTML = scanQueue
+        .map((it) => {
+          const isEditing = editingId === it._scanId;
+          const conf = it.confidence || "medium";
+          const targetLabel = t(lang, `target_${it.target || "schedule"}`);
+          const metaLine =
+            it.target === "roomServices"
+              ? `${t(lang, "roomNumber")} ${it.room || "—"}`
+              : it.target === "contacts"
+              ? `${it.phone || "—"} · ${it.hotel || appState.trip.hotel.name}${it.room ? ` · Hab. ${it.room}` : ""}`
+              : it.target === "passes"
+              ? `${it.accessGate || "Yas Marina"}`
+              : `${it.date || "2026-12-04"} · ${it.startTime || "10:00"} · ${it.locationEs || ""}`;
+
+          if (isEditing) {
+            return `
+              <form class="scan-item-card form-grid" data-scan-form="${escapeHtml(it._scanId)}">
+                <div class="form-row-2">
+                  <div>
+                    <label class="field-label">${t(lang, "category")}</label>
+                    <select class="select" name="target">
+                      <option value="schedule" ${it.target === "schedule" ? "selected" : ""}>${t(lang, "target_schedule")}</option>
+                      <option value="roomServices" ${it.target === "roomServices" ? "selected" : ""}>${t(lang, "target_roomServices")}</option>
+                      <option value="contacts" ${it.target === "contacts" ? "selected" : ""}>${t(lang, "target_contacts")}</option>
+                      <option value="passes" ${it.target === "passes" ? "selected" : ""}>${t(lang, "target_passes")}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">${t(lang, "date")}</label>
+                    <select class="select" name="date">
+                      ${DAYS.map((d) => `<option value="${d.date}" ${it.date === d.date ? "selected" : ""}>${d.date}</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div><label class="field-label">${t(lang, "startTime")}</label><input class="input" name="startTime" value="${escapeHtml(it.startTime || "10:00")}" /></div>
+                  <div><label class="field-label">${t(lang, "roomNumber")}</label><input class="input" name="room" value="${escapeHtml(it.room || "")}" /></div>
+                </div>
+                <div class="form-row-2">
+                  <div><label class="field-label">${t(lang, "contactName")} / ${t(lang, "titleEs")}</label><input class="input" name="titleEs" value="${escapeHtml(it.titleEs || it.name || "")}" required /></div>
+                  <div><label class="field-label">${t(lang, "contactPhone")}</label><input class="input" name="phone" value="${escapeHtml(it.phone || "")}" /></div>
+                </div>
+                <div><label class="field-label">${t(lang, "notesLabel")}</label><textarea class="textarea" name="notesEs">${escapeHtml(it.notesEs || "")}</textarea></div>
+                <div class="scan-item-actions">
+                  <button class="btn btn-sm btn-primary" type="submit">${t(lang, "save")}</button>
+                  <button class="btn btn-sm" type="button" data-scan-action="cancel-edit">${t(lang, "cancel")}</button>
+                </div>
+              </form>
+            `;
+          }
+
+          return `
+            <div class="scan-item-card ${conf === "low" ? "scan-item-card--low" : ""}">
+              <div class="scan-item-head">
+                <span class="badge badge-f1_paddock">${escapeHtml(targetLabel)}</span>
+                <span class="badge badge-${conf === "high" ? "confirmed" : "pending"}">${escapeHtml(t(lang, `conf_${conf}`))}</span>
+              </div>
+              <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(it.titleEs || it.name || "—")}</div>
+              <div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(metaLine)}</div>
+              ${it.notesEs ? `<div class="card-notes" style="margin-top:6px;">${escapeHtml(it.notesEs)}</div>` : ""}
+              <div class="scan-item-actions">
+                <button class="btn btn-sm btn-primary" type="button" data-scan-action="approve" data-id="${escapeHtml(it._scanId)}">${escapeHtml(t(lang, "scannerApprove"))}</button>
+                <button class="btn btn-sm" type="button" data-scan-action="edit" data-id="${escapeHtml(it._scanId)}">${escapeHtml(t(lang, "edit"))}</button>
+                <button class="btn btn-sm btn-danger" type="button" data-scan-action="delete" data-id="${escapeHtml(it._scanId)}">${escapeHtml(t(lang, "delete"))}</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("openScannerBtn").addEventListener("click", () => {
+      setMenuOpen(false);
+      if (!isEditor) return;
+      refreshScannerLabels();
+      apiKeyInput.value = getSavedGeminiKey();
+      statusEl.classList.add("hidden");
+      retakeAlert.classList.add("hidden");
+      renderScanQueue();
+      modal.classList.remove("hidden");
+    });
+
+    document.getElementById("scannerCloseBtn").addEventListener("click", () => modal.classList.add("hidden"));
+
+    retakeBtn.addEventListener("click", () => {
+      photoInput.value = "";
+      photoInput.click();
+    });
+
+    photoInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      statusEl.classList.add("hidden");
+      retakeAlert.classList.add("hidden");
+      try {
+        const res = await prepareImageAndCheckQuality(file);
+        capturedBase64 = res.base64;
+        previewImg.src = res.dataUrl;
+        previewWrap.classList.remove("hidden");
+        retakeBtn.style.display = "inline-flex";
+        if (!res.quality.ok) {
+          retakeAlert.textContent = t(lang, "scannerQualityWarn");
+          retakeAlert.classList.remove("hidden");
+        }
+      } catch (err) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = err.message;
+        statusEl.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("scannerAnalyzeBtn").addEventListener("click", async () => {
+      if (!capturedBase64) {
+        statusEl.style.color = "var(--warning)";
+        statusEl.textContent = t(lang, "scannerNeedPhoto");
+        statusEl.classList.remove("hidden");
+        return;
+      }
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        statusEl.style.color = "var(--warning)";
+        statusEl.textContent = t(lang, "scannerNeedKey");
+        statusEl.classList.remove("hidden");
+        return;
+      }
+      saveGeminiKey(key);
+      statusEl.style.color = "var(--text-muted)";
+      statusEl.textContent = t(lang, "scannerAnalyzing");
+      statusEl.classList.remove("hidden");
+      retakeAlert.classList.add("hidden");
+
+      try {
+        const result = await analyzePhotoWithGemini(capturedBase64, key, appState.trip.hotel.name);
+        scanQueue = result.items || [];
+        editingId = null;
+        if (result.suggestRetake || result.overallConfidence === "low") {
+          retakeAlert.textContent = result.retakeReason || t(lang, "scannerLowConfWarn");
+          retakeAlert.classList.remove("hidden");
+        }
+        statusEl.classList.add("hidden");
+        renderScanQueue();
+      } catch (err) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("scannerParseLocalBtn").addEventListener("click", () => {
+      const txt = manualText.value.trim();
+      if (!txt) return;
+      const result = parseRawNotesLocally(txt, appState.trip.hotel.name);
+      scanQueue = result.items;
+      editingId = null;
+      statusEl.classList.add("hidden");
+      renderScanQueue();
+    });
+
+    document.getElementById("scannerApproveAllBtn").addEventListener("click", async () => {
+      if (!scanQueue.length) return;
+      for (const it of scanQueue) placeScanItemIntoState(it);
+      scanQueue = [];
+      editingId = null;
+      await commitLocalEdit();
+      renderScanQueue();
+      showToast(t(lang, "scannerAllPlaced"));
+    });
+
+    queueList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-scan-action]");
+      if (!btn) return;
+      const act = btn.dataset.scanAction;
+      const id = btn.dataset.id;
+
+      if (act === "approve") {
+        const item = scanQueue.find((x) => x._scanId === id);
+        if (item) {
+          placeScanItemIntoState(item);
+          scanQueue = scanQueue.filter((x) => x._scanId !== id);
+          await commitLocalEdit();
+          renderScanQueue();
+          showToast(t(lang, "scannerPlaced"));
+        }
+      } else if (act === "edit") {
+        editingId = id;
+        renderScanQueue();
+      } else if (act === "cancel-edit") {
+        editingId = null;
+        renderScanQueue();
+      } else if (act === "delete") {
+        scanQueue = scanQueue.filter((x) => x._scanId !== id);
+        renderScanQueue();
+      }
+    });
+
+    queueList.addEventListener("submit", (e) => {
+      const form = e.target.closest("[data-scan-form]");
+      if (!form) return;
+      e.preventDefault();
+      const id = form.dataset.scanForm;
+      const fd = new FormData(form);
+      const item = scanQueue.find((x) => x._scanId === id);
+      if (item) {
+        item.target = fd.get("target");
+        item.date = fd.get("date");
+        item.startTime = fd.get("startTime");
+        item.room = fd.get("room");
+        item.phone = fd.get("phone");
+        item.titleEs = fd.get("titleEs");
+        item.titleEn = fd.get("titleEs");
+        item.name = fd.get("titleEs");
+        item.notesEs = fd.get("notesEs");
+        item.notesEn = fd.get("notesEs");
+        item.confidence = "high";
+      }
+      editingId = null;
+      renderScanQueue();
     });
   }
 
