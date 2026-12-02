@@ -110,10 +110,11 @@
   }
 
   /**
-   * Sends the handwritten notes photo to Gemini 2.5 Flash for OCR + structured classification.
+   * Sends the handwritten notes photo to Gemini Vision for OCR + structured classification.
+   * Auto-falls back across current Flash models (and queries /v1beta/models if needed) so it never breaks on model deprecation.
    */
   async function analyzePhotoWithGemini(base64, apiKey, defaultHotel = "W Abu Dhabi – Yas Island") {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+    const key = apiKey.trim();
     const prompt = `Eres un asistente operativo de eventos para el viaje "Granada – Abu Dabi – Granada" (F1 Abu Dabi, del 2 al 8 de diciembre de 2026).
 Analiza esta foto de apuntes escritos a mano.
 1) Evalúa la legibilidad de la foto ("overallConfidence": "high" | "medium" | "low", "suggestRetake": true/false, "retakeReason": explicación breve si es difícil de leer o borrosa).
@@ -155,29 +156,74 @@ Devuelve SOLO JSON válido con esta estructura exacta:
   ]
 }`;
 
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: "image/jpeg", data: base64 } }
-            ]
-          }
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json"
+    const bodyPayload = JSON.stringify({
+      contents: [
+        {
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: "image/jpeg", data: base64 } }
+          ]
         }
-      })
+      ],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: "application/json"
+      }
     });
 
-    if (!res.ok) {
-      const txt = await res.text();
-      throw new Error(`Gemini API ${res.status}: ${txt.slice(0, 140)}`);
+    async function callModel(modelName) {
+      const cleanName = modelName.replace(/^models\//, "");
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanName)}:generateContent?key=${encodeURIComponent(key)}`;
+      return await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: bodyPayload
+      });
     }
+
+    const candidates = [
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash-lite",
+      "gemini-flash-latest",
+      "gemini-2.5-pro",
+      "gemini-2.0-flash"
+    ];
+
+    let res = null;
+    let lastErr = "";
+
+    for (const model of candidates) {
+      res = await callModel(model);
+      if (res.ok) break;
+      lastErr = `Gemini API ${res.status} (${model}): ${(await res.text()).slice(0, 140)}`;
+      if (res.status !== 404) break; // Stop immediately on auth/quota errors
+    }
+
+    // Dynamic discovery fallback if all preset model names returned 404
+    if (!res || res.status === 404) {
+      const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      if (listRes.ok) {
+        const listData = await listRes.json();
+        const available = (listData.models || [])
+          .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map((m) => m.name);
+        const preferred =
+          available.find((n) => /gemini-3.*flash/i.test(n)) ||
+          available.find((n) => /gemini.*flash/i.test(n) && !/2\.5-flash$/i.test(n)) ||
+          available.find((n) => /gemini/i.test(n));
+        if (preferred) {
+          res = await callModel(preferred);
+          if (!res.ok) {
+            lastErr = `Gemini API ${res.status} (${preferred}): ${(await res.text()).slice(0, 140)}`;
+          }
+        }
+      }
+    }
+
+    if (!res || !res.ok) {
+      throw new Error(lastErr || "No se pudo conectar con Gemini Vision");
+    }
+
     const data = await res.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
