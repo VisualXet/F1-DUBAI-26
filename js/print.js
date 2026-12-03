@@ -95,22 +95,35 @@ window.GAD26 = window.GAD26 || {};
       <table class="print-table">
         <thead>
           <tr>
-            <th style="width:14%">${t(lang, "roomNumber")}</th>
-            <th style="width:32%">${t(lang, "itemsLabel")}</th>
-            <th style="width:16%">${t(lang, "status")}</th>
-            <th style="width:38%">${t(lang, "notesLabel")}</th>
+            <th style="width:10%">${t(lang, "roomNumber")}</th>
+            <th style="width:32%">${t(lang, "roomGuestsTitle")}</th>
+            <th style="width:26%">${t(lang, "itemsLabel")}</th>
+            <th style="width:12%">${t(lang, "status")}</th>
+            <th style="width:20%">${t(lang, "notesLabel")}</th>
           </tr>
         </thead>
         <tbody>
           ${rooms
-          .map(
-            (r) => `<tr>
-                <td><strong>${escapeHtml(r.room)}</strong></td>
-                <td>${escapeHtml(pickLang(r.items, lang))}</td>
+          .map((r) => {
+            const occ = (state.contacts || []).filter(
+              (c) => String(c.room || "").trim().toLowerCase() === String(r.room || "").trim().toLowerCase()
+            );
+            const guestsHtml = occ.length
+              ? occ
+                  .map((g) => {
+                    const ptLabel = g.passType && g.passType !== "none" ? t(lang, `pass_${g.passType}`) : "";
+                    return `<div><strong>${escapeHtml(g.name)}</strong>${g.phone ? ` · ${escapeHtml(g.phone)}` : ""}${ptLabel ? ` <span class="print-muted">(${escapeHtml(ptLabel)})</span>` : ""}</div>`;
+                  })
+                  .join("")
+              : "—";
+            return `<tr>
+                <td><strong>${escapeHtml(r.room)}</strong>${occ.length >= 2 ? `<div class="print-muted">${escapeHtml(t(lang, "doubleRoomTag"))}</div>` : ""}</td>
+                <td>${guestsHtml}</td>
+                <td style="white-space:pre-line;">${escapeHtml(pickLang(r.items, lang)) || "—"}</td>
                 <td>${escapeHtml(t(lang, `status_${r.status}`))}</td>
-                <td>${escapeHtml(pickLang(r.notes, lang)) || "—"}</td>
-              </tr>`
-          )
+                <td style="white-space:pre-line;">${escapeHtml(pickLang(r.notes, lang)) || "—"}</td>
+              </tr>`;
+          })
           .join("")}
         </tbody>
       </table>

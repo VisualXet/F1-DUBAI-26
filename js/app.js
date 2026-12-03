@@ -309,7 +309,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v23${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v24${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -647,13 +647,21 @@
     if (isEditor) document.getElementById("addPassBtn").addEventListener("click", () => openPassModal(null));
   }
 
+  function getRoomOccupants(roomNumber) {
+    const target = String(roomNumber || "").trim().toLowerCase();
+    if (!target) return [];
+    return (appState.contacts || []).filter((c) => String(c.room || "").trim().toLowerCase() === target);
+  }
+
   function renderRoomsTab(container) {
     const q = filters.roomQuery.trim().toLowerCase();
     const rooms = (appState.roomServices || [])
       .filter((r) => {
         if (filters.roomStatus !== "all" && r.status !== filters.roomStatus) return false;
         if (q) {
-          const hay = `${r.room} ${pickLang(r.items, lang)} ${pickLang(r.notes, lang)}`.toLowerCase();
+          const occ = getRoomOccupants(r.room);
+          const occText = occ.map((g) => `${g.name} ${g.phone} ${g.hotel || ""}`).join(" ");
+          const hay = `${r.room} ${r.hotel || ""} ${occText} ${pickLang(r.items, lang)} ${pickLang(r.notes, lang)}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -670,22 +678,33 @@
             `<table class="pdf-table">
               <thead>
                 <tr>
-                  <th style="width:14%">${escapeHtml(t(lang, "roomNumber"))}</th>
-                  <th style="width:34%">${escapeHtml(t(lang, "itemsLabel"))}</th>
-                  <th style="width:16%">${escapeHtml(t(lang, "status"))}</th>
-                  <th style="width:36%">${escapeHtml(t(lang, "notesLabel"))}</th>
+                  <th style="width:10%">${escapeHtml(t(lang, "roomNumber"))}</th>
+                  <th style="width:32%">${escapeHtml(t(lang, "roomGuestsTitle"))}</th>
+                  <th style="width:28%">${escapeHtml(t(lang, "itemsLabel"))}</th>
+                  <th style="width:12%">${escapeHtml(t(lang, "status"))}</th>
+                  <th style="width:18%">${escapeHtml(t(lang, "notesLabel"))}</th>
                 </tr>
               </thead>
               <tbody>
                 ${rooms
-                  .map(
-                    (r) => `<tr>
-                      <td><strong>${escapeHtml(r.room)}</strong></td>
-                      <td style="white-space:pre-line;">${escapeHtml(pickLang(r.items, lang))}</td>
+                  .map((r) => {
+                    const occ = getRoomOccupants(r.room);
+                    const guestsCell = occ.length
+                      ? occ
+                          .map((g) => {
+                            const ptLabel = g.passType && g.passType !== "none" ? t(lang, `pass_${g.passType}`) : "";
+                            return `<div><strong>${escapeHtml(g.name)}</strong>${g.phone ? ` · ${escapeHtml(g.phone)}` : ""}${ptLabel ? ` <span style="opacity:0.8;">(${escapeHtml(ptLabel)})</span>` : ""}</div>`;
+                          })
+                          .join("")
+                      : "—";
+                    return `<tr>
+                      <td><strong>${escapeHtml(r.room)}</strong>${occ.length >= 2 ? `<div style="font-size:0.72em;color:#0f766e;font-weight:700;">${escapeHtml(t(lang, "doubleRoomTag"))}</div>` : ""}</td>
+                      <td>${guestsCell}</td>
+                      <td style="white-space:pre-line;">${escapeHtml(pickLang(r.items, lang)) || "—"}</td>
                       <td>${escapeHtml(t(lang, `status_${r.status}`))}</td>
                       <td style="white-space:pre-line;">${escapeHtml(pickLang(r.notes, lang)) || "—"}</td>
-                    </tr>`
-                  )
+                    </tr>`;
+                  })
                   .join("")}
               </tbody>
             </table>`
@@ -693,23 +712,62 @@
         : `<div class="accord-list">
             ${rooms
               .map((r) => {
+                const occ = getRoomOccupants(r.room);
+                const hotelName = r.hotel || (occ[0] && occ[0].hotel) || appState.trip.hotel.name;
                 const rawItems = pickLang(r.items, lang);
                 const itemLines = rawItems.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-                const firstLine = itemLines[0] || rawItems;
+                const firstLine = itemLines[0] || "";
                 const extraCount = itemLines.length > 1 ? ` (+${itemLines.length - 1})` : "";
+                const summaryTitle = occ.length
+                  ? `${occ.map((g) => g.name).join(" · ")}${firstLine ? ` — ${firstLine}${extraCount}` : ""}`
+                  : firstLine
+                  ? `${firstLine}${extraCount}`
+                  : `${t(lang, "roomNumber")} ${r.room}`;
+                const guestsHtml = occ.length
+                  ? `<div class="room-guest-list">
+                      ${occ
+                        .map((g) => {
+                          const cleanDigits = String(g.phone || "").replace(/[^0-9+]/g, "");
+                          const waDigits = cleanDigits.replace(/^\+/, "");
+                          return `
+                            <div class="room-guest-row">
+                              <div class="room-guest-row-head">
+                                <div class="room-guest-name-wrap">
+                                  ${renderPaddockMiniLogos(g.passType)}
+                                  <span>${escapeHtml(g.name)}</span>
+                                </div>
+                                ${renderPaddockBadges(g.passType)}
+                              </div>
+                              ${
+                                g.phone
+                                  ? `<div class="room-guest-actions">
+                                      <a class="phone-link" href="tel:${escapeHtml(cleanDigits)}">${SVG.phone}<span>${escapeHtml(g.phone)}</span></a>
+                                      ${waDigits ? `<a class="phone-link" href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer">${SVG.chat}<span>${escapeHtml(t(lang, "whatsappNow"))}</span></a>` : ""}
+                                    </div>`
+                                  : ""
+                              }
+                            </div>
+                          `;
+                        })
+                        .join("")}
+                    </div>`
+                  : "";
                 return `
                 <article class="accord-card">
                   <button class="accord-summary" type="button">
                     <span class="accord-key">${escapeHtml(r.room)}</span>
-                    <span class="accord-title">${escapeHtml(firstLine)}${extraCount}</span>
+                    <span class="accord-title">${escapeHtml(summaryTitle)}</span>
+                    ${occ.length >= 2 ? `<span class="room-double-tag">${escapeHtml(t(lang, "doubleRoomTag"))}</span>` : ""}
                     <span class="status-dot status-dot--${escapeHtml(r.status)}"></span>
                     ${SVG.chevron}
                   </button>
                   <div class="accord-body-wrap">
                     <div class="accord-body-inner">
                       <div class="accord-body">
+                        <div class="card-meta">${SVG.pin}<span><strong>${escapeHtml(hotelName)}</strong></span></div>
+                        ${guestsHtml}
                         <span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(t(lang, `status_${r.status}`))}</span>
-                        <div class="card-notes" style="white-space:pre-line;margin-top:8px;">${escapeHtml(rawItems)}</div>
+                        ${rawItems ? `<div class="card-notes" style="white-space:pre-line;margin-top:8px;">${escapeHtml(rawItems)}</div>` : ""}
                         ${pickLang(r.notes, lang) ? `<div class="card-notes" style="white-space:pre-line;opacity:0.85;">${escapeHtml(pickLang(r.notes, lang))}</div>` : ""}
                         ${
                           isEditor
@@ -810,18 +868,21 @@
                 const cleanDigits = String(c.phone || "").replace(/[^0-9+]/g, "");
                 const waDigits = cleanDigits.replace(/^\+/, "");
                 const hotelName = c.hotel || appState.trip.hotel.name;
+                const roommates = c.room ? getRoomOccupants(c.room) : [];
+                const isDouble = roommates.length >= 2;
                 return `
                   <article class="accord-card">
                     <button class="accord-summary" type="button">
                       ${renderPaddockMiniLogos(c.passType)}
                       <span class="accord-title">${escapeHtml(c.name)}</span>
                       ${c.room ? `<span class="accord-key" style="min-width:auto;font-size:0.82rem;">${escapeHtml(c.room)}</span>` : ""}
+                      ${isDouble ? `<span class="room-double-tag">${escapeHtml(t(lang, "doubleRoomTag"))}</span>` : ""}
                       ${SVG.chevron}
                     </button>
                     <div class="accord-body-wrap">
                       <div class="accord-body-inner">
                         <div class="accord-body">
-                          <div class="card-meta">${SVG.pin}<span><strong>${escapeHtml(hotelName)}</strong>${c.room ? ` · ${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(c.room)}` : ""}</span></div>
+                          <div class="card-meta">${SVG.pin}<span><strong>${escapeHtml(hotelName)}</strong>${c.room ? ` · ${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(c.room)}${isDouble ? ` (${escapeHtml(t(lang, "doubleRoomTag"))})` : ""}` : ""}</span></div>
                           <div style="color:var(--text-muted);margin-bottom:6px;">${escapeHtml(pickLang(c.role, lang))}</div>
                           ${renderPaddockBadges(c.passType)}
                           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -1383,10 +1444,71 @@
     const r = existing || {
       id: `rs-${Date.now()}`,
       room: "",
+      hotel: appState.trip.hotel.name,
       items: { es: "", en: "" },
       status: "pending",
       notes: { es: "", en: "" }
     };
+
+    const initialOccupants = r.room ? getRoomOccupants(r.room) : [];
+    const oldRoomNumber = String(r.room || "").trim();
+    const initialContactIds = new Set(initialOccupants.map((c) => c.id));
+
+    const hotels = getKnownHotels();
+    const currentHotel = r.hotel || (initialOccupants[0] && initialOccupants[0].hotel) || appState.trip.hotel.name;
+    const isKnownHotel = hotels.includes(currentHotel);
+
+    const guestDrafts = initialOccupants.length
+      ? initialOccupants.map((c) => ({
+          contactId: c.id,
+          name: c.name || "",
+          phone: c.phone || "",
+          passType: c.passType || "mercedes_paddock"
+        }))
+      : [{ contactId: "", name: "", phone: "", passType: "mercedes_paddock" }];
+
+    function buildGuestCardHtml(g, idx) {
+      const contactOpts = (appState.contacts || [])
+        .map(
+          (ct) =>
+            `<option value="${escapeHtml(ct.id)}">${escapeHtml(ct.name)}${ct.room ? ` (Hab. ${escapeHtml(ct.room)})` : ""}</option>`
+        )
+        .join("");
+      return `
+        <div class="room-guest-editor-card" data-guest-idx="${idx}">
+          <input type="hidden" class="rg-contact-id" value="${escapeHtml(g.contactId || "")}" />
+          <div class="room-guest-card-top">
+            <span class="room-guest-badge">${escapeHtml(t(lang, "guestLabel"))} ${idx + 1}</span>
+            ${
+              guestDrafts.length > 1
+                ? `<button class="btn btn-sm btn-danger rg-remove-btn" type="button" data-remove-idx="${idx}">${escapeHtml(t(lang, "removeGuestFromRoom"))}</button>`
+                : ""
+            }
+          </div>
+          ${
+            !g.contactId && (appState.contacts || []).length
+              ? `<select class="select rg-pick-contact" style="font-size:0.8rem;">
+                  <option value="">${escapeHtml(t(lang, "pickExistingContact"))}</option>
+                  ${contactOpts}
+                </select>`
+              : ""
+          }
+          <div class="form-row-2">
+            <div><label class="field-label">${escapeHtml(t(lang, "contactName"))}</label><input class="input rg-name" value="${escapeHtml(g.name)}" placeholder="${lang === "en" ? "Full name" : "Nombre y apellidos"}" /></div>
+            <div><label class="field-label">${escapeHtml(t(lang, "contactPhone"))}</label><input class="input rg-phone" value="${escapeHtml(g.phone)}" placeholder="+34 600..." /></div>
+          </div>
+          <div>
+            <label class="field-label">${escapeHtml(t(lang, "paddockPassLabel"))}</label>
+            <select class="select rg-pass">
+              <option value="mercedes_paddock" ${g.passType === "mercedes_paddock" ? "selected" : ""}>${escapeHtml(t(lang, "pass_mercedes_paddock"))}</option>
+              <option value="tag_heuer" ${g.passType === "tag_heuer" ? "selected" : ""}>${escapeHtml(t(lang, "pass_tag_heuer"))}</option>
+              <option value="both" ${g.passType === "both" ? "selected" : ""}>${escapeHtml(t(lang, "pass_both"))}</option>
+              <option value="none" ${!g.passType || g.passType === "none" ? "selected" : ""}>${escapeHtml(t(lang, "pass_none"))}</option>
+            </select>
+          </div>
+        </div>
+      `;
+    }
 
     form.innerHTML = `
       <div class="form-row-2">
@@ -1400,7 +1522,22 @@
           </select>
         </div>
       </div>
-      <div><label class="field-label">${t(lang, "itemsEs")} (una línea por artículo)</label><textarea class="textarea" rows="4" name="itemsEs" placeholder="2 cajas Coca-Cola Zero&#10;2 botellas agua con gas&#10;1 cubo de hielo" required>${escapeHtml(r.items.es)}</textarea></div>
+      <div>
+        <label class="field-label">${t(lang, "contactHotelLabel")}</label>
+        <select class="select" name="hotelSelect" id="roomHotelSelect">
+          ${hotels.map((h) => `<option value="${escapeHtml(h)}" ${h === currentHotel ? "selected" : ""}>${escapeHtml(h)}</option>`).join("")}
+          <option value="__new__" ${!isKnownHotel ? "selected" : ""}>+ ${lang === "en" ? "Add new hotel..." : "Añadir nuevo hotel..."}</option>
+        </select>
+        <input class="input ${isKnownHotel ? "hidden" : ""}" id="roomHotelCustom" name="hotelCustom" style="margin-top:6px;" value="${escapeHtml(!isKnownHotel ? currentHotel : "")}" placeholder="${lang === "en" ? "Type new hotel name..." : "Escribe el nombre del nuevo hotel..."}" />
+      </div>
+      <div class="room-guests-editor">
+        <div class="room-guests-editor-head">
+          <label class="field-label" style="margin:0;">${escapeHtml(t(lang, "roomGuestsTitle"))}</label>
+          <button class="btn btn-sm btn-primary" type="button" id="addRoomGuestBtn"></button>
+        </div>
+        <div id="roomGuestsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div><label class="field-label">${t(lang, "itemsEs")} (una línea por artículo)</label><textarea class="textarea" rows="4" name="itemsEs" placeholder="2 cajas Coca-Cola Zero&#10;2 botellas agua con gas&#10;1 cubo de hielo">${escapeHtml(r.items.es)}</textarea></div>
       <div><label class="field-label">${t(lang, "itemsEn")} (one item per line)</label><textarea class="textarea" rows="4" name="itemsEn" placeholder="2 cases Coca-Cola Zero&#10;2 bottles sparkling water&#10;1 ice bucket">${escapeHtml(r.items.en)}</textarea></div>
       <div><label class="field-label">${t(lang, "notesEs")}</label><textarea class="textarea" name="notesEs">${escapeHtml(r.notes.es)}</textarea></div>
       <div><label class="field-label">${t(lang, "notesEn")}</label><textarea class="textarea" name="notesEn">${escapeHtml(r.notes.en)}</textarea></div>
@@ -1409,6 +1546,65 @@
         <button class="btn btn-primary" type="submit">${t(lang, "save")}</button>
       </div>
     `;
+
+    const roomHotelSel = document.getElementById("roomHotelSelect");
+    const roomHotelCustom = document.getElementById("roomHotelCustom");
+    roomHotelSel.addEventListener("change", () => {
+      const isNew = roomHotelSel.value === "__new__";
+      roomHotelCustom.classList.toggle("hidden", !isNew);
+      if (isNew) roomHotelCustom.focus();
+    });
+
+    const guestsListEl = document.getElementById("roomGuestsList");
+    const addGuestBtn = document.getElementById("addRoomGuestBtn");
+
+    function snapshotGuestDraftsFromDom() {
+      const cards = guestsListEl.querySelectorAll(".room-guest-editor-card");
+      cards.forEach((card, i) => {
+        if (!guestDrafts[i]) return;
+        guestDrafts[i].contactId = card.querySelector(".rg-contact-id").value;
+        guestDrafts[i].name = card.querySelector(".rg-name").value;
+        guestDrafts[i].phone = card.querySelector(".rg-phone").value;
+        guestDrafts[i].passType = card.querySelector(".rg-pass").value;
+      });
+    }
+
+    function renderGuestDrafts() {
+      addGuestBtn.textContent = guestDrafts.length < 2 ? t(lang, "addSecondGuest") : t(lang, "addAnotherGuest");
+      guestsListEl.innerHTML = guestDrafts.map((g, idx) => buildGuestCardHtml(g, idx)).join("");
+
+      guestsListEl.querySelectorAll(".rg-remove-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          snapshotGuestDraftsFromDom();
+          const idx = Number(btn.dataset.removeIdx);
+          guestDrafts.splice(idx, 1);
+          renderGuestDrafts();
+        });
+      });
+
+      guestsListEl.querySelectorAll(".rg-pick-contact").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const picked = (appState.contacts || []).find((ct) => ct.id === sel.value);
+          if (!picked) return;
+          const cardIdx = Number(sel.closest(".room-guest-editor-card").dataset.guestIdx);
+          snapshotGuestDraftsFromDom();
+          guestDrafts[cardIdx] = {
+            contactId: picked.id,
+            name: picked.name || "",
+            phone: picked.phone || "",
+            passType: picked.passType || "mercedes_paddock"
+          };
+          renderGuestDrafts();
+        });
+      });
+    }
+
+    renderGuestDrafts();
+    addGuestBtn.addEventListener("click", () => {
+      snapshotGuestDraftsFromDom();
+      guestDrafts.push({ contactId: "", name: "", phone: "", passType: "mercedes_paddock" });
+      renderGuestDrafts();
+    });
 
     wireAutoTranslatePairs(form, [
       ["itemsEs", "itemsEn"],
@@ -1419,13 +1615,81 @@
     document.getElementById("crudCancel").onclick = closeCrudModal;
     form.onsubmit = async (e) => {
       e.preventDefault();
+      snapshotGuestDraftsFromDom();
       const fd = new FormData(form);
+      const newRoomNum = String(fd.get("room") || "").trim();
+      const chosenHotel =
+        fd.get("hotelSelect") === "__new__"
+          ? String(fd.get("hotelCustom") || "").trim() || appState.trip.hotel.name
+          : fd.get("hotelSelect");
+      ensureHotelSaved(chosenHotel);
+
+      // Sync guests in this room with appState.contacts
+      appState.contacts = appState.contacts || [];
+      const keptContactIds = new Set();
+      const activeGuestNames = [];
+
+      guestDrafts.forEach((g, idx) => {
+        const cleanName = String(g.name || "").trim();
+        const cleanPhone = String(g.phone || "").trim();
+        const passType = g.passType || "mercedes_paddock";
+        if (!cleanName) return;
+        activeGuestNames.push(cleanName);
+
+        let existingCt = g.contactId ? appState.contacts.find((c) => c.id === g.contactId) : null;
+        if (!existingCt) {
+          existingCt = appState.contacts.find(
+            (c) => String(c.name || "").trim().toLowerCase() === cleanName.toLowerCase()
+          );
+        }
+
+        if (existingCt) {
+          existingCt.name = cleanName;
+          if (cleanPhone) existingCt.phone = cleanPhone;
+          existingCt.passType = passType;
+          existingCt.hotel = chosenHotel;
+          existingCt.room = newRoomNum;
+          keptContactIds.add(existingCt.id);
+        } else {
+          const newId = `ct-${Date.now()}-${idx}`;
+          const groupId =
+            passType === "mercedes_paddock"
+              ? "paddock-mercedes"
+              : passType === "tag_heuer"
+              ? "paddock-tag"
+              : "all";
+          appState.contacts.push({
+            id: newId,
+            name: cleanName,
+            phone: cleanPhone,
+            hotel: chosenHotel,
+            groupId,
+            passType,
+            role: { es: "Invitado", en: "Guest" },
+            room: newRoomNum
+          });
+          keptContactIds.add(newId);
+        }
+      });
+
+      // Unlink any contact that was previously assigned to this room and was removed in the modal
+      if (oldRoomNumber) {
+        appState.contacts.forEach((c) => {
+          if (initialContactIds.has(c.id) && !keptContactIds.has(c.id)) {
+            if (String(c.room || "").trim().toLowerCase() === oldRoomNumber.toLowerCase()) {
+              c.room = "";
+            }
+          }
+        });
+      }
+
       const iEs = fd.get("itemsEs") || fd.get("itemsEn") || "";
       const nEs = fd.get("notesEs") || fd.get("notesEn") || "";
       const updated = {
         id: r.id,
-        room: fd.get("room"),
-        guestName: `Habitación ${fd.get("room")}`,
+        room: newRoomNum,
+        hotel: chosenHotel,
+        guestName: activeGuestNames.length ? activeGuestNames.join(" & ") : `Habitación ${newRoomNum}`,
         items: { es: iEs, en: fd.get("itemsEn") || iEs },
         status: fd.get("status"),
         notes: { es: nEs, en: fd.get("notesEn") || nEs },
