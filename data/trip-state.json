@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 22,
-    "updatedAt": "2026-12-03T08:34:35.499Z",
+    "version": 23,
+    "updatedAt": "2026-12-03T08:34:48.354Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -709,19 +709,6 @@
         "en": "Editor / Coordinator"
       },
       "room": "570"
-    },
-    {
-      "id": "ct-2",
-      "name": "Coordinador 2 (Operativa)",
-      "phone": "+34 600 333 444",
-      "groupId": "all",
-      "passType": "both",
-      "hotel": "W Abu Dhabi – Yas Island",
-      "role": {
-        "es": "Editor / Paddock y Traslados",
-        "en": "Editor / Paddock & Transfers"
-      },
-      "room": "145"
     },
     {
       "id": "ct-3",
