@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 8,
-    "updatedAt": "2026-12-03T07:59:38.812Z",
+    "version": 9,
+    "updatedAt": "2026-12-03T08:03:13.091Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -771,8 +771,8 @@
   "contacts": [
     {
       "id": "ct-1",
-      "name": "Coordinador 1 (Granada)",
-      "phone": "+34 600 111 222",
+      "name": "TeTe",
+      "phone": "+34 600 572132",
       "hotel": "MARRIOT PALM JUMEIRAH",
       "groupId": "granada",
       "passType": "mercedes_paddock",
@@ -780,7 +780,7 @@
         "es": "Editor / Coordinación",
         "en": "Editor / Coordinator"
       },
-      "room": "222"
+      "room": "570"
     },
     {
       "id": "ct-2",
