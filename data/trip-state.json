@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 68,
-    "updatedAt": "2026-12-03T21:47:12.854Z",
+    "version": 69,
+    "updatedAt": "2026-12-03T21:48:45.005Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -165,23 +165,23 @@
     {
       "id": "evt-1203-3",
       "date": "2026-12-03",
-      "startTime": "20:30",
+      "startTime": "22:30",
       "endTime": "23:00",
       "type": "joint",
       "groupId": "all",
       "title": {
-        "es": "Cena de bienvenida del grupo (20 pax)",
-        "en": "Group Welcome Dinner (20 pax)"
+        "es": "Practicas de GOLF",
+        "en": "GOLF practice"
       },
       "location": {
-        "es": "Cipriani Yas Island, Yas Marina",
-        "en": "Cipriani Yas Island, Yas Marina"
+        "es": "",
+        "en": ""
       },
       "publicNotes": {
-        "es": "Mesa reservada a nombre del grupo. Entrega de acreditaciones y sobres de habitaciones.",
-        "en": "Table reserved for the group. Distribution of lanyards and welcome envelopes."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Confirmar alergias (2 sin gluten). Menú cerrado ya pagado."
+      "internalNotes": ""
     },
     {
       "id": "evt-1204-1",
