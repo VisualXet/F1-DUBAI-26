@@ -309,7 +309,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v22${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v23${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -1986,6 +1986,72 @@
     let capturedBase64 = null;
     let scanQueue = [];
     let editingId = null;
+    let scanZoom = 1;
+    let scanRot = 0;
+
+    const scannerVp = document.getElementById("scannerViewport");
+    const scannerSizer = document.getElementById("scannerSizer");
+    const scanZoomPct = document.getElementById("scanZoomPct");
+
+    function applyScannerZoom(newZoom, newRot = scanRot) {
+      scanZoom = Math.max(0.5, Math.min(3.5, Number(newZoom.toFixed(2))));
+      scanRot = ((newRot % 360) + 360) % 360;
+      const baseW = scannerVp.clientWidth || 320;
+      const natW = previewImg.naturalWidth || baseW;
+      const natH = previewImg.naturalHeight || 240;
+      const aspect = natH / Math.max(1, natW);
+      const dispW = Math.round(baseW * scanZoom);
+      const dispH = Math.round(dispW * aspect);
+      const isSideways = scanRot === 90 || scanRot === 270;
+
+      previewImg.style.width = `${dispW}px`;
+      previewImg.style.height = `${dispH}px`;
+      if (scanRot === 0) {
+        previewImg.style.transform = "none";
+        scannerSizer.style.width = `${dispW}px`;
+        scannerSizer.style.height = `${dispH}px`;
+      } else if (scanRot === 90) {
+        previewImg.style.transform = `translateX(${dispH}px) rotate(90deg)`;
+        scannerSizer.style.width = `${dispH}px`;
+        scannerSizer.style.height = `${dispW}px`;
+      } else if (scanRot === 180) {
+        previewImg.style.transform = `translate(${dispW}px, ${dispH}px) rotate(180deg)`;
+        scannerSizer.style.width = `${dispW}px`;
+        scannerSizer.style.height = `${dispH}px`;
+      } else {
+        previewImg.style.transform = `translateY(${dispW}px) rotate(270deg)`;
+        scannerSizer.style.width = `${dispH}px`;
+        scannerSizer.style.height = `${dispW}px`;
+      }
+      scanZoomPct.textContent = `${Math.round(scanZoom * 100)}%`;
+      if (isSideways) scannerVp.scrollTo(0, 0);
+    }
+
+    document.getElementById("scanZoomOutBtn").addEventListener("click", () => applyScannerZoom(scanZoom - 0.3));
+    document.getElementById("scanZoomInBtn").addEventListener("click", () => applyScannerZoom(scanZoom + 0.35));
+    document.getElementById("scanZoomFitBtn").addEventListener("click", () => applyScannerZoom(1, scanRot));
+    document.getElementById("scanRotateBtn").addEventListener("click", () => applyScannerZoom(scanZoom, scanRot + 90));
+
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    scannerVp.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        pinchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        pinchStartZoom = scanZoom;
+      }
+    }, { passive: true });
+    scannerVp.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        applyScannerZoom(pinchStartZoom * (dist / pinchStartDist));
+      }
+    }, { passive: true });
 
     function refreshScannerLabels() {
       document.getElementById("scannerModalTitle").textContent = t(lang, "scannerTitle");
@@ -2156,6 +2222,7 @@
       try {
         const res = await prepareImageAndCheckQuality(file);
         capturedBase64 = res.base64;
+        previewImg.onload = () => applyScannerZoom(1, 0);
         previewImg.src = res.dataUrl;
         previewWrap.classList.remove("hidden");
         retakeBtn.style.display = "inline-flex";

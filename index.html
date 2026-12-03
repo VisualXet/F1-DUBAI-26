@@ -239,7 +239,21 @@
         </div>
 
         <div id="scannerPreviewWrap" class="hidden">
-          <img id="scannerPreviewImg" class="scanner-preview-img" alt="Preview" />
+          <div class="scanner-viewer-bar">
+            <span class="scanner-viewer-hint" id="scannerZoomHint">Zoom / Desplazar</span>
+            <div class="pdf-zoom-controls">
+              <button class="btn btn-sm" id="scanZoomOutBtn" type="button">−</button>
+              <span class="pill" id="scanZoomPct">100%</span>
+              <button class="btn btn-sm" id="scanZoomInBtn" type="button">+</button>
+              <button class="btn btn-sm" id="scanZoomFitBtn" type="button">1:1</button>
+              <button class="btn btn-sm" id="scanRotateBtn" type="button">90°</button>
+            </div>
+          </div>
+          <div class="scanner-viewport" id="scannerViewport">
+            <div class="scanner-sizer" id="scannerSizer">
+              <img id="scannerPreviewImg" class="scanner-preview-img" alt="Preview" />
+            </div>
+          </div>
         </div>
 
         <div id="scannerRetakeAlert" class="scanner-alert hidden"></div>
