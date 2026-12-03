@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 51,
-    "updatedAt": "2026-12-03T11:54:12.969Z",
+    "version": 52,
+    "updatedAt": "2026-12-03T11:54:23.349Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -690,12 +690,12 @@
         "es": "",
         "en": ""
       },
-      "status": "pending",
+      "status": "delivered",
       "notes": {
         "es": "",
         "en": ""
       },
-      "updatedAt": "2026-12-03T11:54:12.969Z"
+      "updatedAt": "2026-12-03T11:54:23.349Z"
     },
     {
       "id": "rs-1796297938833",
