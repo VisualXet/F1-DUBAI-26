@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 7,
-    "updatedAt": "2026-12-03T04:03:00+01:00",
+    "version": 8,
+    "updatedAt": "2026-12-03T09:17:49.664Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -62,33 +62,6 @@
       "notes": {
         "es": "Hotel principal del grupo, construido directamente sobre la pista de Fórmula 1.",
         "en": "Main group hotel, built directly over the Formula 1 track."
-      },
-      "img": ""
-    },
-    {
-      "id": "htl-hilton-yas",
-      "name": "Hilton Abu Dhabi Yas Island",
-      "tag": {
-        "es": "Yas Bay Waterfront",
-        "en": "Yas Bay Waterfront"
-      },
-      "address": "Yas Bay Waterfront, Yas Island, Abu Dhabi, UAE",
-      "phone": "+971 2 208 6888",
-      "website": "https://www.hilton.com/en/hotels/auhyihi-hilton-abu-dhabi-yas-island/",
-      "checkIn": "15:00",
-      "checkOut": "12:00",
-      "breakfast": "06:30 – 10:30 (Graphos Social Kitchen)",
-      "lunch": "12:30 – 15:30 (Capila Pool Bar / Graphos)",
-      "dinner": "18:30 – 22:30 (Graphos / Yas Bay)",
-      "wifiNetwork": "Hilton_Honors",
-      "wifiPassword": "Confirmar en recepción / Check at lobby",
-      "facilities": {
-        "es": "Piscina exterior climatizada · eforea Spa · Gimnasio 24h · Acceso a Café del Mar Beach Club · A pocos minutos en taxi/shuttle del circuito y Etihad Arena.",
-        "en": "Outdoor temperature-controlled pool · eforea Spa · 24h Fitness Center · Access to Café del Mar Beach Club · Minutes by taxi/shuttle to the circuit and Etihad Arena."
-      },
-      "notes": {
-        "es": "Ubicado junto a Etihad Arena y el paseo gastronómico de Yas Bay.",
-        "en": "Located next to Etihad Arena and Yas Bay Waterfront dining."
       },
       "img": ""
     }
