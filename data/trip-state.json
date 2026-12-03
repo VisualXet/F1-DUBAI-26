@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 23,
-    "updatedAt": "2026-12-03T08:34:48.354Z",
+    "version": 24,
+    "updatedAt": "2026-12-03T08:34:59.488Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -709,19 +709,6 @@
         "en": "Editor / Coordinator"
       },
       "room": "570"
-    },
-    {
-      "id": "ct-3",
-      "name": "Viajero Ejemplo (Londres)",
-      "phone": "+44 7700 900123",
-      "groupId": "intl",
-      "passType": "tag_heuer",
-      "hotel": "Hilton Abu Dhabi Yas Island",
-      "role": {
-        "es": "Invitado · TAG Heuer",
-        "en": "Guest · TAG Heuer"
-      },
-      "room": "455"
     },
     {
       "id": "ct-1796286863818-722",
