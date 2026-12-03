@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 54,
-    "updatedAt": "2026-12-03T11:56:13.021Z",
+    "version": 55,
+    "updatedAt": "2026-12-03T11:58:39.231Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -37,7 +37,8 @@
     "The St. Regis Saadiyat Island",
     "Four Seasons Hotel Abu Dhabi",
     "MARRIOT PALM JUMEIRAH",
-    "Marriott Palm Jumeirah"
+    "Marriott Palm Jumeirah",
+    "Marriott Resort Palm Jumeirah, Dubai"
   ],
   "groups": [
     {
@@ -684,7 +685,7 @@
     {
       "id": "rs-145",
       "room": "570",
-      "hotel": "MARRIOT PALM JUMEIRAH",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "guestName": "TeTe",
       "items": {
         "es": "",
@@ -695,7 +696,7 @@
         "es": "",
         "en": ""
       },
-      "updatedAt": "2026-12-03T11:54:23.349Z"
+      "updatedAt": "2026-12-03T11:58:39.231Z"
     },
     {
       "id": "rs-1796297938833",
@@ -831,7 +832,7 @@
       "id": "ct-1",
       "name": "TeTe",
       "phone": "+34 600 572132",
-      "hotel": "MARRIOT PALM JUMEIRAH",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "granada",
       "passType": "mercedes_paddock",
       "role": {
