@@ -311,7 +311,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v27${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v28${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -3059,7 +3059,7 @@
       const remoteVer = Number((remote.meta && remote.meta.version) || 0);
       const localTs = Date.parse((appState.meta && appState.meta.updatedAt) || 0) || 0;
       const remoteTs = Date.parse((remote.meta && remote.meta.updatedAt) || 0) || 0;
-      if (remoteVer > localVer || remoteTs > localTs) {
+      if (remoteVer > localVer || (remoteVer === localVer && remoteTs > localTs)) {
         pendingRemoteState = remote;
         updateHeaderAndChrome();
       } else {

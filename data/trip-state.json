@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 9,
-    "updatedAt": "2026-12-03T09:21:58.996Z",
+    "version": 35,
+    "updatedAt": "2026-12-03T09:22:11.692Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -36,36 +36,8 @@
     "Crowne Plaza Abu Dhabi Yas Island",
     "The St. Regis Saadiyat Island",
     "Four Seasons Hotel Abu Dhabi",
-    "MARRIOT PALM JUMEIRAH"
-  ],
-  "hotelDirectory": [
-    {
-      "id": "htl-w-abudhabi",
-      "name": "MARRIOT PALM JUMEIRAH",
-      "tag": {
-        "es": "Hotel Base · Dubai",
-        "en": "Base Hotel · Dubai"
-      },
-      "address": "Palm West Beach, PO Box 62049",
-      "phone": "+971 4 666 1111",
-      "website": "https://www.marriottresortpalmjumeirah.com",
-      "checkIn": "15:00",
-      "checkOut": "12:00",
-      "breakfast": "06:30 – 11:00 (Garage)",
-      "lunch": "12:30 – 16:00 (Garage / WET Deck)",
-      "dinner": "18:30 – 23:00 (Garage / Amici / Angar)",
-      "wifiNetwork": "W_AbuDhabi_Guest",
-      "wifiPassword": "Confirmar en recepción / Check at lobby",
-      "facilities": {
-        "es": "Piscina WET Deck (solo adultos) · Piscina SUN Deck · AWAY Spa · Gimnasio FIT 24h · Puente peatonal directo al circuito Yas Marina · Valet parking y servicio de buggies.",
-        "en": "WET Deck adults-only pool · SUN Deck pool · AWAY Spa · 24h FIT Gym · Direct pedestrian bridge to Yas Marina Circuit · Valet parking & buggy service."
-      },
-      "notes": {
-        "es": "Hotel principal del grupo",
-        "en": "Group's main hotel"
-      },
-      "img": ""
-    }
+    "MARRIOT PALM JUMEIRAH",
+    "Marriott Palm Jumeirah"
   ],
   "groups": [
     {
@@ -108,31 +80,31 @@
     {
       "id": "evt-1202-1",
       "date": "2026-12-02",
-      "startTime": "06:30",
-      "endTime": "08:30",
+      "startTime": "08:30",
+      "endTime": "12:30",
       "type": "transfer",
       "groupId": "granada",
       "title": {
-        "es": "Salida desde Granada (GRX) hacia Madrid (MAD)",
-        "en": "Departure from Granada (GRX) to Madrid (MAD)"
+        "es": "Salida Granada hacia Madrid ",
+        "en": "Departure Granada to Madrid"
       },
       "location": {
-        "es": "Aeropuerto Federico García Lorca Granada-Jaén",
-        "en": "Granada-Jaén Airport (GRX)"
+        "es": "Nave",
+        "en": "Office"
       },
       "publicNotes": {
-        "es": "Presentación en mostrador 90 min antes. Equipaje facturado directo hasta AUH.",
-        "en": "Check-in 90 min before departure. Luggage checked through to AUH."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Confirmar tarjeta de embarque grupal con agencia antes de las 05:30."
+      "internalNotes": ""
     },
     {
       "id": "evt-1202-2",
       "date": "2026-12-02",
-      "startTime": "11:15",
+      "startTime": "14:30",
       "endTime": "21:45",
       "type": "transfer",
-      "groupId": "granada",
+      "groupId": "all",
       "title": {
         "es": "Vuelo Madrid (MAD) → Abu Dabi (AUH)",
         "en": "Flight Madrid (MAD) → Abu Dhabi (AUH)"
@@ -142,52 +114,10 @@
         "en": "Madrid T4S → Zayed International Airport (AUH)"
       },
       "publicNotes": {
-        "es": "Hora de llegada en horario local de Abu Dabi (UTC+4). Traslado privado al hotel incluido.",
-        "en": "Arrival time in Abu Dhabi local time (UTC+4). Private transfer to hotel included."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Chofer VIP espera en salida Arrivals Gate B con cartel 'GRANADA 26'."
-    },
-    {
-      "id": "evt-1202-3",
-      "date": "2026-12-02",
-      "startTime": "18:00",
-      "endTime": "22:30",
-      "type": "transfer",
-      "groupId": "intl",
-      "title": {
-        "es": "Llegadas internacionales y check-in escalonado",
-        "en": "International arrivals & staggered check-in"
-      },
-      "location": {
-        "es": "W Abu Dhabi – Yas Island (Recepción)",
-        "en": "W Abu Dhabi – Yas Island (Lobby)"
-      },
-      "publicNotes": {
-        "es": "Asistentes desde Londres, Zúrich y Madrid. Enviar número de vuelo por WhatsApp al aterrizar.",
-        "en": "Guests arriving from London, Zurich & Madrid. Share flight number upon landing."
-      },
-      "internalNotes": "Revisar depósito de habitaciones 222, 145 y 455 en recepción."
-    },
-    {
-      "id": "evt-1202-4",
-      "date": "2026-12-02",
-      "startTime": "20:30",
-      "endTime": "22:45",
-      "type": "concert",
-      "groupId": "all",
-      "title": {
-        "es": "Yasalam Classics: Andrea Bocelli en directo",
-        "en": "Yasalam Classics: Andrea Bocelli Live"
-      },
-      "location": {
-        "es": "Etihad Arena, Yas Bay Waterfront",
-        "en": "Etihad Arena, Yas Bay Waterfront"
-      },
-      "publicNotes": {
-        "es": "Evento opcional de apertura de la semana F1 (requiere entrada independiente). Ideal para quienes lleguen antes de la noche.",
-        "en": "Optional F1 race-week opening concert (separate ticket required). Ideal for early arrivals."
-      },
-      "internalNotes": "Verificar si algún invitado solicita gestión de entradas independientes."
+      "internalNotes": ""
     },
     {
       "id": "evt-1203-1",
@@ -752,90 +682,154 @@
   ],
   "roomServices": [
     {
-      "id": "rs-222",
-      "room": "222",
-      "guestName": "Habitación 222",
-      "items": {
-        "es": "2 cajas de Coca-Cola Zero",
-        "en": "2 cases of Coca-Cola Zero"
-      },
-      "status": "confirmed",
-      "notes": {
-        "es": "Dejar en minibar / habitación antes de la llegada.",
-        "en": "Place in room before guest arrival."
-      },
-      "updatedAt": "2026-11-30T20:15:00+01:00"
-    },
-    {
       "id": "rs-145",
-      "room": "145",
-      "guestName": "Habitación 145",
+      "room": "570",
+      "guestName": "Habitación 570",
       "items": {
-        "es": "2 botellas de agua con gas",
-        "en": "2 bottles of sparkling water"
+        "es": "1 caja cola zero (24)",
+        "en": "1 case of Coke Zero (24)"
       },
       "status": "pending",
       "notes": {
-        "es": "Preferiblemente frías (San Pellegrino / Perrier).",
-        "en": "Chilled if possible (San Pellegrino / Perrier)."
+        "es": "Dejar en minibar / habitación antes de la llegada.",
+        "en": "Leave in the minibar/room before arrival."
       },
-      "updatedAt": "2026-11-30T20:20:00+01:00"
-    },
-    {
-      "id": "rs-455",
-      "room": "455",
-      "guestName": "Habitación 455",
-      "items": {
-        "es": "1 caja de cerveza",
-        "en": "1 case of beer"
-      },
-      "status": "delivered",
-      "notes": {
-        "es": "Confirmado con room service del hotel.",
-        "en": "Confirmed with hotel room service."
-      },
-      "updatedAt": "2026-11-30T21:00:00+01:00"
+      "updatedAt": "2026-12-03T08:24:35.617Z"
     }
   ],
   "contacts": [
     {
       "id": "ct-1",
-      "name": "Coordinador 1 (Granada)",
-      "phone": "+34 600 111 222",
+      "name": "TeTe",
+      "phone": "+34 600 572132",
+      "hotel": "MARRIOT PALM JUMEIRAH",
       "groupId": "granada",
       "passType": "mercedes_paddock",
-      "hotel": "W Abu Dhabi – Yas Island",
       "role": {
         "es": "Editor / Coordinación",
         "en": "Editor / Coordinator"
       },
-      "room": "222"
+      "room": "570"
     },
     {
-      "id": "ct-2",
-      "name": "Coordinador 2 (Operativa)",
-      "phone": "+34 600 333 444",
+      "id": "ct-1796286863818-722",
+      "name": "Sara",
+      "phone": "+34 600 111 222",
+      "hotel": "Marriott Palm Jumeirah",
       "groupId": "all",
-      "passType": "both",
-      "hotel": "W Abu Dhabi – Yas Island",
+      "passType": "mercedes_paddock",
       "role": {
-        "es": "Editor / Paddock y Traslados",
-        "en": "Editor / Paddock & Transfers"
+        "es": "",
+        "en": ""
       },
-      "room": "145"
+      "room": "602"
     },
     {
-      "id": "ct-3",
-      "name": "Viajero Ejemplo (Londres)",
-      "phone": "+44 7700 900123",
-      "groupId": "intl",
+      "id": "ct-1796286863818-961",
+      "name": "David - Jenny",
+      "phone": "+34 600 111 222",
+      "hotel": "Marriott Palm Jumeirah",
+      "groupId": "all",
       "passType": "tag_heuer",
-      "hotel": "Hilton Abu Dhabi Yas Island",
       "role": {
-        "es": "Invitado · TAG Heuer",
-        "en": "Guest · TAG Heuer"
+        "es": "",
+        "en": ""
       },
-      "room": "455"
+      "room": "670"
+    },
+    {
+      "id": "ct-1796286863818-394",
+      "name": "Alex - Naomi",
+      "phone": "+34 600 111 222",
+      "hotel": "Marriott Palm Jumeirah",
+      "groupId": "all",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "",
+        "en": ""
+      },
+      "room": "1047"
+    },
+    {
+      "id": "ct-1796286863818-986",
+      "name": "Femin + Raul",
+      "phone": "+34 600 111 222",
+      "hotel": "Marriott Palm Jumeirah",
+      "groupId": "all",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "",
+        "en": ""
+      },
+      "room": "668"
+    },
+    {
+      "id": "ct-1796286863818-972",
+      "name": "Stefan",
+      "phone": "+34 600 111 222",
+      "hotel": "Marriott Palm Jumeirah",
+      "groupId": "all",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "",
+        "en": ""
+      },
+      "room": "1238"
+    },
+    {
+      "id": "ct-1796286863818-675",
+      "name": "Javi - Juaki",
+      "phone": "+34 600 111 222",
+      "hotel": "Marriott Palm Jumeirah",
+      "groupId": "all",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "",
+        "en": ""
+      },
+      "room": "1214"
+    },
+    {
+      "id": "ct-1796286863818-742",
+      "name": "Daniel",
+      "phone": "+34 600 111 222",
+      "hotel": "Marriott Palm Jumeirah",
+      "groupId": "all",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "",
+        "en": ""
+      },
+      "room": "1211"
+    }
+  ],
+  "hotelDirectory": [
+    {
+      "id": "htl-w-abudhabi",
+      "name": "W Abu Dhabi – Yas Island",
+      "tag": {
+        "es": "Hotel Base · Sobre el Circuito",
+        "en": "Base Hotel · Overlooking the Track"
+      },
+      "address": "Yas Island, Abu Dhabi, UAE",
+      "phone": "+971 2 656 0000",
+      "website": "https://www.marriott.com/en-us/hotels/auhwh-w-abu-dhabi-yas-island/overview/",
+      "checkIn": "15:00",
+      "checkOut": "12:00",
+      "breakfast": "06:30 – 11:00 (Garage)",
+      "lunch": "12:30 – 16:00 (Garage / WET Deck)",
+      "dinner": "18:30 – 23:00 (Garage / Amici / Angar)",
+      "wifiNetwork": "W_AbuDhabi_Guest",
+      "wifiPassword": "Confirmar en recepción / Check at lobby",
+      "facilities": {
+        "es": "Piscina WET Deck (solo adultos) · Piscina SUN Deck · AWAY Spa · Gimnasio FIT 24h · Puente peatonal directo al circuito Yas Marina · Valet parking y servicio de buggies.",
+        "en": "WET Deck adults-only pool · SUN Deck pool · AWAY Spa · 24h FIT Gym · Direct pedestrian bridge to Yas Marina Circuit · Valet parking & buggy service."
+      },
+      "notes": {
+        "es": "Hotel principal del grupo, construido directamente sobre la pista de Fórmula 1.",
+        "en": "Main group hotel, built directly over the Formula 1 track."
+      },
+      "img": ""
     }
   ]
 }
