@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 39,
-    "updatedAt": "2026-12-03T11:35:23.922Z",
+    "version": 40,
+    "updatedAt": "2026-12-03T11:38:39.192Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -739,7 +739,7 @@
     },
     {
       "id": "ct-1796286863818-394",
-      "name": "Alex - Naomi",
+      "name": "Alex",
       "phone": "+34 661 60 39 20",
       "hotel": "Marriott Palm Jumeirah",
       "groupId": "all",
