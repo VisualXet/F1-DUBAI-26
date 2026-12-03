@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 14,
-    "updatedAt": "2026-12-03T08:14:21.573Z",
+    "version": 15,
+    "updatedAt": "2026-12-03T08:17:59.700Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -100,10 +100,10 @@
     {
       "id": "evt-1202-2",
       "date": "2026-12-02",
-      "startTime": "11:15",
+      "startTime": "14:30",
       "endTime": "21:45",
       "type": "transfer",
-      "groupId": "granada",
+      "groupId": "all",
       "title": {
         "es": "Vuelo Madrid (MAD) → Abu Dabi (AUH)",
         "en": "Flight Madrid (MAD) → Abu Dhabi (AUH)"
@@ -113,10 +113,10 @@
         "en": "Madrid T4S → Zayed International Airport (AUH)"
       },
       "publicNotes": {
-        "es": "Hora de llegada en horario local de Abu Dabi (UTC+4). Traslado privado al hotel incluido.",
-        "en": "Arrival time in Abu Dhabi local time (UTC+4). Private transfer to hotel included."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Chofer VIP espera en salida Arrivals Gate B con cartel 'GRANADA 26'."
+      "internalNotes": ""
     },
     {
       "id": "evt-1202-3",
