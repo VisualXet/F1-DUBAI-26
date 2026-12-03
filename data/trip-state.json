@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 67,
-    "updatedAt": "2026-12-03T21:45:29.542Z",
+    "version": 68,
+    "updatedAt": "2026-12-03T21:47:12.854Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -144,23 +144,23 @@
     {
       "id": "evt-1203-2",
       "date": "2026-12-03",
-      "startTime": "16:00",
-      "endTime": "19:30",
+      "startTime": "20:00",
+      "endTime": "21:30",
       "type": "free",
       "groupId": "all",
       "title": {
-        "es": "Tarde libre / Subgrupos: Louvre Abu Dabi o Yas Mall",
-        "en": "Free afternoon / Subgroups: Louvre Abu Dhabi or Yas Mall"
+        "es": "Cena",
+        "en": "Dinner"
       },
       "location": {
-        "es": "Saadiyat Island / Yas Island",
-        "en": "Saadiyat Island / Yas Island"
+        "es": "",
+        "en": ""
       },
       "publicNotes": {
-        "es": "Actividad opcional por cuenta propia o en pequeños grupos. Taxis disponibles en puerta del hotel.",
-        "en": "Optional free time or subgroup plans. Taxis available at hotel main entrance."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Aprovechar 16:30 para recoger acreditaciones Paddock en centro de acreditación."
+      "internalNotes": ""
     },
     {
       "id": "evt-1203-3",
