@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 17,
-    "updatedAt": "2026-12-03T08:23:01.795Z",
+    "version": 18,
+    "updatedAt": "2026-12-03T08:24:07.579Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -693,7 +693,7 @@
         "es": "Dejar en minibar / habitación antes de la llegada.",
         "en": "Place in room before guest arrival."
       },
-      "updatedAt": "2026-11-30T20:15:00+01:00"
+      "updatedAt": "2026-12-03T08:24:07.579Z"
     },
     {
       "id": "rs-145",
