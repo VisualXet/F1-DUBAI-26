@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 10,
-    "updatedAt": "2026-12-03T08:06:03.033Z",
+    "version": 11,
+    "updatedAt": "2026-12-03T08:06:14.458Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -751,21 +751,6 @@
         "en": ""
       },
       "updatedAt": "2026-12-03T08:06:03.033Z"
-    },
-    {
-      "id": "rs-455",
-      "room": "455",
-      "guestName": "Habitación 455",
-      "items": {
-        "es": "1 caja de cerveza",
-        "en": "1 case of beer"
-      },
-      "status": "delivered",
-      "notes": {
-        "es": "Confirmado con room service del hotel.",
-        "en": "Confirmed with hotel room service."
-      },
-      "updatedAt": "2026-11-30T21:00:00+01:00"
     }
   ],
   "contacts": [
