@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 16,
-    "updatedAt": "2026-12-03T08:18:34.918Z",
+    "version": 17,
+    "updatedAt": "2026-12-03T08:23:01.795Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -117,27 +117,6 @@
         "en": ""
       },
       "internalNotes": ""
-    },
-    {
-      "id": "evt-1202-4",
-      "date": "2026-12-02",
-      "startTime": "20:30",
-      "endTime": "22:45",
-      "type": "concert",
-      "groupId": "all",
-      "title": {
-        "es": "Yasalam Classics: Andrea Bocelli en directo",
-        "en": "Yasalam Classics: Andrea Bocelli Live"
-      },
-      "location": {
-        "es": "Etihad Arena, Yas Bay Waterfront",
-        "en": "Etihad Arena, Yas Bay Waterfront"
-      },
-      "publicNotes": {
-        "es": "Evento opcional de apertura de la semana F1 (requiere entrada independiente). Ideal para quienes lleguen antes de la noche.",
-        "en": "Optional F1 race-week opening concert (separate ticket required). Ideal for early arrivals."
-      },
-      "internalNotes": "Verificar si algún invitado solicita gestión de entradas independientes."
     },
     {
       "id": "evt-1203-1",
