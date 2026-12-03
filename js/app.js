@@ -311,7 +311,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v29${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v30${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -345,6 +345,13 @@
 
   // ---------- Tab Renderers ----------
 
+  function formatTimeRange(startTime, endTime) {
+    const s = String(startTime || "").trim();
+    const e = String(endTime || "").trim();
+    if (!e || e === s) return s;
+    return `${s} – ${e}`;
+  }
+
   function renderScheduleTab(container) {
     const allEvents = [...appState.schedule].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
 
@@ -360,7 +367,7 @@
             ${dayItems
               .map((ev) => `
                 <tr>
-                  <td style="white-space:nowrap;"><strong>${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</strong></td>
+                  <td style="white-space:nowrap;"><strong>${escapeHtml(formatTimeRange(ev.startTime, ev.endTime))}</strong></td>
                   <td>${escapeHtml(t(lang, `type_${ev.type}`))}</td>
                   <td><strong>${escapeHtml(pickLang(ev.title, lang))}</strong></td>
                   <td>${escapeHtml(pickLang(ev.location, lang))}</td>
@@ -441,7 +448,7 @@
                               <div class="accord-body">
                                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
                                   <span class="badge badge-${escapeHtml(ev.type)}">${escapeHtml(t(lang, `type_${ev.type}`))}</span>
-                                  <span class="pill">${escapeHtml(ev.startTime)} – ${escapeHtml(ev.endTime)}</span>
+                                  <span class="pill">${escapeHtml(formatTimeRange(ev.startTime, ev.endTime))}</span>
                                   <span class="pill">${escapeHtml(grpLabel)}</span>
                                 </div>
                                 <div class="card-meta">${SVG.pin}<span>${escapeHtml(pickLang(ev.location, lang))}</span></div>
@@ -820,7 +827,7 @@
 
   function renderContactsTab(container) {
     const q = filters.contactQuery.trim().toLowerCase();
-    const contacts = (appState.contacts || []).filter((c) => {
+    const filtered = (appState.contacts || []).filter((c) => {
       const pt = c.passType || "none";
       if (filters.contactPaddock === "mercedes_paddock" && pt !== "mercedes_paddock" && pt !== "both") return false;
       if (filters.contactPaddock === "tag_heuer" && pt !== "tag_heuer" && pt !== "both") return false;
@@ -828,6 +835,65 @@
       const hay = `${c.name} ${c.hotel || ""} ${c.phone} ${c.room || ""} ${pickLang(c.role, lang)}`.toLowerCase();
       return hay.includes(q);
     });
+
+    // Group roommates together by room number (even if alphabetically apart), rooms sorted numerically, no-room contacts last
+    const roomBuckets = new Map();
+    const noRoomList = [];
+    filtered.forEach((c) => {
+      const rm = String(c.room || "").trim();
+      if (!rm) {
+        noRoomList.push(c);
+      } else {
+        const key = rm.toLowerCase();
+        if (!roomBuckets.has(key)) roomBuckets.set(key, { room: rm, members: [] });
+        roomBuckets.get(key).members.push(c);
+      }
+    });
+    const sortedGroups = Array.from(roomBuckets.values()).sort((a, b) =>
+      a.room.localeCompare(b.room, undefined, { numeric: true })
+    );
+    sortedGroups.forEach((g) => g.members.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))));
+    noRoomList.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+
+    const contacts = [...sortedGroups.flatMap((g) => g.members), ...noRoomList];
+
+    const renderContactCard = (c, isDouble) => {
+      const cleanDigits = String(c.phone || "").replace(/[^0-9+]/g, "");
+      const waDigits = cleanDigits.replace(/^\+/, "");
+      const hotelName = c.hotel || appState.trip.hotel.name;
+      return `
+        <article class="accord-card">
+          <button class="accord-summary" type="button">
+            ${renderPaddockMiniLogos(c.passType)}
+            <span class="accord-title">${escapeHtml(c.name)}</span>
+            ${c.room ? `<span class="accord-key" style="min-width:auto;font-size:0.82rem;">${escapeHtml(c.room)}</span>` : ""}
+            ${isDouble ? `<span class="room-double-tag">${escapeHtml(t(lang, "doubleRoomTag"))}</span>` : ""}
+            ${SVG.chevron}
+          </button>
+          <div class="accord-body-wrap">
+            <div class="accord-body-inner">
+              <div class="accord-body">
+                <div class="card-meta">${SVG.pin}<span><strong>${escapeHtml(hotelName)}</strong>${c.room ? ` · ${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(c.room)}${isDouble ? ` (${escapeHtml(t(lang, "doubleRoomTag"))})` : ""}` : ""}</span></div>
+                <div style="color:var(--text-muted);margin-bottom:6px;">${escapeHtml(pickLang(c.role, lang))}</div>
+                ${renderPaddockBadges(c.passType)}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                  <a class="phone-link" href="tel:${escapeHtml(cleanDigits)}">${SVG.phone}<span>${escapeHtml(c.phone)}</span></a>
+                  ${waDigits ? `<a class="phone-link" href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer">${SVG.chat}<span>${escapeHtml(t(lang, "whatsappNow"))}</span></a>` : ""}
+                </div>
+                ${
+                  isEditor
+                    ? `<div class="card-actions">
+                        <button class="btn btn-sm" data-action="edit-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                        <button class="btn btn-sm btn-danger" data-action="delete-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                      </div>`
+                    : ""
+                }
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    };
 
     const body =
       contacts.length === 0
@@ -865,47 +931,27 @@
             </table>`
           )
         : `<div class="accord-list">
-            ${contacts
-              .map((c) => {
-                const cleanDigits = String(c.phone || "").replace(/[^0-9+]/g, "");
-                const waDigits = cleanDigits.replace(/^\+/, "");
-                const hotelName = c.hotel || appState.trip.hotel.name;
-                const roommates = c.room ? getRoomOccupants(c.room) : [];
-                const isDouble = roommates.length >= 2;
-                return `
-                  <article class="accord-card">
-                    <button class="accord-summary" type="button">
-                      ${renderPaddockMiniLogos(c.passType)}
-                      <span class="accord-title">${escapeHtml(c.name)}</span>
-                      ${c.room ? `<span class="accord-key" style="min-width:auto;font-size:0.82rem;">${escapeHtml(c.room)}</span>` : ""}
-                      ${isDouble ? `<span class="room-double-tag">${escapeHtml(t(lang, "doubleRoomTag"))}</span>` : ""}
-                      ${SVG.chevron}
-                    </button>
-                    <div class="accord-body-wrap">
-                      <div class="accord-body-inner">
-                        <div class="accord-body">
-                          <div class="card-meta">${SVG.pin}<span><strong>${escapeHtml(hotelName)}</strong>${c.room ? ` · ${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(c.room)}${isDouble ? ` (${escapeHtml(t(lang, "doubleRoomTag"))})` : ""}` : ""}</span></div>
-                          <div style="color:var(--text-muted);margin-bottom:6px;">${escapeHtml(pickLang(c.role, lang))}</div>
-                          ${renderPaddockBadges(c.passType)}
-                          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                            <a class="phone-link" href="tel:${escapeHtml(cleanDigits)}">${SVG.phone}<span>${escapeHtml(c.phone)}</span></a>
-                            ${waDigits ? `<a class="phone-link" href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer">${SVG.chat}<span>${escapeHtml(t(lang, "whatsappNow"))}</span></a>` : ""}
-                          </div>
-                          ${
-                            isEditor
-                              ? `<div class="card-actions">
-                                  <button class="btn btn-sm" data-action="edit-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
-                                  <button class="btn btn-sm btn-danger" data-action="delete-contact" data-id="${escapeHtml(c.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
-                                </div>`
-                              : ""
-                          }
-                        </div>
+            ${sortedGroups
+              .map((g) => {
+                const isDouble = g.members.length >= 2;
+                if (isDouble) {
+                  const hotelName = g.members[0].hotel || appState.trip.hotel.name;
+                  return `
+                    <div class="contact-room-group">
+                      <div class="contact-room-group-head">
+                        <span>${escapeHtml(t(lang, "roomNumber"))} ${escapeHtml(g.room)} · ${escapeHtml(hotelName)}</span>
+                        <span class="room-double-tag">${escapeHtml(t(lang, "doubleRoomTag"))} (${g.members.length})</span>
+                      </div>
+                      <div class="accord-list">
+                        ${g.members.map((c) => renderContactCard(c, true)).join("")}
                       </div>
                     </div>
-                  </article>
-                `;
+                  `;
+                }
+                return renderContactCard(g.members[0], false);
               })
               .join("")}
+            ${noRoomList.map((c) => renderContactCard(c, false)).join("")}
           </div>`;
 
     container.innerHTML = `
@@ -1672,8 +1718,16 @@
           ${buildGlassTimeWheelHtml("startTime", ev.startTime)}
         </div>
         <div>
-          <label class="field-label">${t(lang, "endTime")}</label>
-          ${buildGlassTimeWheelHtml("endTime", ev.endTime)}
+          <div class="endtime-toggle-row">
+            <label class="field-label" style="margin:0;">${t(lang, "endTime")}</label>
+            <label class="endtime-check-label">
+              <input type="checkbox" id="eventHasEndTime" ${ev.endTime ? "checked" : ""} />
+              <span>${lang === "en" ? "Set end" : "Con fin"}</span>
+            </label>
+          </div>
+          <div id="eventEndTimeWrap" class="${ev.endTime ? "" : "endtime-disabled"}">
+            ${buildGlassTimeWheelHtml("endTime", ev.endTime || ev.startTime || "12:00")}
+          </div>
         </div>
       </div>
       <div>
@@ -1703,6 +1757,11 @@
 
     modal.classList.remove("hidden");
     wireGlassTimeWheels(form);
+    const hasEndCheck = document.getElementById("eventHasEndTime");
+    const endWrap = document.getElementById("eventEndTimeWrap");
+    hasEndCheck.addEventListener("change", () => {
+      endWrap.classList.toggle("endtime-disabled", !hasEndCheck.checked);
+    });
     document.getElementById("crudCancel").onclick = closeCrudModal;
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -1717,7 +1776,7 @@
         id: ev.id,
         date: fd.get("date"),
         startTime: fd.get("startTime"),
-        endTime: fd.get("endTime"),
+        endTime: hasEndCheck.checked ? fd.get("endTime") : "",
         type: fd.get("type"),
         groupId: fd.get("groupId"),
         title: { es: tEs, en: tEn },

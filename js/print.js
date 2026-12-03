@@ -43,7 +43,7 @@ window.GAD26 = window.GAD26 || {};
             ${dayEvents
             .map(
               (ev) => `<tr>
-                  <td><strong>${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</strong></td>
+                  <td><strong>${escapeHtml(ev.endTime && ev.endTime !== ev.startTime ? `${ev.startTime}–${ev.endTime}` : ev.startTime)}</strong></td>
                   <td><span class="print-badge">${escapeHtml(t(lang, `type_${ev.type}`))}</span></td>
                   <td>
                     <div><strong>${escapeHtml(pickLang(ev.title, lang))}</strong></div>

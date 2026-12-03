@@ -22,8 +22,8 @@ window.GAD26.DEFAULT_STATE = {
     }
   },
   "meta": {
-    "version": 35,
-    "updatedAt": "2026-12-03T09:22:11.692Z",
+    "version": 70,
+    "updatedAt": "2026-12-03T22:01:17.347Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -38,7 +38,8 @@ window.GAD26.DEFAULT_STATE = {
     "The St. Regis Saadiyat Island",
     "Four Seasons Hotel Abu Dhabi",
     "MARRIOT PALM JUMEIRAH",
-    "Marriott Palm Jumeirah"
+    "Marriott Palm Jumeirah",
+    "Marriott Resort Palm Jumeirah, Dubai"
   ],
   "groups": [
     {
@@ -123,336 +124,546 @@ window.GAD26.DEFAULT_STATE = {
     {
       "id": "evt-1203-1",
       "date": "2026-12-03",
-      "startTime": "10:30",
-      "endTime": "14:00",
+      "startTime": "15:30",
+      "endTime": "19:30",
       "type": "joint",
       "groupId": "all",
       "title": {
-        "es": "Visita conjunta: Gran Mezquita Sheikh Zayed",
-        "en": "Joint visit: Sheikh Zayed Grand Mosque"
+        "es": "Visita conjunta: Dubai Mall",
+        "en": "Group visit: Dubai Mall"
       },
       "location": {
-        "es": "Sheikh Zayed Grand Mosque, Abu Dabi",
-        "en": "Sheikh Zayed Grand Mosque, Abu Dhabi"
+        "es": "",
+        "en": ""
       },
       "publicNotes": {
-        "es": "Salida en autobús privado desde el lobby a las 10:15. Código de vestimenta estricto (hombros y piernas cubiertos; pañuelo para mujeres).",
-        "en": "Private bus departs lobby at 10:15. Strict dress code (shoulders & legs covered; headscarf for women)."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Pases QR de grupo descargados en teléfono de Editor 1."
+      "internalNotes": ""
     },
     {
       "id": "evt-1203-2",
       "date": "2026-12-03",
-      "startTime": "16:00",
-      "endTime": "19:30",
+      "startTime": "20:00",
+      "endTime": "21:30",
       "type": "free",
       "groupId": "all",
       "title": {
-        "es": "Tarde libre / Subgrupos: Louvre Abu Dabi o Yas Mall",
-        "en": "Free afternoon / Subgroups: Louvre Abu Dhabi or Yas Mall"
+        "es": "Cena",
+        "en": "Dinner"
       },
       "location": {
-        "es": "Saadiyat Island / Yas Island",
-        "en": "Saadiyat Island / Yas Island"
+        "es": "",
+        "en": ""
       },
       "publicNotes": {
-        "es": "Actividad opcional por cuenta propia o en pequeños grupos. Taxis disponibles en puerta del hotel.",
-        "en": "Optional free time or subgroup plans. Taxis available at hotel main entrance."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Aprovechar 16:30 para recoger acreditaciones Paddock en centro de acreditación."
+      "internalNotes": ""
     },
     {
       "id": "evt-1203-3",
       "date": "2026-12-03",
-      "startTime": "20:30",
+      "startTime": "22:30",
       "endTime": "23:00",
       "type": "joint",
       "groupId": "all",
       "title": {
-        "es": "Cena de bienvenida del grupo (20 pax)",
-        "en": "Group Welcome Dinner (20 pax)"
+        "es": "Practicas de GOLF",
+        "en": "GOLF practice"
       },
       "location": {
-        "es": "Cipriani Yas Island, Yas Marina",
-        "en": "Cipriani Yas Island, Yas Marina"
+        "es": "",
+        "en": ""
       },
       "publicNotes": {
-        "es": "Mesa reservada a nombre del grupo. Entrega de acreditaciones y sobres de habitaciones.",
-        "en": "Table reserved for the group. Distribution of lanyards and welcome envelopes."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Confirmar alergias (2 sin gluten). Menú cerrado ya pagado."
+      "internalNotes": ""
     },
     {
-      "id": "evt-1203-4",
-      "date": "2026-12-03",
-      "startTime": "21:30",
-      "endTime": "23:45",
-      "type": "concert",
+      "id": "evt-1204-salida",
+      "date": "2026-12-04",
+      "startTime": "10:00",
+      "endTime": "",
+      "type": "transfer",
       "groupId": "all",
       "title": {
-        "es": "Yasalam After-Race (Jueves): Kings of Leon & Lewis Capaldi",
-        "en": "Yasalam After-Race (Thursday): Kings of Leon & Lewis Capaldi"
+        "es": "Salida hacia el circuito",
+        "en": "Departure to Yas Marina Circuit"
       },
       "location": {
-        "es": "Etihad Live (antiguo Etihad Park), Yas Island",
-        "en": "Etihad Live (formerly Etihad Park), Yas Island"
+        "es": "Lobby Marriott Palm Jumeirah → Yas Marina Circuit",
+        "en": "Marriott Palm Jumeirah Lobby → Yas Marina Circuit"
       },
       "publicNotes": {
-        "es": "Primer gran concierto Yasalam. Incluido con entrada F1 del jueves (upgrade Golden Circle disponible para primera fila).",
-        "en": "First major Yasalam After-Race concert. Included with Thursday F1 pass (Golden Circle upgrade available)."
+        "es": "Salida puntual desde el lobby del hotel hacia Yas Marina Circuit.",
+        "en": "Prompt departure from hotel lobby to Yas Marina Circuit."
       },
-      "internalNotes": "Salida a pie o buggy desde Cipriani / W Abu Dhabi."
+      "internalNotes": ""
     },
     {
-      "id": "evt-1204-1",
+      "id": "evt-1204-pitwalk1",
       "date": "2026-12-04",
-      "startTime": "11:30",
-      "endTime": "18:30",
+      "startTime": "12:00",
+      "endTime": "13:00",
       "type": "f1_paddock",
-      "groupId": "paddock-mercedes",
+      "groupId": "all",
       "title": {
-        "es": "F1 Viernes: Entrenamientos Libres 1 y 2 · Paddock Club Mercedes",
-        "en": "F1 Friday: Free Practice 1 & 2 · Mercedes Paddock Club"
+        "es": "Pit Lane Walk · Paddock Club (Mediodía)",
+        "en": "Paddock Club Pit Lane Walk (Midday)"
       },
       "location": {
-        "es": "Yas Marina Circuit · Mercedes-AMG Petronas Suite",
-        "en": "Yas Marina Circuit · Mercedes-AMG Petronas Suite"
+        "es": "Pit Lane · Yas Marina Circuit",
+        "en": "Pit Lane · Yas Marina Circuit"
       },
       "publicNotes": {
-        "es": "Acceso desde las 11:30. Almuerzo gourmet, Pit Lane Walk y visita al garaje según turno.",
-        "en": "Access from 11:30. Gourmet lunch, Pit Lane Walk and scheduled garage tour."
+        "es": "Paseo exclusivo por el Pit Lane frente a los boxes de los equipos F1.",
+        "en": "Exclusive Pit Lane Walk right in front of the F1 team garages."
       },
-      "internalNotes": "Turno Pit Lane Walk: 15:45. Recordar pulsera azul."
+      "internalNotes": "Confirmar turno exacto en la app oficial F1 Paddock Club."
     },
     {
-      "id": "evt-1204-2",
+      "id": "evt-1204-fp1",
       "date": "2026-12-04",
-      "startTime": "13:00",
-      "endTime": "18:30",
+      "startTime": "13:30",
+      "endTime": "14:30",
       "type": "f1_paddock",
-      "groupId": "paddock-tag",
+      "groupId": "all",
       "title": {
-        "es": "F1 Viernes: Acceso Hospitality TAG Heuer",
-        "en": "F1 Friday: TAG Heuer Hospitality Access"
+        "es": "Práctica FP1 (Entrenamientos Libres 1)",
+        "en": "Formula 1 Free Practice 1 (FP1)"
       },
       "location": {
-        "es": "Yas Marina Circuit · TAG Heuer Lounge",
-        "en": "Yas Marina Circuit · TAG Heuer Lounge"
+        "es": "Yas Marina Circuit · Paddock Club",
+        "en": "Yas Marina Circuit · Paddock Club"
       },
       "publicNotes": {
-        "es": "Encuentro en acceso Marina Gate. Tapones para oídos disponibles en recepción del lounge.",
-        "en": "Meet at Marina Gate entrance. Earplugs available at lounge reception."
+        "es": "Primera sesión oficial de entrenamientos libres de Fórmula 1.",
+        "en": "First official Formula 1 Free Practice session."
       },
-      "internalNotes": "Contacto anfitrión TAG Heuer: Sara (+971 50 000 0000)."
+      "internalNotes": ""
     },
     {
-      "id": "evt-1204-3",
+      "id": "evt-1204-f2tour",
+      "date": "2026-12-04",
+      "startTime": "15:00",
+      "endTime": "16:30",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "F2 Clasificación & F1 Track Tour",
+        "en": "F2 Qualifying & F1 Guided Track Tour"
+      },
+      "location": {
+        "es": "Yas Marina Circuit",
+        "en": "Yas Marina Circuit"
+      },
+      "publicNotes": {
+        "es": "Clasificación de Fórmula 2 y vuelta guiada al circuito en camión abierto (según turno Paddock Club).",
+        "en": "Formula 2 Qualifying and open-top flatbed truck Track Tour (per Paddock Club slot)."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1204-fp2",
+      "date": "2026-12-04",
+      "startTime": "17:00",
+      "endTime": "18:00",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "Práctica FP2 (Entrenamientos Libres 2)",
+        "en": "Formula 1 Free Practice 2 (FP2)"
+      },
+      "location": {
+        "es": "Yas Marina Circuit · Paddock Club",
+        "en": "Yas Marina Circuit · Paddock Club"
+      },
+      "publicNotes": {
+        "es": "Segunda sesión de entrenamientos libres al atardecer con iluminación nocturna.",
+        "en": "Second Free Practice session under twilight floodlights."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1204-pitwalk2",
+      "date": "2026-12-04",
+      "startTime": "18:15",
+      "endTime": "19:15",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "Pit Lane Walk · Paddock Club (Tarde)",
+        "en": "Paddock Club Pit Lane Walk (Evening)"
+      },
+      "location": {
+        "es": "Pit Lane · Yas Marina Circuit",
+        "en": "Pit Lane · Yas Marina Circuit"
+      },
+      "publicNotes": {
+        "es": "Ventana de tarde de Pit Lane Walk tras finalizar FP2.",
+        "en": "Evening Pit Lane Walk window following FP2."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1204-concert",
       "date": "2026-12-04",
       "startTime": "20:00",
       "endTime": "23:30",
       "type": "concert",
       "groupId": "all",
       "title": {
-        "es": "Yasalam After-Race (Viernes): Jennifer Lopez & Alex Warren",
-        "en": "Yasalam After-Race (Friday): Jennifer Lopez & Alex Warren"
+        "es": "Concierto: Jennifer Lopez & Alex Warren",
+        "en": "Concert: Jennifer Lopez & Alex Warren"
       },
       "location": {
-        "es": "Etihad Live, Yas Island",
-        "en": "Etihad Live, Yas Island"
+        "es": "Etihad Live · Yas Island",
+        "en": "Etihad Live · Yas Island"
       },
       "publicNotes": {
-        "es": "Acceso incluido con pase F1 del viernes (Golden Circle con pulsera VIP). Además, sesión DJ Trackside 16/360 con Shimza.",
-        "en": "Included with Friday F1 pass (Golden Circle with VIP wristband). Also Trackside 16/360 DJ set by Shimza."
-      },
-      "internalNotes": "Punto de encuentro tras el concierto: salida Norte hacia hotel W."
-    },
-    {
-      "id": "evt-1204-4",
-      "date": "2026-12-04",
-      "startTime": "23:30",
-      "endTime": "02:30",
-      "type": "concert",
-      "groupId": "all",
-      "title": {
-        "es": "After-Party Oficial: Anyma presents ÆDEN",
-        "en": "Official After-Party: Anyma presents ÆDEN"
-      },
-      "location": {
-        "es": "Yas Gateway Park, Yas Island",
-        "en": "Yas Gateway Park, Yas Island"
-      },
-      "publicNotes": {
-        "es": "Espectáculo audiovisual electrónico de cierre de viernes (requiere entrada independiente). Asistencia opcional.",
-        "en": "Electronic audiovisual after-party (separate ticket required). Optional attendance."
+        "es": "Concierto Yasalam After-Race del viernes (incluido con pase F1). 23:30 After-Party oficial Anyma ÆDEN en Yas Gateway Park.",
+        "en": "Friday Yasalam After-Race concert (included with F1 pass). 23:30 official Anyma ÆDEN After-Party at Yas Gateway Park."
       },
       "internalNotes": ""
     },
     {
-      "id": "evt-1205-1",
+      "id": "evt-1205-salida",
       "date": "2026-12-05",
-      "startTime": "12:00",
-      "endTime": "19:30",
+      "startTime": "10:00",
+      "endTime": "",
+      "type": "transfer",
+      "groupId": "all",
+      "title": {
+        "es": "Salida hacia el circuito",
+        "en": "Departure to Yas Marina Circuit"
+      },
+      "location": {
+        "es": "Lobby Marriott Palm Jumeirah → Yas Marina Circuit",
+        "en": "Marriott Palm Jumeirah Lobby → Yas Marina Circuit"
+      },
+      "publicNotes": {
+        "es": "Salida desde el lobby del hotel hacia Yas Marina Circuit.",
+        "en": "Departure from hotel lobby to Yas Marina Circuit."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1205-pitwalk",
+      "date": "2026-12-05",
+      "startTime": "13:05",
+      "endTime": "14:05",
       "type": "f1_paddock",
       "groupId": "all",
       "title": {
-        "es": "F1 Sábado: Libres 3 y Clasificación (Qualifying)",
-        "en": "F1 Saturday: FP3 & Qualifying"
+        "es": "Pit Lane Walk · Paddock Club & Pirelli Hot Laps",
+        "en": "Paddock Club Pit Lane Walk & Pirelli Hot Laps"
       },
       "location": {
-        "es": "Yas Marina Circuit (Mercedes Paddock & TAG Heuer)",
-        "en": "Yas Marina Circuit (Mercedes Paddock & TAG Heuer)"
+        "es": "Pit Lane · Yas Marina Circuit",
+        "en": "Pit Lane · Yas Marina Circuit"
       },
       "publicNotes": {
-        "es": "Clasificación al atardecer (18:00 local). Cada invitado accede a su suite asignada.",
-        "en": "Sunset Qualifying (18:00 local). Each guest enters their assigned hospitality suite."
+        "es": "Paseo por el Pit Lane previo a FP3 y actividad Pirelli Hot Laps en pista.",
+        "en": "Pre-FP3 Pit Lane Walk and Pirelli Hot Laps on track."
       },
-      "internalNotes": "Verificar que todos tengan pase de sábado activado antes de salir del hotel."
+      "internalNotes": ""
     },
     {
-      "id": "evt-1205-2",
+      "id": "evt-1205-fp3",
+      "date": "2026-12-05",
+      "startTime": "14:30",
+      "endTime": "15:30",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "Práctica FP3 (Entrenamientos Libres 3)",
+        "en": "Formula 1 Free Practice 3 (FP3)"
+      },
+      "location": {
+        "es": "Yas Marina Circuit · Paddock Club",
+        "en": "Yas Marina Circuit · Paddock Club"
+      },
+      "publicNotes": {
+        "es": "Última sesión de entrenamientos libres antes de la clasificación.",
+        "en": "Final Free Practice session ahead of Qualifying."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1205-f2sprint",
+      "date": "2026-12-05",
+      "startTime": "16:15",
+      "endTime": "17:05",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "F2 Carrera Sprint",
+        "en": "Formula 2 Sprint Race"
+      },
+      "location": {
+        "es": "Yas Marina Circuit",
+        "en": "Yas Marina Circuit"
+      },
+      "publicNotes": {
+        "es": "Carrera Sprint de Fórmula 2 previa a la clasificación de F1.",
+        "en": "Formula 2 Sprint Race before F1 Qualifying."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1205-quali",
+      "date": "2026-12-05",
+      "startTime": "18:00",
+      "endTime": "19:00",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "Clasificación F1 (Qualifying)",
+        "en": "Formula 1 Qualifying"
+      },
+      "location": {
+        "es": "Yas Marina Circuit · Paddock Club",
+        "en": "Yas Marina Circuit · Paddock Club"
+      },
+      "publicNotes": {
+        "es": "Sesión de clasificación Q1, Q2 y Q3 bajo los focos de Yas Marina.",
+        "en": "Q1, Q2 and Q3 Qualifying session under Yas Marina floodlights."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1205-concert",
       "date": "2026-12-05",
       "startTime": "21:00",
+      "endTime": "23:30",
+      "type": "concert",
+      "groupId": "all",
+      "title": {
+        "es": "Concierto: Imagine Dragons",
+        "en": "Concert: Imagine Dragons"
+      },
+      "location": {
+        "es": "Etihad Live · Yas Island",
+        "en": "Etihad Live · Yas Island"
+      },
+      "publicNotes": {
+        "es": "Gran concierto Yasalam After-Race del sábado (Golden Circle VIP) + CamelPhat en Trackside 16/360.",
+        "en": "Saturday Yasalam After-Race headline show (Golden Circle VIP) + CamelPhat at Trackside 16/360."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1206-salida",
+      "date": "2026-12-06",
+      "startTime": "10:00",
+      "endTime": "",
+      "type": "transfer",
+      "groupId": "all",
+      "title": {
+        "es": "Salida hacia el circuito",
+        "en": "Departure to Yas Marina Circuit"
+      },
+      "location": {
+        "es": "Lobby Marriott Palm Jumeirah → Yas Marina Circuit",
+        "en": "Marriott Palm Jumeirah Lobby → Yas Marina Circuit"
+      },
+      "publicNotes": {
+        "es": "Día de Carrera: salida desde el lobby del hotel hacia el circuito.",
+        "en": "Race Day: departure from hotel lobby to the circuit."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1206-f2feature",
+      "date": "2026-12-06",
+      "startTime": "13:15",
+      "endTime": "14:20",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "F2 Carrera Principal (Feature Race)",
+        "en": "Formula 2 Feature Race"
+      },
+      "location": {
+        "es": "Yas Marina Circuit",
+        "en": "Yas Marina Circuit"
+      },
+      "publicNotes": {
+        "es": "Carrera final de temporada de Fórmula 2.",
+        "en": "Formula 2 season finale Feature Race."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1206-pitwalk",
+      "date": "2026-12-06",
+      "startTime": "14:45",
+      "endTime": "15:45",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "Pit Lane Walk · Paddock Club",
+        "en": "Paddock Club Pit Lane Walk"
+      },
+      "location": {
+        "es": "Pit Lane · Yas Marina Circuit",
+        "en": "Pit Lane · Yas Marina Circuit"
+      },
+      "publicNotes": {
+        "es": "Último Pit Lane Walk del fin de semana antes de la formación de parrilla.",
+        "en": "Final Pit Lane Walk of the weekend before grid formation."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1206-parade",
+      "date": "2026-12-06",
+      "startTime": "15:00",
+      "endTime": "15:30",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "Desfile de Pilotos F1 (Drivers' Parade)",
+        "en": "F1 Drivers' Parade"
+      },
+      "location": {
+        "es": "Yas Marina Circuit",
+        "en": "Yas Marina Circuit"
+      },
+      "publicNotes": {
+        "es": "Vuelta de honor de todos los pilotos de Fórmula 1 saludando al público.",
+        "en": "Pre-race parade lap with all Formula 1 drivers."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1206-race",
+      "date": "2026-12-06",
+      "startTime": "17:00",
+      "endTime": "19:00",
+      "type": "f1_paddock",
+      "groupId": "all",
+      "title": {
+        "es": "Gran Premio de Abu Dabi F1 (Carrera)",
+        "en": "Abu Dhabi F1 Grand Prix (Race)"
+      },
+      "location": {
+        "es": "Yas Marina Circuit · Paddock Club",
+        "en": "Yas Marina Circuit · Paddock Club"
+      },
+      "publicNotes": {
+        "es": "Salida oficial a las 17:00 hora local (58 vueltas · atardecer a noche + fuegos artificiales).",
+        "en": "Official Race Start at 17:00 local time (58 laps · twilight into night + fireworks)."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1206-concert",
+      "date": "2026-12-06",
+      "startTime": "21:15",
       "endTime": "23:45",
       "type": "concert",
       "groupId": "all",
       "title": {
-        "es": "Yasalam After-Race (Sábado): Imagine Dragons + DJ CamelPhat",
-        "en": "Yasalam After-Race (Saturday): Imagine Dragons + DJ CamelPhat"
+        "es": "Concierto: The Chainsmokers & The Script",
+        "en": "Concert: The Chainsmokers & The Script"
       },
       "location": {
-        "es": "Etihad Live & Trackside 16/360, Yas Island",
-        "en": "Etihad Live & Trackside 16/360, Yas Island"
+        "es": "Etihad Live · Yas Island",
+        "en": "Etihad Live · Yas Island"
       },
       "publicNotes": {
-        "es": "Imagine Dragons en escenario principal Etihad Live (incluido con pase F1 de sábado). Sesión electrónica trackside 16/360 con CamelPhat.",
-        "en": "Imagine Dragons main stage at Etihad Live (included with Saturday F1 pass). Trackside 16/360 DJ set by CamelPhat."
+        "es": "Concierto de clausura Yasalam After-Race + Black Coffee en Trackside 16/360.",
+        "en": "Closing Yasalam After-Race concert + Black Coffee at Trackside 16/360."
       },
       "internalNotes": ""
     },
     {
-      "id": "evt-1206-1",
-      "date": "2026-12-06",
-      "startTime": "12:30",
-      "endTime": "20:00",
-      "type": "f1_paddock",
-      "groupId": "all",
-      "title": {
-        "es": "F1 Domingo: Gran Premio de Abu Dabi (Carrera 17:00)",
-        "en": "F1 Sunday: Abu Dhabi Grand Prix (Race 17:00)"
-      },
-      "location": {
-        "es": "Yas Marina Circuit · Paddock Club Mercedes & TAG Heuer",
-        "en": "Yas Marina Circuit · Mercedes Paddock Club & TAG Heuer"
-      },
-      "publicNotes": {
-        "es": "Drivers Parade 15:00. Himno 16:44. Salida de la carrera 17:00. Fuegos artificiales al terminar.",
-        "en": "Drivers Parade 15:00. National Anthem 16:44. Race Start 17:00. Post-race fireworks."
-      },
-      "internalNotes": "Coordinar foto de grupo a las 14:15 en terraza Paddock."
-    },
-    {
-      "id": "evt-1206-2",
-      "date": "2026-12-06",
-      "startTime": "21:15",
-      "endTime": "00:30",
-      "type": "concert",
-      "groupId": "all",
-      "title": {
-        "es": "Clausura Yasalam (Domingo): The Chainsmokers & The Script + Black Coffee",
-        "en": "Yasalam Finale (Sunday): The Chainsmokers & The Script + Black Coffee"
-      },
-      "location": {
-        "es": "Etihad Live & Trackside 16/360, Yas Island",
-        "en": "Etihad Live & Trackside 16/360, Yas Island"
-      },
-      "publicNotes": {
-        "es": "Gran cierre de temporada F1 en Etihad Live con The Chainsmokers y The Script, más sesión exclusiva de Black Coffee en Trackside 16/360.",
-        "en": "F1 Season Finale at Etihad Live with The Chainsmokers & The Script, plus exclusive Black Coffee set at Trackside 16/360."
-      },
-      "internalNotes": ""
-    },
-    {
-      "id": "evt-1207-1",
+      "id": "evt-1207-alibaba",
       "date": "2026-12-07",
-      "startTime": "10:00",
-      "endTime": "16:30",
-      "type": "free",
-      "groupId": "all",
-      "title": {
-        "es": "Día libre / Subgrupos: Playa, Ferrari World o Safari en el desierto",
-        "en": "Free day / Subgroups: Beach, Ferrari World or Desert Safari"
-      },
-      "location": {
-        "es": "Yas Beach / Desierto de Al Khatim",
-        "en": "Yas Beach / Al Khatim Desert"
-      },
-      "publicNotes": {
-        "es": "Subgrupo safari sale a las 14:30 desde recepción en 4x4. Resto del grupo día libre de descanso.",
-        "en": "Desert safari subgroup departs lobby at 14:30 in 4x4s. Rest of group free leisure day."
-      },
-      "internalNotes": "Lista del safari cerrada: 12 personas en 2 Land Cruisers."
-    },
-    {
-      "id": "evt-1207-2",
-      "date": "2026-12-07",
-      "startTime": "20:30",
-      "endTime": "23:00",
+      "startTime": "14:00",
+      "endTime": "17:00",
       "type": "joint",
       "groupId": "all",
       "title": {
-        "es": "Cena de despedida del viaje",
-        "en": "Farewell Group Dinner"
+        "es": "Visita Alibaba",
+        "en": "Alibaba Visit"
       },
       "location": {
-        "es": "Zuma Abu Dhabi, Al Maryah Island",
-        "en": "Zuma Abu Dhabi, Al Maryah Island"
+        "es": "Dubái",
+        "en": "Dubai"
       },
       "publicNotes": {
-        "es": "Traslado conjunto a las 19:45 desde el hotel. Código de vestimenta elegante.",
-        "en": "Joint transfer at 19:45 from hotel. Smart/elegant dress code."
+        "es": "Visita corporativa del grupo a Alibaba (14:00 a 17:00).",
+        "en": "Group visit to Alibaba (14:00 to 17:00)."
       },
-      "internalNotes": "Reconfirmar horarios de traslado al aeropuerto del día siguiente."
+      "internalNotes": ""
     },
     {
-      "id": "evt-1208-1",
+      "id": "evt-1208-hotel",
       "date": "2026-12-08",
-      "startTime": "07:00",
-      "endTime": "18:30",
+      "startTime": "11:00",
+      "endTime": "",
+      "type": "transfer",
+      "groupId": "all",
+      "title": {
+        "es": "Salida del hotel",
+        "en": "Hotel Departure"
+      },
+      "location": {
+        "es": "Marriott Resort Palm Jumeirah, Dubai",
+        "en": "Marriott Resort Palm Jumeirah, Dubai"
+      },
+      "publicNotes": {
+        "es": "Check-out y salida hacia el aeropuerto de Dubái.",
+        "en": "Check-out and departure to Dubai Airport."
+      },
+      "internalNotes": ""
+    },
+    {
+      "id": "evt-1208-flight",
+      "date": "2026-12-08",
+      "startTime": "14:30",
+      "endTime": "",
       "type": "transfer",
       "groupId": "granada",
       "title": {
-        "es": "Regreso Abu Dabi (AUH) → Madrid (MAD) → Granada (GRX)",
-        "en": "Return Abu Dhabi (AUH) → Madrid (MAD) → Granada (GRX)"
+        "es": "Salida avión Dubái → Madrid",
+        "en": "Flight Departure Dubai → Madrid"
       },
       "location": {
-        "es": "AUH Terminal A → MAD → GRX",
-        "en": "AUH Terminal A → MAD → GRX"
+        "es": "Aeropuerto Internacional de Dubái (DXB) → Madrid (MAD)",
+        "en": "Dubai International Airport (DXB) → Madrid (MAD)"
       },
       "publicNotes": {
-        "es": "Check-out 06:30. Salida de van privada a AUH a las 06:45.",
-        "en": "Check-out 06:30. Private van to AUH departs at 06:45."
+        "es": "Vuelo de regreso Dubái – Madrid. (Hora orientativa: confirmar hora exacta en tarjeta de embarque).",
+        "en": "Return flight Dubai – Madrid. (Reference time: confirm exact time on boarding pass)."
       },
-      "internalNotes": "Liquidar extras de habitaciones antes del check-out."
+      "internalNotes": "Editar hora exacta de salida en cuanto esté confirmada."
     },
     {
-      "id": "evt-1208-2",
+      "id": "evt-1208-vans",
       "date": "2026-12-08",
-      "startTime": "09:30",
-      "endTime": "14:00",
+      "startTime": "20:30",
+      "endTime": "",
       "type": "transfer",
-      "groupId": "intl",
+      "groupId": "granada",
       "title": {
-        "es": "Salidas internacionales escalonadas",
-        "en": "Staggered international departures"
+        "es": "Madrid → Granada en furgones (4 horas)",
+        "en": "Madrid → Granada by Private Vans (4 hours)"
       },
       "location": {
-        "es": "W Abu Dhabi → Aeropuerto AUH / DXB",
-        "en": "W Abu Dhabi → AUH / DXB Airport"
+        "es": "Aeropuerto de Madrid (MAD) → Granada",
+        "en": "Madrid Airport (MAD) → Granada"
       },
       "publicNotes": {
-        "es": "Traslados individuales coordinados según hora de vuelo.",
-        "en": "Individual transfers coordinated per flight schedule."
+        "es": "Traslado privado en furgones desde Madrid a Granada a la llegada del vuelo (duración aproximada: 4 horas).",
+        "en": "Private van transfer from Madrid to Granada upon flight arrival (approx. 4 hours)."
       },
       "internalNotes": ""
     }
@@ -685,17 +896,146 @@ window.GAD26.DEFAULT_STATE = {
     {
       "id": "rs-145",
       "room": "570",
-      "guestName": "Habitación 570",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "TeTe",
       "items": {
-        "es": "1 caja cola zero (24)",
-        "en": "1 case of Coke Zero (24)"
+        "es": "",
+        "en": ""
       },
-      "status": "pending",
+      "status": "delivered",
       "notes": {
-        "es": "Dejar en minibar / habitación antes de la llegada.",
-        "en": "Leave in the minibar/room before arrival."
+        "es": "",
+        "en": ""
       },
-      "updatedAt": "2026-12-03T08:24:35.617Z"
+      "updatedAt": "2026-12-03T11:58:39.231Z"
+    },
+    {
+      "id": "rs-1796297938833",
+      "room": "1047",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "Alex & Naomi",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:59:25.646Z"
+    },
+    {
+      "id": "rs-1796298198443",
+      "room": "670",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "David & Jenny",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "confirmed",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:59:11.429Z"
+    },
+    {
+      "id": "rs-1796298335142",
+      "room": "668",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "Femin & Ruben",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:59:02.565Z"
+    },
+    {
+      "id": "rs-1796298436462",
+      "room": "1238",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "Stefan",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T12:00:06.114Z"
+    },
+    {
+      "id": "rs-1796298662427",
+      "room": "1214",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "Javi & Juanki",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:59:40.811Z"
+    },
+    {
+      "id": "rs-1796298785463",
+      "room": "1211",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "Daniel",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:59:32.051Z"
+    },
+    {
+      "id": "rs-1796298891102",
+      "room": "1247",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "FDH",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T12:00:17.312Z"
+    },
+    {
+      "id": "rs-1796298957384",
+      "room": "602",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "guestName": "Sara",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:58:53.240Z"
     }
   ],
   "contacts": [
@@ -703,7 +1043,7 @@ window.GAD26.DEFAULT_STATE = {
       "id": "ct-1",
       "name": "TeTe",
       "phone": "+34 600 572132",
-      "hotel": "MARRIOT PALM JUMEIRAH",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "granada",
       "passType": "mercedes_paddock",
       "role": {
@@ -716,7 +1056,7 @@ window.GAD26.DEFAULT_STATE = {
       "id": "ct-1796286863818-722",
       "name": "Sara",
       "phone": "+34 600 111 222",
-      "hotel": "Marriott Palm Jumeirah",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "all",
       "passType": "mercedes_paddock",
       "role": {
@@ -727,9 +1067,9 @@ window.GAD26.DEFAULT_STATE = {
     },
     {
       "id": "ct-1796286863818-961",
-      "name": "David - Jenny",
-      "phone": "+34 600 111 222",
-      "hotel": "Marriott Palm Jumeirah",
+      "name": "David",
+      "phone": "+27 82 606 1062",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "all",
       "passType": "tag_heuer",
       "role": {
@@ -740,9 +1080,9 @@ window.GAD26.DEFAULT_STATE = {
     },
     {
       "id": "ct-1796286863818-394",
-      "name": "Alex - Naomi",
-      "phone": "+34 600 111 222",
-      "hotel": "Marriott Palm Jumeirah",
+      "name": "Alex",
+      "phone": "+34 661 60 39 20",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "all",
       "passType": "mercedes_paddock",
       "role": {
@@ -753,9 +1093,9 @@ window.GAD26.DEFAULT_STATE = {
     },
     {
       "id": "ct-1796286863818-986",
-      "name": "Femin + Raul",
-      "phone": "+34 600 111 222",
-      "hotel": "Marriott Palm Jumeirah",
+      "name": "Femin",
+      "phone": "+34 605 81 35 04",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "all",
       "passType": "mercedes_paddock",
       "role": {
@@ -767,8 +1107,8 @@ window.GAD26.DEFAULT_STATE = {
     {
       "id": "ct-1796286863818-972",
       "name": "Stefan",
-      "phone": "+34 600 111 222",
-      "hotel": "Marriott Palm Jumeirah",
+      "phone": "+65 8878 7170",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "all",
       "passType": "mercedes_paddock",
       "role": {
@@ -779,9 +1119,9 @@ window.GAD26.DEFAULT_STATE = {
     },
     {
       "id": "ct-1796286863818-675",
-      "name": "Javi - Juaki",
-      "phone": "+34 600 111 222",
-      "hotel": "Marriott Palm Jumeirah",
+      "name": "Javi",
+      "phone": "+34 722 69 69 59",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "all",
       "passType": "mercedes_paddock",
       "role": {
@@ -793,8 +1133,8 @@ window.GAD26.DEFAULT_STATE = {
     {
       "id": "ct-1796286863818-742",
       "name": "Daniel",
-      "phone": "+34 600 111 222",
-      "hotel": "Marriott Palm Jumeirah",
+      "phone": "+351 917 224 770",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "all",
       "passType": "mercedes_paddock",
       "role": {
@@ -802,35 +1142,100 @@ window.GAD26.DEFAULT_STATE = {
         "en": ""
       },
       "room": "1211"
+    },
+    {
+      "id": "ct-1796297592354",
+      "name": "FDH",
+      "phone": "+34 606 45 47 47",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "groupId": "all",
+      "passType": "both",
+      "role": {
+        "es": "",
+        "en": ""
+      },
+      "room": "1247"
+    },
+    {
+      "id": "ct-1796298118770-1",
+      "name": "Naomi",
+      "phone": "+34 697 29 70 23",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "groupId": "paddock-mercedes",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "Invitado",
+        "en": "Guest"
+      },
+      "room": "1047"
+    },
+    {
+      "id": "ct-1796298284757-1",
+      "name": "Jenny",
+      "phone": "+27 82 606 1061",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "groupId": "paddock-tag",
+      "passType": "tag_heuer",
+      "role": {
+        "es": "Invitado",
+        "en": "Guest"
+      },
+      "room": "670"
+    },
+    {
+      "id": "ct-1796298408345-1",
+      "name": "Ruben",
+      "phone": "+34 600 82 44 59",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "groupId": "paddock-mercedes",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "Invitado",
+        "en": "Guest"
+      },
+      "room": "668"
+    },
+    {
+      "id": "ct-1796298736427-1",
+      "name": "Juanki",
+      "phone": "+34 627 58 44 75",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
+      "groupId": "paddock-mercedes",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "Invitado",
+        "en": "Guest"
+      },
+      "room": "1214"
     }
   ],
   "hotelDirectory": [
     {
-      "id": "htl-w-abudhabi",
-      "name": "W Abu Dhabi – Yas Island",
+      "id": "htl-marriott-palm",
+      "name": "Marriott Resort Palm Jumeirah, Dubai",
       "tag": {
-        "es": "Hotel Base · Sobre el Circuito",
-        "en": "Base Hotel · Overlooking the Track"
+        "es": "Palm West Beach · M Club & Resort",
+        "en": "Palm West Beach · M Club & Resort"
       },
-      "address": "Yas Island, Abu Dhabi, UAE",
-      "phone": "+971 2 656 0000",
-      "website": "https://www.marriott.com/en-us/hotels/auhwh-w-abu-dhabi-yas-island/overview/",
+      "address": "Palm West Beach, PO Box 62049, Dubai, UAE",
+      "phone": "+971 4 666 1111",
+      "website": "https://www.marriott.com/en-us/hotels/dxbpj-marriott-resort-palm-jumeirah-dubai/overview/",
       "checkIn": "15:00",
       "checkOut": "12:00",
-      "breakfast": "06:30 – 11:00 (Garage)",
-      "lunch": "12:30 – 16:00 (Garage / WET Deck)",
-      "dinner": "18:30 – 23:00 (Garage / Amici / Angar)",
-      "wifiNetwork": "W_AbuDhabi_Guest",
-      "wifiPassword": "Confirmar en recepción / Check at lobby",
+      "breakfast": "07:00 – 11:00 (Levantera · recomendado 07:00–09:00; pico 10:00–11:00) · M Club P14: 07:00–11:00 · Myami: 08:00–12:00",
+      "lunch": "12:30 – 15:30 (Levantera) · Cucina & Myami: 12:00–23:00 · Bal Harbour Beach: 12:00–22:00 · Lobby Lounge: 07:00–22:00 · Room Service 24h",
+      "dinner": "18:00 – 22:30 (Levantera) · Cucina: 12:00–23:00 · Acquasale: 16:00–23:00 · Above Eleven: 17:00–00:30 · Smoki Moto: 17:00–23:30",
+      "wifiNetwork": "Marriott Bonvoy Guest",
+      "wifiPassword": "Apellido + Nº Habitación (Gratis · High-Speed 50 AED/noche)",
       "facilities": {
-        "es": "Piscina WET Deck (solo adultos) · Piscina SUN Deck · AWAY Spa · Gimnasio FIT 24h · Puente peatonal directo al circuito Yas Marina · Valet parking y servicio de buggies.",
-        "en": "WET Deck adults-only pool · SUN Deck pool · AWAY Spa · 24h FIT Gym · Direct pedestrian bridge to Yas Marina Circuit · Valet parking & buggy service."
+        "es": "M CLUB LOUNGE (Planta 14 · acceso con llave de habitación M Club/Suites/Penthouses): Grab & Go 24h · Desayuno 07:00–11:00 · Afternoon Tea 14:00–16:00 · Evening Happy Hour 18:00–20:00 (no disponible el día de salida tras check-out; niños solo en zona infantil). Vestimenta Smart Casual (sin chanclas, albornoz ni bañador).\n\nSPA Y OCIO (Planta 2 / Exterior): Piscina exterior 08:00–19:00 · Playa 07:00–atardecer (no comida/bebida externa) · Gimnasio Fitness Center 24/7 (+18) · Kids Club 09:00–20:00 · Saray Spa 10:00–22:00 (+18).\n\nBARES Y RESTAURANTES: Above Eleven (Bar D–J 17:00–01:00, V–S 17:00–02:00; familias 17:00–19:00, +21 desde 19:00 y terraza) · Smoki Moto (Bar 17:00–01:00; familias 17:00–19:00, +12 cena, +18 terraza, +21 barra) · Acquasale Spritz Bar 16:00–00:00 · Bal Harbour Bar 10:00–22:00 · In-Room Dining 24h.\n\nLAVANDERÍA: Recogida <09:00 → entrega mismo día 19:00 · 09:00–14:00 → día sig. 09:00 · >14:00 → día sig. 19:00 · Express 4h (+50% recargo, pulsar botón 'At Your Service').\n\nPRENSA DIGITAL: Acceso gratuito ilimitado en la app PressReader.",
+        "en": "M CLUB LOUNGE (14th Floor · room-key access for M Club/Suites/Penthouses): 24h Grab & Go · Breakfast 07:00–11:00 · Afternoon Tea 14:00–16:00 · Evening Happy Hour 18:00–20:00 (not available on departure day after check-out; children in designated area only). Smart casual dress code (no flip-flops, bathrobes, or swimwear).\n\nSPA & RECREATION (2nd Floor / Outdoor): Outdoor Pool 08:00–19:00 · Beach 07:00–Sunset (no outside food/beverages) · 24/7 Fitness Center (18+) · Kids Club 09:00–20:00 · Saray Spa 10:00–22:00 (18+).\n\nDINING & BARS: Above Eleven (Bar Sun–Thu 17:00–01:00, Fri–Sat 17:00–02:00; families 17:00–19:00, 21+ after 19:00 & terrace) · Smoki Moto (Bar 17:00–01:00; families 17:00–19:00, 12+ dinner, 18+ terrace, 21+ bar counter) · Acquasale Spritz Bar 16:00–00:00 · Bal Harbour Bar 10:00–22:00 · 24h In-Room Dining.\n\nLAUNDRY SERVICE: Pickup before 09:00 → same day 19:00 · 09:00–14:00 → next day 09:00 · after 14:00 → next day 19:00 · 4h Express (+50% surcharge, dial 'At Your Service').\n\nDIGITAL PRESS: Complimentary unlimited magazines & newspapers via PressReader app."
       },
       "notes": {
-        "es": "Hotel principal del grupo, construido directamente sobre la pista de Fórmula 1.",
-        "en": "Main group hotel, built directly over the Formula 1 track."
+        "es": "Media Pensión (Half Board): incluye desayuno y comida o cena en Levantera, o crédito de 150 AED/adulto a la carta en el resto de restaurantes (excluye Lobby Lounge e In-Room Dining). Email hotel: sales.palmjumeirah@marriotthotels.com",
+        "en": "Half Board: includes breakfast and lunch or dinner at Levantera, or AED 150 credit/adult for à la carte across other venues (excludes Lobby Lounge & In-Room Dining). Hotel email: sales.palmjumeirah@marriotthotels.com"
       },
-      "img": ""
+      "img": "./assets/hotel-marriott-palm.jpg"
     }
   ]
 };
