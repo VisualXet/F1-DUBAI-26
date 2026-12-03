@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 43,
-    "updatedAt": "2026-12-03T11:44:44.757Z",
+    "version": 44,
+    "updatedAt": "2026-12-03T11:46:06.096Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -727,6 +727,22 @@
         "en": ""
       },
       "updatedAt": "2026-12-03T11:44:44.757Z"
+    },
+    {
+      "id": "rs-1796298335142",
+      "room": "668",
+      "hotel": "Marriott Palm Jumeirah",
+      "guestName": "Femin",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:46:06.096Z"
     }
   ],
   "contacts": [
@@ -784,8 +800,8 @@
     },
     {
       "id": "ct-1796286863818-986",
-      "name": "Femin + Raul",
-      "phone": "+34 600 111 222",
+      "name": "Femin",
+      "phone": "+34 605 81 35 04",
       "hotel": "Marriott Palm Jumeirah",
       "groupId": "all",
       "passType": "mercedes_paddock",
