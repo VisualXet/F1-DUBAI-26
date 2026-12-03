@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 26,
-    "updatedAt": "2026-12-03T08:37:40.736Z",
+    "version": 27,
+    "updatedAt": "2026-12-03T08:37:54.244Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -726,7 +726,7 @@
     },
     {
       "id": "ct-1796286863818-961",
-      "name": "DAVID",
+      "name": "David",
       "phone": "+34 600 111 222",
       "hotel": "Marriott Palm Jumeirah",
       "groupId": "all",
