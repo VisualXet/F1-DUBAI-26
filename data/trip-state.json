@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 59,
-    "updatedAt": "2026-12-03T11:59:25.646Z",
+    "version": 60,
+    "updatedAt": "2026-12-03T11:59:32.051Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -781,7 +781,7 @@
     {
       "id": "rs-1796298785463",
       "room": "1211",
-      "hotel": "Marriott Palm Jumeirah",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "guestName": "Daniel",
       "items": {
         "es": "",
@@ -792,7 +792,7 @@
         "es": "",
         "en": ""
       },
-      "updatedAt": "2026-12-03T11:53:24.977Z"
+      "updatedAt": "2026-12-03T11:59:32.051Z"
     },
     {
       "id": "rs-1796298891102",
@@ -923,7 +923,7 @@
       "id": "ct-1796286863818-742",
       "name": "Daniel",
       "phone": "+351 917 224 770",
-      "hotel": "Marriott Palm Jumeirah",
+      "hotel": "Marriott Resort Palm Jumeirah, Dubai",
       "groupId": "all",
       "passType": "mercedes_paddock",
       "role": {
