@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 31,
-    "updatedAt": "2026-12-03T08:44:23.721Z",
+    "version": 32,
+    "updatedAt": "2026-12-03T08:44:50.230Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -778,14 +778,14 @@
     },
     {
       "id": "ct-1796286863818-675",
-      "name": "Jaci - Juaki",
-      "phone": "",
+      "name": "Javi - Juaki",
+      "phone": "+34 600 111 222",
       "hotel": "Marriott Palm Jumeirah",
       "groupId": "all",
-      "passType": "none",
+      "passType": "mercedes_paddock",
       "role": {
-        "es": "Viajeros en habitación 1214",
-        "en": "Travelers in room 1214"
+        "es": "",
+        "en": ""
       },
       "room": "1214"
     },
