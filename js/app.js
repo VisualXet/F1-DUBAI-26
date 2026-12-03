@@ -14,6 +14,11 @@
     verifyEditorPin,
     encryptTokenWithPassphrase,
     decryptTokenWithPassphrase,
+    unlockVaultWithPin,
+    getEditorSessionToken,
+    clearEditorSessionToken,
+    getPendingSync,
+    setPendingSync,
     publishToGithub
   } = window.GAD26.storage;
   const { generateQrSvg } = window.GAD26.qr;
@@ -304,7 +309,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v18</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v19${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -954,11 +959,42 @@
     document.getElementById("crudModal").classList.add("hidden");
   }
 
+  let isPublishing = false;
+
+  async function syncPushToGithub(silent = false) {
+    const tok = getEditorSessionToken();
+    if (!tok) return false;
+    if (!navigator.onLine) {
+      setPendingSync(true);
+      if (!silent) showToast(lang === "en" ? "Saved offline (will upload when online)" : "Guardado en el móvil (se subirá al volver cobertura)");
+      return false;
+    }
+    if (isPublishing) return false;
+    isPublishing = true;
+    try {
+      await publishToGithub("VisualXet", "F1-DUBAI-26", tok, appState);
+      setPendingSync(false);
+      updateHeaderAndChrome();
+      if (!silent) showToast(t(lang, "publishSuccess"));
+      return true;
+    } catch (err) {
+      setPendingSync(true);
+      if (!silent) showToast(`${t(lang, "publishError")}: ${err.message}`);
+      return false;
+    } finally {
+      isPublishing = false;
+    }
+  }
+
   async function commitLocalEdit() {
     appState.meta.version = (appState.meta.version || 1) + 1;
     appState.meta.updatedAt = new Date().toISOString();
     await saveLocalState(appState);
+    setPendingSync(true);
     renderMain();
+    if (isEditor && getEditorSessionToken()) {
+      await syncPushToGithub(false);
+    }
   }
 
   function openEventModal(existing) {
@@ -1338,6 +1374,7 @@
       setMenuOpen(false);
       if (isEditor) {
         isEditor = false;
+        clearEditorSessionToken();
         renderMain();
         return;
       }
@@ -1364,9 +1401,19 @@
         errEl.classList.remove("hidden");
         return;
       }
+      try {
+        await unlockVaultWithPin(pin);
+      } catch {
+        // Offline / file:// fallback: editor still unlocks locally
+      }
       isEditor = true;
       pinModal.classList.add("hidden");
       renderMain();
+      if (getPendingSync() && navigator.onLine && getEditorSessionToken()) {
+        await syncPushToGithub(false);
+      } else {
+        showToast(lang === "en" ? "Editor unlocked (auto-sync active)" : "Modo Editor activo (publicación automática activada)");
+      }
     });
 
     document.getElementById("copyGuestLinkBtn").addEventListener("click", async () => {
@@ -1497,8 +1544,13 @@
       }
     }
 
-    document.getElementById("publishGithubBtn").addEventListener("click", () => {
+    document.getElementById("publishGithubBtn").addEventListener("click", async () => {
       setMenuOpen(false);
+      if (getEditorSessionToken()) {
+        showToast(t(lang, "syncing"));
+        await syncPushToGithub(false);
+        return;
+      }
       document.getElementById("publishModalTitle").textContent = t(lang, "publishModalTitle");
       document.getElementById("publishModalDesc").textContent = t(lang, "publishModalDesc");
       document.getElementById("ghOwnerLabel").textContent = t(lang, "ghOwnerLabel");
@@ -1649,9 +1701,13 @@
       showToast(t(lang, "syncSuccess"));
     });
 
-    window.addEventListener("online", () => {
+    window.addEventListener("online", async () => {
       updateHeaderAndChrome();
-      checkForRemoteUpdate();
+      if (isEditor && getPendingSync() && getEditorSessionToken()) {
+        await syncPushToGithub(false);
+      } else {
+        checkForRemoteUpdate();
+      }
     });
     window.addEventListener("offline", updateHeaderAndChrome);
     document.addEventListener("visibilitychange", () => {
@@ -1971,6 +2027,7 @@
 
   async function checkForRemoteUpdate() {
     if (!navigator.onLine || !appState || location.protocol === "file:") return;
+    if (getPendingSync()) return; // Never overwrite unsynced offline editor changes!
     try {
       const remote = await fetchRemoteState();
       const localVer = Number((appState.meta && appState.meta.version) || 0);
@@ -2065,9 +2122,16 @@
     }
     const { state } = await initAppState();
     appState = state;
+    if (getEditorSessionToken()) {
+      isEditor = true;
+    }
     wireGlobalEvents();
     renderMain();
-    setTimeout(checkForRemoteUpdate, 1400);
+    if (isEditor && getPendingSync() && navigator.onLine) {
+      setTimeout(() => syncPushToGithub(false), 1200);
+    } else {
+      setTimeout(checkForRemoteUpdate, 1400);
+    }
   }
 
   boot();

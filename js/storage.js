@@ -14,7 +14,24 @@
   const LS_THEME_KEY = "gad26_theme";
   const LS_FONT_KEY = "gad26_font";
   const LS_SYNC_META_KEY = "gad26_sync_meta";
+  const LS_EDITOR_TOKEN_KEY = "gad26_editor_session_token";
+  const LS_PENDING_SYNC_KEY = "gad26_pending_sync";
   const DATA_URL = "./data/trip-state.json";
+
+  // Same architecture as Navidad 2026: AES-256-GCM vault unlocked directly by the team Editor PIN
+  const GITHUB_CONFIG = {
+    owner: "VisualXet",
+    repo: "F1-DUBAI-26",
+    branch: "main",
+    dataPath: "data/trip-state.json",
+    encryptedVault: {
+      alg: "AES-256-GCM",
+      iter: 100000,
+      salt: "3OxhDJA1qq252yd3/Wgnug==",
+      iv: "sreifhwwC5epSS5F",
+      cipher: "xY9bSY0eTTKJrr2boUUbCArBxsLVP/Y+egbmtKMx3OtMPnKV7SjikCQBuBLigWPqEL6JZXAQpm4="
+    }
+  };
 
   function openDB() {
     return new Promise((resolve, reject) => {
@@ -179,13 +196,60 @@
     return new TextDecoder().decode(plainBuf);
   }
 
+  function getEditorSessionToken() {
+    try {
+      return localStorage.getItem(LS_EDITOR_TOKEN_KEY) || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function saveEditorSessionToken(tok) {
+    try {
+      if (tok) localStorage.setItem(LS_EDITOR_TOKEN_KEY, tok);
+      else localStorage.removeItem(LS_EDITOR_TOKEN_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+
+  function clearEditorSessionToken() {
+    saveEditorSessionToken("");
+  }
+
+  function getPendingSync() {
+    try {
+      return localStorage.getItem(LS_PENDING_SYNC_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function setPendingSync(flag) {
+    try {
+      if (flag) localStorage.setItem(LS_PENDING_SYNC_KEY, "1");
+      else localStorage.removeItem(LS_PENDING_SYNC_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+
+  async function unlockVaultWithPin(pin) {
+    const token = await decryptTokenWithPassphrase(GITHUB_CONFIG.encryptedVault, String(pin || "").trim());
+    if (!token || (!token.startsWith("ghp_") && !token.startsWith("github_pat_"))) {
+      throw new Error("PIN inválido");
+    }
+    saveEditorSessionToken(token);
+    return token;
+  }
+
   /**
-   * Publishes data/trip-state.json directly to GitHub via REST API using a runtime token
-   * supplied or decrypted in memory (NEVER persisted in plaintext).
+   * Publishes data/trip-state.json directly to GitHub via REST API using the PIN-unlocked token.
+   * Retries once automatically on 409 SHA conflict so concurrent edits never fail.
    */
   async function publishToGithub(ownerOrSlug, repoName, token, state) {
-    let cleanOwner = String(ownerOrSlug || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
-    let cleanRepo = String(repoName || "F1-DUBAI-26").trim().replace(/\/$/, "");
+    let cleanOwner = String(ownerOrSlug || GITHUB_CONFIG.owner).trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
+    let cleanRepo = String(repoName || GITHUB_CONFIG.repo).trim().replace(/\/$/, "");
     if (cleanOwner.includes("/")) {
       const parts = cleanOwner.split("/");
       cleanOwner = parts[0];
@@ -195,40 +259,50 @@
       throw new Error("Indica tu usuario de GitHub y el nombre del repositorio (ej. F1-DUBAI-26)");
     }
     const slug = `${cleanOwner}/${cleanRepo}`;
-    const apiUrl = `https://api.github.com/repos/${slug}/contents/data/trip-state.json`;
+    const apiUrl = `https://api.github.com/repos/${slug}/contents/${GITHUB_CONFIG.dataPath}`;
     const headers = {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${token.trim()}`,
       "Content-Type": "application/json"
     };
 
-    let sha = undefined;
-    const getRes = await fetch(apiUrl, { headers });
-    if (getRes.ok) {
-      const existing = await getRes.json();
-      sha = existing.sha;
-    } else if (getRes.status !== 404) {
-      throw new Error(`GitHub GET error ${getRes.status}`);
-    }
-
     const jsonStr = JSON.stringify(state, null, 2) + "\n";
     const contentBase64 = btoa(unescape(encodeURIComponent(jsonStr)));
 
-    const putRes = await fetch(apiUrl, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify({
-        message: "chore(data): update trip-state.json from Editor",
-        content: contentBase64,
-        ...(sha ? { sha } : {})
-      })
-    });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let sha = undefined;
+      const getRes = await fetch(`${apiUrl}?ref=${GITHUB_CONFIG.branch}&t=${Date.now()}`, { headers, cache: "no-store" });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      } else if (getRes.status === 401) {
+        clearEditorSessionToken();
+        throw new Error("Token caducado o inválido (401). Vuelve a introducir el PIN.");
+      } else if (getRes.status !== 404) {
+        throw new Error(`GitHub GET error ${getRes.status}`);
+      }
 
-    if (!putRes.ok) {
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: "chore(data): update trip-state.json from Editor",
+          content: contentBase64,
+          branch: GITHUB_CONFIG.branch,
+          ...(sha ? { sha } : {})
+        })
+      });
+
+      if (putRes.ok) {
+        setPendingSync(false);
+        return await putRes.json();
+      }
+      if (putRes.status === 409 && attempt === 0) {
+        continue; // Retry with fresh SHA
+      }
       const errBody = await putRes.text();
       throw new Error(`GitHub PUT ${putRes.status}: ${errBody.slice(0, 120)}`);
     }
-    return await putRes.json();
   }
 
   function getSyncMeta() {
@@ -249,17 +323,54 @@
   }
 
   async function fetchRemoteState() {
-    const url = `${DATA_URL}?t=${Date.now()}`;
-    const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+    // Prefer GitHub raw/API directly (no 2-minute GitHub Pages CDN lag!) with fallback to relative ./data/trip-state.json
+    const tok = getEditorSessionToken();
+    if (tok) {
+      try {
+        const apiRes = await fetch(
+          `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${GITHUB_CONFIG.dataPath}?ref=${GITHUB_CONFIG.branch}&t=${Date.now()}`,
+          {
+            headers: {
+              Accept: "application/vnd.github+json",
+              Authorization: `Bearer ${tok}`
+            },
+            cache: "no-store"
+          }
+        );
+        if (apiRes.ok) {
+          const payload = await apiRes.json();
+          const jsonStr = decodeURIComponent(escape(atob(payload.content.replace(/\n/g, ""))));
+          const remote = JSON.parse(jsonStr);
+          if (remote && remote.trip && Array.isArray(remote.schedule)) {
+            saveSyncMeta({ lastCheckedAt: new Date().toISOString() });
+            return remote;
+          }
+        }
+      } catch {
+        // Fall back to public URL
+      }
     }
-    const remote = await res.json();
-    if (!remote || !remote.trip || !Array.isArray(remote.schedule)) {
-      throw new Error("Invalid trip-state.json schema");
+
+    const candidates = [
+      `https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${GITHUB_CONFIG.dataPath}?t=${Date.now()}`,
+      `${DATA_URL}?t=${Date.now()}`
+    ];
+    let lastErr = null;
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remote = await res.json();
+        if (!remote || !remote.trip || !Array.isArray(remote.schedule)) {
+          throw new Error("Invalid trip-state.json schema");
+        }
+        saveSyncMeta({ lastCheckedAt: new Date().toISOString() });
+        return remote;
+      } catch (e) {
+        lastErr = e;
+      }
     }
-    saveSyncMeta({ lastCheckedAt: new Date().toISOString() });
-    return remote;
+    throw lastErr || new Error("No se pudo descargar trip-state.json");
   }
 
   async function initAppState() {
@@ -390,6 +501,7 @@
   }
 
   window.GAD26.storage = {
+    GITHUB_CONFIG,
     saveLocalState,
     loadLocalState,
     getSavedLang,
@@ -405,6 +517,11 @@
     verifyEditorPin,
     encryptTokenWithPassphrase,
     decryptTokenWithPassphrase,
+    unlockVaultWithPin,
+    getEditorSessionToken,
+    clearEditorSessionToken,
+    getPendingSync,
+    setPendingSync,
     publishToGithub
   };
 })();
