@@ -37,6 +37,62 @@
     "The St. Regis Saadiyat Island",
     "Four Seasons Hotel Abu Dhabi"
   ],
+  "hotelDirectory": [
+    {
+      "id": "htl-w-abudhabi",
+      "name": "W Abu Dhabi – Yas Island",
+      "tag": {
+        "es": "Hotel Base · Sobre el Circuito",
+        "en": "Base Hotel · Overlooking the Track"
+      },
+      "address": "Yas Island, Abu Dhabi, UAE",
+      "phone": "+971 2 656 0000",
+      "website": "https://www.marriott.com/en-us/hotels/auhwh-w-abu-dhabi-yas-island/overview/",
+      "checkIn": "15:00",
+      "checkOut": "12:00",
+      "breakfast": "06:30 – 11:00 (Garage)",
+      "lunch": "12:30 – 16:00 (Garage / WET Deck)",
+      "dinner": "18:30 – 23:00 (Garage / Amici / Angar)",
+      "wifiNetwork": "W_AbuDhabi_Guest",
+      "wifiPassword": "Confirmar en recepción / Check at lobby",
+      "facilities": {
+        "es": "Piscina WET Deck (solo adultos) · Piscina SUN Deck · AWAY Spa · Gimnasio FIT 24h · Puente peatonal directo al circuito Yas Marina · Valet parking y servicio de buggies.",
+        "en": "WET Deck adults-only pool · SUN Deck pool · AWAY Spa · 24h FIT Gym · Direct pedestrian bridge to Yas Marina Circuit · Valet parking & buggy service."
+      },
+      "notes": {
+        "es": "Hotel principal del grupo, construido directamente sobre la pista de Fórmula 1.",
+        "en": "Main group hotel, built directly over the Formula 1 track."
+      },
+      "img": ""
+    },
+    {
+      "id": "htl-hilton-yas",
+      "name": "Hilton Abu Dhabi Yas Island",
+      "tag": {
+        "es": "Yas Bay Waterfront",
+        "en": "Yas Bay Waterfront"
+      },
+      "address": "Yas Bay Waterfront, Yas Island, Abu Dhabi, UAE",
+      "phone": "+971 2 208 6888",
+      "website": "https://www.hilton.com/en/hotels/auhyihi-hilton-abu-dhabi-yas-island/",
+      "checkIn": "15:00",
+      "checkOut": "12:00",
+      "breakfast": "06:30 – 10:30 (Graphos Social Kitchen)",
+      "lunch": "12:30 – 15:30 (Capila Pool Bar / Graphos)",
+      "dinner": "18:30 – 22:30 (Graphos / Yas Bay)",
+      "wifiNetwork": "Hilton_Honors",
+      "wifiPassword": "Confirmar en recepción / Check at lobby",
+      "facilities": {
+        "es": "Piscina exterior climatizada · eforea Spa · Gimnasio 24h · Acceso a Café del Mar Beach Club · A pocos minutos en taxi/shuttle del circuito y Etihad Arena.",
+        "en": "Outdoor temperature-controlled pool · eforea Spa · 24h Fitness Center · Access to Café del Mar Beach Club · Minutes by taxi/shuttle to the circuit and Etihad Arena."
+      },
+      "notes": {
+        "es": "Ubicado junto a Etihad Arena y el paseo gastronómico de Yas Bay.",
+        "en": "Located next to Etihad Arena and Yas Bay Waterfront dining."
+      },
+      "img": ""
+    }
+  ],
   "groups": [
     {
       "id": "all",

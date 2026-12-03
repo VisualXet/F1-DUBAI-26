@@ -63,6 +63,7 @@
   const filters = {
     viewMode: "cards",
     pdfZoom: null,
+    hotelQuery: "",
     roomQuery: "",
     roomStatus: "all",
     contactQuery: "",
@@ -224,7 +225,7 @@
   // ---------- Scroll Reveal Observer ----------
 
   function observeScrollReveal(container) {
-    const els = container.querySelectorAll(".day-cover-card");
+    const els = container.querySelectorAll(".day-cover-card, .hotel-card");
     if (!els.length) return;
     if (!("IntersectionObserver" in window)) {
       els.forEach((el) => el.classList.add("in-view"));
@@ -272,6 +273,7 @@
     const tabLabels = {
       schedule: t(lang, "tabSchedule"),
       passes: t(lang, "tabPasses"),
+      hotels: t(lang, "tabHotels"),
       rooms: t(lang, "tabRooms"),
       contacts: t(lang, "tabContacts"),
       print: t(lang, "tabPrint")
@@ -309,7 +311,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v24${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v25${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -1006,6 +1008,249 @@
     });
   }
 
+  function ensureHotelDirectorySeeded() {
+    if (!appState) return;
+    if (!Array.isArray(appState.hotelDirectory) || appState.hotelDirectory.length === 0) {
+      const defDir =
+        window.GAD26 && window.GAD26.DEFAULT_STATE && Array.isArray(window.GAD26.DEFAULT_STATE.hotelDirectory)
+          ? JSON.parse(JSON.stringify(window.GAD26.DEFAULT_STATE.hotelDirectory))
+          : [];
+      if (defDir.length) {
+        appState.hotelDirectory = defDir;
+      } else if (appState.trip && appState.trip.hotel && appState.trip.hotel.name) {
+        appState.hotelDirectory = [
+          {
+            id: "htl-base",
+            name: appState.trip.hotel.name,
+            tag: { es: "Hotel Base", en: "Base Hotel" },
+            address: appState.trip.hotel.address || "",
+            phone: appState.trip.hotel.emergencyPhone || "",
+            website: "",
+            checkIn: "15:00",
+            checkOut: "12:00",
+            breakfast: "",
+            lunch: "",
+            dinner: "",
+            wifiNetwork: "",
+            wifiPassword: "",
+            facilities: { es: "", en: "" },
+            notes: { es: "", en: "" },
+            img: ""
+          }
+        ];
+      } else {
+        appState.hotelDirectory = [];
+      }
+    }
+  }
+
+  function renderHotelsTab(container) {
+    ensureHotelDirectorySeeded();
+    const q = (filters.hotelQuery || "").trim().toLowerCase();
+    const list = (appState.hotelDirectory || []).filter((h) => {
+      if (!q) return true;
+      const hay = `${h.name} ${pickLang(h.tag, lang)} ${h.address || ""} ${h.phone || ""} ${pickLang(h.facilities, lang)} ${pickLang(h.notes, lang)}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    const body =
+      list.length === 0
+        ? `<div class="card"><p style="margin:0;color:var(--text-muted);">${escapeHtml(t(lang, "noResults"))}</p></div>`
+        : filters.viewMode === "list"
+        ? buildPdfZoomShell(
+            t(lang, "tabHotels"),
+            pickLang(appState.trip.title, lang),
+            `<table class="pdf-table">
+              <thead>
+                <tr>
+                  <th style="width:22%">${escapeHtml(t(lang, "hotelNameLabel"))}</th>
+                  <th style="width:24%">${escapeHtml(t(lang, "hotelAddressLabel"))} / ${escapeHtml(t(lang, "hotelPhoneLabel"))}</th>
+                  <th style="width:24%">${escapeHtml(t(lang, "hotelBreakfast"))} / ${escapeHtml(t(lang, "hotelLunch"))} / ${escapeHtml(t(lang, "hotelDinner"))}</th>
+                  <th style="width:30%">Wi-Fi & Facilities</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list
+                  .map((h) => {
+                    const hours = [
+                      h.breakfast ? `${t(lang, "hotelBreakfast")}: ${h.breakfast}` : "",
+                      h.lunch ? `${t(lang, "hotelLunch")}: ${h.lunch}` : "",
+                      h.dinner ? `${t(lang, "hotelDinner")}: ${h.dinner}` : ""
+                    ]
+                      .filter(Boolean)
+                      .join("\n");
+                    const wifi = h.wifiNetwork ? `Wi-Fi: ${h.wifiNetwork}${h.wifiPassword ? ` (${h.wifiPassword})` : ""}` : "";
+                    return `<tr>
+                      <td><strong>${escapeHtml(h.name)}</strong>${pickLang(h.tag, lang) ? `<div style="font-size:0.8em;opacity:0.75;">${escapeHtml(pickLang(h.tag, lang))}</div>` : ""}</td>
+                      <td>${escapeHtml(h.address || "—")}${h.phone ? `<div style="margin-top:3px;"><strong>${escapeHtml(h.phone)}</strong></div>` : ""}</td>
+                      <td style="white-space:pre-line;">${escapeHtml(hours || "—")}</td>
+                      <td style="white-space:pre-line;">${escapeHtml([wifi, pickLang(h.facilities, lang)].filter(Boolean).join("\n") || "—")}</td>
+                    </tr>`;
+                  })
+                  .join("")}
+              </tbody>
+            </table>`
+          )
+        : `<div class="hotels-stack">
+            ${list
+              .map((h) => {
+                const guestsHere = (appState.contacts || []).filter(
+                  (c) => String(c.hotel || "").trim().toLowerCase() === String(h.name || "").trim().toLowerCase()
+                ).length;
+                const cleanDigits = String(h.phone || "").replace(/[^0-9+]/g, "");
+                const mapsQuery = encodeURIComponent(`${h.name} ${h.address || "Abu Dhabi"}`);
+                const tagText = pickLang(h.tag, lang);
+                const facText = pickLang(h.facilities, lang);
+                const notesText = pickLang(h.notes, lang);
+                const coverVisual = h.img
+                  ? `<img class="hotel-cover-img" src="${escapeHtml(h.img)}" alt="${escapeHtml(h.name)}" loading="lazy" />`
+                  : `<div class="hotel-cover-placeholder"></div>`;
+
+                return `
+                  <article class="hotel-card">
+                    <button class="hotel-cover-btn" type="button">
+                      ${coverVisual}
+                      <div class="hotel-cover-scrim"></div>
+                      <div class="hotel-cover-body">
+                        <div class="hotel-cover-top">
+                          <span class="hotel-pill">${escapeHtml(tagText || "F1 Hotel · Abu Dhabi")}</span>
+                          ${
+                            guestsHere > 0
+                              ? `<span class="hotel-pill hotel-pill--gold">${guestsHere} ${escapeHtml(guestsHere === 1 ? t(lang, "hotelGuestSingular") : t(lang, "hotelGuestsCount"))}</span>`
+                              : !h.img && isEditor
+                              ? `<span class="hotel-pill hotel-pill--gold">${escapeHtml(t(lang, "hotelPhotoPending"))}</span>`
+                              : ""
+                          }
+                        </div>
+                        <div>
+                          <div class="hotel-cover-title">${escapeHtml(h.name)}</div>
+                          <div class="hotel-cover-sub">
+                            <span>${escapeHtml(h.address || "Abu Dhabi, UAE")}</span>
+                            <svg class="icon chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                    <div class="hotel-details-wrap">
+                      <div class="hotel-details-inner">
+                        <div class="hotel-details-body">
+                          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            ${h.phone ? `<a class="phone-link" href="tel:${escapeHtml(cleanDigits)}">${SVG.phone}<span>${escapeHtml(h.phone)}</span></a>` : ""}
+                            <a class="phone-link" href="https://www.google.com/maps/search/?api=1&query=${mapsQuery}" target="_blank" rel="noopener noreferrer">${SVG.pin}<span>${escapeHtml(t(lang, "hotelOpenMaps"))}</span></a>
+                            ${h.website ? `<a class="phone-link" href="${escapeHtml(h.website)}" target="_blank" rel="noopener noreferrer"><span>Web</span></a>` : ""}
+                          </div>
+
+                          <div class="hotel-info-grid">
+                            ${
+                              h.checkIn || h.checkOut
+                                ? `<div class="hotel-info-tile">
+                                    <span class="hotel-tile-label">${escapeHtml(t(lang, "hotelCheckIn"))} / ${escapeHtml(t(lang, "hotelCheckOut"))}</span>
+                                    <span class="hotel-tile-val">${escapeHtml(h.checkIn || "15:00")} · ${escapeHtml(h.checkOut || "12:00")}</span>
+                                  </div>`
+                                : ""
+                            }
+                            ${
+                              h.breakfast
+                                ? `<div class="hotel-info-tile">
+                                    <span class="hotel-tile-label">${escapeHtml(t(lang, "hotelBreakfast"))}</span>
+                                    <span class="hotel-tile-val">${escapeHtml(h.breakfast)}</span>
+                                  </div>`
+                                : ""
+                            }
+                            ${
+                              h.lunch
+                                ? `<div class="hotel-info-tile">
+                                    <span class="hotel-tile-label">${escapeHtml(t(lang, "hotelLunch"))}</span>
+                                    <span class="hotel-tile-val">${escapeHtml(h.lunch)}</span>
+                                  </div>`
+                                : ""
+                            }
+                            ${
+                              h.dinner
+                                ? `<div class="hotel-info-tile">
+                                    <span class="hotel-tile-label">${escapeHtml(t(lang, "hotelDinner"))}</span>
+                                    <span class="hotel-tile-val">${escapeHtml(h.dinner)}</span>
+                                  </div>`
+                                : ""
+                            }
+                            ${
+                              h.wifiNetwork || h.wifiPassword
+                                ? `<div class="hotel-info-tile hotel-info-tile--full">
+                                    <span class="hotel-tile-label">Wi-Fi</span>
+                                    <div class="hotel-wifi-row">
+                                      <span class="hotel-tile-val">${escapeHtml(h.wifiNetwork || "—")}${h.wifiPassword ? ` · <strong>${escapeHtml(h.wifiPassword)}</strong>` : ""}</span>
+                                      ${h.wifiPassword ? `<button class="btn btn-sm" type="button" data-copy-wifi="${escapeHtml(h.wifiPassword)}">${escapeHtml(t(lang, "hotelCopyWifi"))}</button>` : ""}
+                                    </div>
+                                  </div>`
+                                : ""
+                            }
+                            ${
+                              facText
+                                ? `<div class="hotel-info-tile hotel-info-tile--full">
+                                    <span class="hotel-tile-label">Facilities</span>
+                                    <span class="hotel-tile-val" style="white-space:pre-line;">${escapeHtml(facText)}</span>
+                                  </div>`
+                                : ""
+                            }
+                          </div>
+
+                          ${notesText ? `<div class="card-notes" style="white-space:pre-line;">${escapeHtml(notesText)}</div>` : ""}
+
+                          ${
+                            isEditor
+                              ? `<div class="card-actions">
+                                  <button class="btn btn-sm" data-action="edit-hotel" data-id="${escapeHtml(h.id)}" type="button">${escapeHtml(t(lang, "edit"))}</button>
+                                  <button class="btn btn-sm btn-danger" data-action="delete-hotel" data-id="${escapeHtml(h.id)}" type="button">${escapeHtml(t(lang, "delete"))}</button>
+                                </div>`
+                              : ""
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              })
+              .join("")}
+          </div>`;
+
+    container.innerHTML = `
+      <div class="section-bar">
+        <h2 class="section-title">${escapeHtml(t(lang, "tabHotels"))}</h2>
+        ${isEditor ? `<button class="btn btn-primary btn-sm" id="addHotelBtn" type="button">${escapeHtml(t(lang, "addHotel"))}</button>` : ""}
+      </div>
+      <div class="filters-bar">
+        <input class="input" id="hotelSearchInput" type="search" value="${escapeHtml(filters.hotelQuery || "")}" placeholder="${escapeHtml(t(lang, "hotelSearchPlaceholder"))}" />
+      </div>
+      ${body}
+    `;
+
+    document.getElementById("hotelSearchInput").addEventListener("input", (e) => {
+      filters.hotelQuery = e.target.value;
+      renderMain();
+    });
+    if (isEditor) document.getElementById("addHotelBtn").addEventListener("click", () => openHotelModal(null));
+
+    if (filters.viewMode === "list") {
+      wirePdfZoomControls(container);
+    } else {
+      container.querySelectorAll(".hotel-cover-btn").forEach((btn) => {
+        btn.addEventListener("click", () => btn.closest(".hotel-card").classList.toggle("open"));
+      });
+      container.querySelectorAll("[data-copy-wifi]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const val = btn.dataset.copyWifi || "";
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast(t(lang, "hotelWifiCopied"));
+          } catch {
+            prompt("Wi-Fi", val);
+          }
+        });
+      });
+      observeScrollReveal(container);
+    }
+  }
+
   function renderMain() {
     if (activeTab === "rooms" && !isEditor) {
       activeTab = "schedule";
@@ -1014,6 +1259,7 @@
     const main = document.getElementById("mainView");
     if (activeTab === "schedule") renderScheduleTab(main);
     else if (activeTab === "passes") renderPassesTab(main);
+    else if (activeTab === "hotels") renderHotelsTab(main);
     else if (activeTab === "rooms") renderRoomsTab(main);
     else if (activeTab === "contacts") renderContactsTab(main);
     else renderPrintTab(main);
@@ -1022,7 +1268,9 @@
   // ---------- Editor Helpers: Hotels, Time Dropdowns, Auto ES<->EN Translate ----------
 
   function getKnownHotels() {
+    ensureHotelDirectorySeeded();
     const set = new Set();
+    (appState.hotelDirectory || []).forEach((h) => { if (h && h.name && h.name.trim()) set.add(h.name.trim()); });
     if (appState && appState.trip && appState.trip.hotel && appState.trip.hotel.name) {
       set.add(appState.trip.hotel.name.trim());
     }
@@ -1038,6 +1286,100 @@
     if (!appState.hotels.some((h) => h.toLowerCase() === clean.toLowerCase())) {
       appState.hotels.push(clean);
     }
+    ensureHotelDirectorySeeded();
+    if (!appState.hotelDirectory.some((h) => String(h.name || "").trim().toLowerCase() === clean.toLowerCase())) {
+      appState.hotelDirectory.push({
+        id: `htl-${Date.now()}`,
+        name: clean,
+        tag: { es: "Hotel del viaje", en: "Trip Hotel" },
+        address: "",
+        phone: "",
+        website: "",
+        checkIn: "15:00",
+        checkOut: "12:00",
+        breakfast: "",
+        lunch: "",
+        dinner: "",
+        wifiNetwork: "",
+        wifiPassword: "",
+        facilities: { es: "", en: "" },
+        notes: { es: "", en: "" },
+        img: ""
+      });
+    }
+  }
+
+  function buildGlassHotelPickerHtml(fieldName, currentHotel) {
+    const hotels = getKnownHotels();
+    const activeVal = currentHotel || (hotels[0] || "");
+    const isKnown = hotels.includes(activeVal);
+    const dirMap = new Map(
+      (appState.hotelDirectory || []).map((h) => [String(h.name || "").trim().toLowerCase(), h])
+    );
+
+    return `
+      <div class="hotel-picker" data-hotel-picker="${escapeHtml(fieldName)}">
+        <input type="hidden" name="${escapeHtml(fieldName)}" value="${escapeHtml(activeVal)}" />
+        <button class="hotel-picker-trigger" type="button">
+          <span class="hotel-picker-label">${escapeHtml(activeVal || (lang === "en" ? "Select hotel..." : "Seleccionar hotel..."))}</span>
+          <svg class="icon chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="hotel-picker-panel hidden">
+          ${hotels
+            .map((h) => {
+              const info = dirMap.get(h.toLowerCase());
+              const sub = info ? info.address || pickLang(info.tag, lang) : "";
+              return `
+                <button class="hotel-picker-opt ${h === activeVal ? "selected" : ""}" type="button" data-hotel-opt="${escapeHtml(h)}">
+                  <span class="hotel-picker-opt-name">${escapeHtml(h)}</span>
+                  ${sub ? `<span class="hotel-picker-opt-sub">${escapeHtml(sub)}</span>` : ""}
+                </button>
+              `;
+            })
+            .join("")}
+          <button class="hotel-picker-opt hotel-picker-opt--new ${!isKnown ? "selected" : ""}" type="button" data-hotel-opt="__new__">
+            <span class="hotel-picker-opt-name">+ ${lang === "en" ? "Add new hotel..." : "Añadir nuevo hotel..."}</span>
+          </button>
+        </div>
+        <input class="input hotel-picker-custom ${isKnown ? "hidden" : ""}" name="${escapeHtml(fieldName)}Custom" style="margin-top:6px;" value="${escapeHtml(!isKnown ? activeVal : "")}" placeholder="${lang === "en" ? "Type new hotel name..." : "Escribe el nombre del nuevo hotel..."}" />
+      </div>
+    `;
+  }
+
+  function wireGlassHotelPicker(form, fieldName) {
+    const wrap = form.querySelector(`[data-hotel-picker="${fieldName}"]`);
+    if (!wrap) return;
+    const hidden = wrap.querySelector(`input[name="${fieldName}"]`);
+    const trigger = wrap.querySelector(".hotel-picker-trigger");
+    const label = wrap.querySelector(".hotel-picker-label");
+    const panel = wrap.querySelector(".hotel-picker-panel");
+    const custom = wrap.querySelector(".hotel-picker-custom");
+
+    trigger.addEventListener("click", () => {
+      const open = panel.classList.toggle("hidden") === false;
+      wrap.classList.toggle("open", open);
+    });
+
+    wrap.querySelectorAll("[data-hotel-opt]").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        const val = opt.dataset.hotelOpt;
+        wrap.querySelectorAll("[data-hotel-opt]").forEach((o) => o.classList.remove("selected"));
+        opt.classList.add("selected");
+        panel.classList.add("hidden");
+        wrap.classList.remove("open");
+
+        if (val === "__new__") {
+          hidden.value = "__new__";
+          label.textContent = lang === "en" ? "+ New hotel" : "+ Nuevo hotel";
+          custom.classList.remove("hidden");
+          custom.focus();
+        } else {
+          hidden.value = val;
+          label.textContent = val;
+          custom.classList.add("hidden");
+        }
+      });
+    });
   }
 
   function buildGlassTimeWheelHtml(inputName, initialTime) {
@@ -1524,11 +1866,7 @@
       </div>
       <div>
         <label class="field-label">${t(lang, "contactHotelLabel")}</label>
-        <select class="select" name="hotelSelect" id="roomHotelSelect">
-          ${hotels.map((h) => `<option value="${escapeHtml(h)}" ${h === currentHotel ? "selected" : ""}>${escapeHtml(h)}</option>`).join("")}
-          <option value="__new__" ${!isKnownHotel ? "selected" : ""}>+ ${lang === "en" ? "Add new hotel..." : "Añadir nuevo hotel..."}</option>
-        </select>
-        <input class="input ${isKnownHotel ? "hidden" : ""}" id="roomHotelCustom" name="hotelCustom" style="margin-top:6px;" value="${escapeHtml(!isKnownHotel ? currentHotel : "")}" placeholder="${lang === "en" ? "Type new hotel name..." : "Escribe el nombre del nuevo hotel..."}" />
+        ${buildGlassHotelPickerHtml("hotelSelect", currentHotel)}
       </div>
       <div class="room-guests-editor">
         <div class="room-guests-editor-head">
@@ -1547,13 +1885,7 @@
       </div>
     `;
 
-    const roomHotelSel = document.getElementById("roomHotelSelect");
-    const roomHotelCustom = document.getElementById("roomHotelCustom");
-    roomHotelSel.addEventListener("change", () => {
-      const isNew = roomHotelSel.value === "__new__";
-      roomHotelCustom.classList.toggle("hidden", !isNew);
-      if (isNew) roomHotelCustom.focus();
-    });
+    wireGlassHotelPicker(form, "hotelSelect");
 
     const guestsListEl = document.getElementById("roomGuestsList");
     const addGuestBtn = document.getElementById("addRoomGuestBtn");
@@ -1620,7 +1952,7 @@
       const newRoomNum = String(fd.get("room") || "").trim();
       const chosenHotel =
         fd.get("hotelSelect") === "__new__"
-          ? String(fd.get("hotelCustom") || "").trim() || appState.trip.hotel.name
+          ? String(fd.get("hotelSelectCustom") || "").trim() || appState.trip.hotel.name
           : fd.get("hotelSelect");
       ensureHotelSaved(chosenHotel);
 
@@ -1727,11 +2059,7 @@
       <div><label class="field-label">${t(lang, "contactName")}</label><input class="input" name="name" value="${escapeHtml(c.name)}" required /></div>
       <div>
         <label class="field-label">${t(lang, "contactHotelLabel")}</label>
-        <select class="select" name="hotelSelect" id="contactHotelSelect">
-          ${hotels.map((h) => `<option value="${escapeHtml(h)}" ${h === currentHotel ? "selected" : ""}>${escapeHtml(h)}</option>`).join("")}
-          <option value="__new__" ${!isKnownHotel ? "selected" : ""}>+ ${lang === "en" ? "Add new hotel..." : "Añadir nuevo hotel..."}</option>
-        </select>
-        <input class="input ${isKnownHotel ? "hidden" : ""}" id="contactHotelCustom" name="hotelCustom" style="margin-top:6px;" value="${escapeHtml(!isKnownHotel ? currentHotel : "")}" placeholder="${lang === "en" ? "Type new hotel name..." : "Escribe el nombre del nuevo hotel..."}" />
+        ${buildGlassHotelPickerHtml("hotelSelect", currentHotel)}
       </div>
       <div class="form-row-2">
         <div><label class="field-label">${t(lang, "contactPhone")}</label><input class="input" name="phone" value="${escapeHtml(c.phone)}" required /></div>
@@ -1754,13 +2082,7 @@
       </div>
     `;
 
-    const hotelSel = document.getElementById("contactHotelSelect");
-    const hotelCustom = document.getElementById("contactHotelCustom");
-    hotelSel.addEventListener("change", () => {
-      const isNew = hotelSel.value === "__new__";
-      hotelCustom.classList.toggle("hidden", !isNew);
-      if (isNew) hotelCustom.focus();
-    });
+    wireGlassHotelPicker(form, "hotelSelect");
 
     wireAutoTranslatePairs(form, [["roleEs", "roleEn"]]);
 
@@ -1771,7 +2093,7 @@
       const fd = new FormData(form);
       const chosenHotel =
         fd.get("hotelSelect") === "__new__"
-          ? String(fd.get("hotelCustom") || "").trim() || appState.trip.hotel.name
+          ? String(fd.get("hotelSelectCustom") || "").trim() || appState.trip.hotel.name
           : fd.get("hotelSelect");
       ensureHotelSaved(chosenHotel);
       const rEs = fd.get("roleEs") || fd.get("roleEn") || "";
@@ -1790,6 +2112,108 @@
       const idx = appState.contacts.findIndex((x) => x.id === c.id);
       if (idx >= 0) appState.contacts[idx] = updated;
       else appState.contacts.push(updated);
+      closeCrudModal();
+      await commitLocalEdit();
+    };
+  }
+
+  function openHotelModal(existing) {
+    ensureHotelDirectorySeeded();
+    const modal = document.getElementById("crudModal");
+    const form = document.getElementById("crudForm");
+    document.getElementById("crudModalTitle").textContent = existing ? t(lang, "edit") : t(lang, "addHotel");
+
+    const h = existing || {
+      id: `htl-${Date.now()}`,
+      name: "",
+      tag: { es: "", en: "" },
+      address: "",
+      phone: "",
+      website: "",
+      checkIn: "15:00",
+      checkOut: "12:00",
+      breakfast: "",
+      lunch: "",
+      dinner: "",
+      wifiNetwork: "",
+      wifiPassword: "",
+      facilities: { es: "", en: "" },
+      notes: { es: "", en: "" },
+      img: ""
+    };
+
+    form.innerHTML = `
+      <div><label class="field-label">${escapeHtml(t(lang, "hotelNameLabel"))}</label><input class="input" name="name" value="${escapeHtml(h.name)}" required /></div>
+      <div class="form-row-2">
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelTagEs"))}</label><input class="input" name="tagEs" value="${escapeHtml((h.tag && h.tag.es) || "")}" placeholder="Ej. Hotel Base · Yas Island" /></div>
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelTagEn"))}</label><input class="input" name="tagEn" value="${escapeHtml((h.tag && h.tag.en) || "")}" placeholder="e.g. Base Hotel · Yas Island" /></div>
+      </div>
+      <div><label class="field-label">${escapeHtml(t(lang, "hotelAddressLabel"))}</label><input class="input" name="address" value="${escapeHtml(h.address || "")}" placeholder="Yas Island, Abu Dhabi, UAE" /></div>
+      <div class="form-row-2">
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelPhoneLabel"))}</label><input class="input" name="phone" value="${escapeHtml(h.phone || "")}" placeholder="+971 2..." /></div>
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelWebLabel"))}</label><input class="input" name="website" value="${escapeHtml(h.website || "")}" placeholder="https://..." /></div>
+      </div>
+      <div class="form-row-2">
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelCheckIn"))}</label><input class="input" name="checkIn" value="${escapeHtml(h.checkIn || "15:00")}" placeholder="15:00" /></div>
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelCheckOut"))}</label><input class="input" name="checkOut" value="${escapeHtml(h.checkOut || "12:00")}" placeholder="12:00" /></div>
+      </div>
+      <div><label class="field-label">${escapeHtml(t(lang, "hotelBreakfast"))}</label><input class="input" name="breakfast" value="${escapeHtml(h.breakfast || "")}" placeholder="06:30 – 10:30" /></div>
+      <div class="form-row-2">
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelLunch"))}</label><input class="input" name="lunch" value="${escapeHtml(h.lunch || "")}" placeholder="12:30 – 15:30" /></div>
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelDinner"))}</label><input class="input" name="dinner" value="${escapeHtml(h.dinner || "")}" placeholder="18:30 – 22:30" /></div>
+      </div>
+      <div class="form-row-2">
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelWifiNet"))}</label><input class="input" name="wifiNetwork" value="${escapeHtml(h.wifiNetwork || "")}" /></div>
+        <div><label class="field-label">${escapeHtml(t(lang, "hotelWifiPass"))}</label><input class="input" name="wifiPassword" value="${escapeHtml(h.wifiPassword || "")}" /></div>
+      </div>
+      <div><label class="field-label">${escapeHtml(t(lang, "hotelFacilitiesEs"))}</label><textarea class="textarea" rows="3" name="facilitiesEs" placeholder="Piscina, Spa, Gimnasio 24h, Shuttle circuito...">${escapeHtml((h.facilities && h.facilities.es) || "")}</textarea></div>
+      <div><label class="field-label">${escapeHtml(t(lang, "hotelFacilitiesEn"))}</label><textarea class="textarea" rows="3" name="facilitiesEn" placeholder="Pool, Spa, 24h Gym, Circuit shuttle...">${escapeHtml((h.facilities && h.facilities.en) || "")}</textarea></div>
+      <div><label class="field-label">${escapeHtml(t(lang, "notesEs"))}</label><textarea class="textarea" rows="2" name="notesEs">${escapeHtml((h.notes && h.notes.es) || "")}</textarea></div>
+      <div><label class="field-label">${escapeHtml(t(lang, "notesEn"))}</label><textarea class="textarea" rows="2" name="notesEn">${escapeHtml((h.notes && h.notes.en) || "")}</textarea></div>
+      <div><label class="field-label">${escapeHtml(t(lang, "hotelImgLabel"))}</label><input class="input" name="img" value="${escapeHtml(h.img || "")}" placeholder="./assets/hotel-....jpg" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" type="button" id="crudCancel">${t(lang, "cancel")}</button>
+        <button class="btn btn-primary" type="submit">${t(lang, "save")}</button>
+      </div>
+    `;
+
+    wireAutoTranslatePairs(form, [
+      ["tagEs", "tagEn"],
+      ["facilitiesEs", "facilitiesEn"],
+      ["notesEs", "notesEn"]
+    ]);
+
+    modal.classList.remove("hidden");
+    document.getElementById("crudCancel").onclick = closeCrudModal;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const cleanName = String(fd.get("name") || "").trim();
+      const tEs = fd.get("tagEs") || fd.get("tagEn") || "";
+      const fEs = fd.get("facilitiesEs") || fd.get("facilitiesEn") || "";
+      const nEs = fd.get("notesEs") || fd.get("notesEn") || "";
+      const updated = {
+        id: h.id,
+        name: cleanName,
+        tag: { es: tEs, en: fd.get("tagEn") || tEs },
+        address: String(fd.get("address") || "").trim(),
+        phone: String(fd.get("phone") || "").trim(),
+        website: String(fd.get("website") || "").trim(),
+        checkIn: String(fd.get("checkIn") || "").trim(),
+        checkOut: String(fd.get("checkOut") || "").trim(),
+        breakfast: String(fd.get("breakfast") || "").trim(),
+        lunch: String(fd.get("lunch") || "").trim(),
+        dinner: String(fd.get("dinner") || "").trim(),
+        wifiNetwork: String(fd.get("wifiNetwork") || "").trim(),
+        wifiPassword: String(fd.get("wifiPassword") || "").trim(),
+        facilities: { es: fEs, en: fd.get("facilitiesEn") || fEs },
+        notes: { es: nEs, en: fd.get("notesEn") || nEs },
+        img: String(fd.get("img") || "").trim()
+      };
+      const idx = appState.hotelDirectory.findIndex((x) => x.id === h.id);
+      if (idx >= 0) appState.hotelDirectory[idx] = updated;
+      else appState.hotelDirectory.push(updated);
+      ensureHotelSaved(cleanName);
       closeCrudModal();
       await commitLocalEdit();
     };
@@ -2201,6 +2625,15 @@
       } else if (action === "delete-contact") {
         if (confirm(t(lang, "confirmDelete"))) {
           appState.contacts = (appState.contacts || []).filter((x) => x.id !== id);
+          await commitLocalEdit();
+        }
+      } else if (action === "edit-hotel") {
+        ensureHotelDirectorySeeded();
+        openHotelModal((appState.hotelDirectory || []).find((x) => x.id === id));
+      } else if (action === "delete-hotel") {
+        if (confirm(t(lang, "confirmDelete"))) {
+          ensureHotelDirectorySeeded();
+          appState.hotelDirectory = (appState.hotelDirectory || []).filter((x) => x.id !== id);
           await commitLocalEdit();
         }
       }
@@ -2709,6 +3142,7 @@
     }
     const { state } = await initAppState();
     appState = state;
+    ensureHotelDirectorySeeded();
     if (getEditorSessionToken()) {
       isEditor = true;
     }
