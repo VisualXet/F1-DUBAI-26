@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 41,
-    "updatedAt": "2026-12-03T11:41:58.771Z",
+    "version": 42,
+    "updatedAt": "2026-12-03T11:43:48.434Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -711,6 +711,22 @@
         "en": ""
       },
       "updatedAt": "2026-12-03T11:41:58.770Z"
+    },
+    {
+      "id": "rs-1796298198443",
+      "room": "670",
+      "hotel": "Marriott Palm Jumeirah",
+      "guestName": "David",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "confirmed",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:43:48.434Z"
     }
   ],
   "contacts": [
@@ -742,8 +758,8 @@
     },
     {
       "id": "ct-1796286863818-961",
-      "name": "David - Jenny",
-      "phone": "+34 600 111 222",
+      "name": "David",
+      "phone": "+27 82 606 1062",
       "hotel": "Marriott Palm Jumeirah",
       "groupId": "all",
       "passType": "tag_heuer",
