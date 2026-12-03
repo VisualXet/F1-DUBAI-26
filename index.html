@@ -232,6 +232,19 @@
 
       <!-- Capture Controls -->
       <div class="form-grid" style="margin-bottom:12px;">
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" id="scannerModeLabel">Tipo de documento</label>
+            <select class="select" id="scannerModeSelect">
+              <option value="auto" id="scannerModeAutoOpt">Auto (Agenda / Hab. / Tel. / F1)</option>
+              <option value="hotel" id="scannerModeHotelOpt">Información de Hotel (Servicios, Horarios, Wi-Fi)</option>
+            </select>
+          </div>
+          <div id="scannerTargetHotelWrap" class="hidden">
+            <label class="field-label" id="scannerTargetHotelLabel">Hotel destino</label>
+            <select class="select" id="scannerTargetHotelSelect"></select>
+          </div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <label class="btn btn-primary" style="cursor:pointer;flex:1;">
             <span id="scannerTakePhotoLabel"></span>

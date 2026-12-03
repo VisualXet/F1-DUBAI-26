@@ -311,7 +311,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v28${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v29${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -1008,6 +1008,14 @@
     });
   }
 
+  function resolveHotelCoverImg(h) {
+    if (h && h.img && String(h.img).trim()) return String(h.img).trim();
+    const n = String((h && h.name) || "").toLowerCase();
+    if (/marriot+.*palm|palm.*jumeirah/.test(n)) return "./assets/hotel-marriott-palm.jpg";
+    if (/w\s+abu\s*dhabi/.test(n)) return "./assets/hotel-w-abudhabi.jpg";
+    return "";
+  }
+
   function ensureHotelDirectorySeeded() {
     if (!appState) return;
     if (!Array.isArray(appState.hotelDirectory) || appState.hotelDirectory.length === 0) {
@@ -1042,6 +1050,38 @@
         appState.hotelDirectory = [];
       }
     }
+    // Auto-ensure hotels already assigned to guests (e.g. Marriott Palm Jumeirah) appear in hotelDirectory
+    const seen = new Set(appState.hotelDirectory.map((h) => String(h.name || "").trim().toLowerCase().replace(/\s+/g, " ")));
+    (appState.contacts || []).forEach((c) => {
+      const raw = String(c.hotel || "").trim();
+      if (!raw) return;
+      const norm = raw.toLowerCase().replace(/\s+/g, " ");
+      if (seen.has(norm)) return;
+      // Avoid creating duplicate if Marriott Palm Jumeirah is already matched with 1 't' or 2 't's
+      if (/marriot+.*palm/.test(norm) && Array.from(seen).some((k) => /marriot+.*palm/.test(k))) return;
+      seen.add(norm);
+      const isMarriottPalm = /marriot+.*palm/.test(norm);
+      appState.hotelDirectory.unshift({
+        id: `htl-${norm.replace(/[^a-z0-9]+/g, "-").slice(0, 24)}`,
+        name: isMarriottPalm ? "Marriott Resort Palm Jumeirah, Dubai" : raw,
+        tag: isMarriottPalm
+          ? { es: "Palm West Beach · Dubai", en: "Palm West Beach · Dubai" }
+          : { es: "Hotel del viaje", en: "Trip Hotel" },
+        address: isMarriottPalm ? "Palm West Beach, Palm Jumeirah, Dubai, UAE" : "",
+        phone: isMarriottPalm ? "+971 4 666 1111" : "",
+        website: isMarriottPalm ? "https://www.marriott.com/en-us/hotels/dxbpj-marriott-resort-palm-jumeirah-dubai/overview/" : "",
+        checkIn: "15:00",
+        checkOut: "12:00",
+        breakfast: "",
+        lunch: "",
+        dinner: "",
+        wifiNetwork: "",
+        wifiPassword: "",
+        facilities: { es: "", en: "" },
+        notes: { es: "", en: "" },
+        img: isMarriottPalm ? "./assets/hotel-marriott-palm.jpg" : ""
+      });
+    });
   }
 
   function renderHotelsTab(container) {
@@ -1102,8 +1142,9 @@
                 const tagText = pickLang(h.tag, lang);
                 const facText = pickLang(h.facilities, lang);
                 const notesText = pickLang(h.notes, lang);
-                const coverVisual = h.img
-                  ? `<img class="hotel-cover-img" src="${escapeHtml(h.img)}" alt="${escapeHtml(h.name)}" loading="lazy" />`
+                const resolvedImg = resolveHotelCoverImg(h);
+                const coverVisual = resolvedImg
+                  ? `<img class="hotel-cover-img" src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(h.name)}" loading="lazy" />`
                   : `<div class="hotel-cover-placeholder"></div>`;
 
                 return `
@@ -2755,6 +2796,24 @@
       if (pinchStartDist > 0) pinchStartDist = 0;
     }, { passive: true });
 
+    const scannerModeSelect = document.getElementById("scannerModeSelect");
+    const scannerTargetHotelWrap = document.getElementById("scannerTargetHotelWrap");
+    const scannerTargetHotelSelect = document.getElementById("scannerTargetHotelSelect");
+
+    function populateScannerHotels() {
+      ensureHotelDirectorySeeded();
+      const opts = (appState.hotelDirectory || []).map(
+        (h) => `<option value="${escapeHtml(h.name)}">${escapeHtml(h.name)}</option>`
+      );
+      scannerTargetHotelSelect.innerHTML = opts.join("") || `<option value="${escapeHtml(appState.trip.hotel.name)}">${escapeHtml(appState.trip.hotel.name)}</option>`;
+    }
+
+    scannerModeSelect.addEventListener("change", () => {
+      const isHotel = scannerModeSelect.value === "hotel";
+      scannerTargetHotelWrap.classList.toggle("hidden", !isHotel);
+      if (isHotel) populateScannerHotels();
+    });
+
     function refreshScannerLabels() {
       document.getElementById("scannerModalTitle").textContent = t(lang, "scannerTitle");
       document.getElementById("scannerModalDesc").textContent = t(lang, "scannerDesc");
@@ -2768,10 +2827,71 @@
       document.getElementById("scannerParseLocalBtn").textContent = t(lang, "scannerParseLocal");
       document.getElementById("scannerQueueTitle").textContent = t(lang, "scannerQueueTitle");
       document.getElementById("scannerApproveAllBtn").textContent = t(lang, "scannerApproveAll");
+      populateScannerHotels();
     }
 
     function placeScanItemIntoState(it) {
-      if (it.target === "roomServices") {
+      if (it.target === "hotel") {
+        ensureHotelDirectorySeeded();
+        const chosenName = String(
+          (scannerModeSelect.value === "hotel" && scannerTargetHotelSelect.value) ||
+            it.hotel ||
+            (appState.hotelDirectory[0] && appState.hotelDirectory[0].name) ||
+            appState.trip.hotel.name
+        ).trim();
+        let h = appState.hotelDirectory.find(
+          (x) => String(x.name || "").trim().toLowerCase() === chosenName.toLowerCase()
+        );
+        if (!h && /marriot+.*palm/i.test(chosenName)) {
+          h = appState.hotelDirectory.find((x) => /marriot+.*palm/i.test(String(x.name || "")));
+        }
+        if (!h) {
+          h = {
+            id: `htl-${Date.now()}`,
+            name: chosenName,
+            tag: { es: "Hotel del viaje", en: "Trip Hotel" },
+            address: "",
+            phone: "",
+            website: "",
+            checkIn: "15:00",
+            checkOut: "12:00",
+            breakfast: "",
+            lunch: "",
+            dinner: "",
+            wifiNetwork: "",
+            wifiPassword: "",
+            facilities: { es: "", en: "" },
+            notes: { es: "", en: "" },
+            img: ""
+          };
+          appState.hotelDirectory.push(h);
+        }
+        const mergeLine = (prev, next) => {
+          const p = String(prev || "").trim();
+          const n = String(next || "").trim();
+          if (!n) return p;
+          if (!p) return n;
+          if (p.toLowerCase().includes(n.toLowerCase())) return p;
+          return `${p}\n${n}`;
+        };
+        if (it.address) h.address = it.address;
+        if (it.phone) h.phone = it.phone;
+        if (it.website) h.website = it.website;
+        if (it.checkIn) h.checkIn = it.checkIn;
+        if (it.checkOut) h.checkOut = it.checkOut;
+        if (it.breakfast) h.breakfast = it.breakfast;
+        if (it.lunch) h.lunch = it.lunch;
+        if (it.dinner) h.dinner = it.dinner;
+        if (it.wifiNetwork) h.wifiNetwork = it.wifiNetwork;
+        if (it.wifiPassword) h.wifiPassword = it.wifiPassword;
+        h.facilities = h.facilities || { es: "", en: "" };
+        h.facilities.es = mergeLine(h.facilities.es, it.facilitiesEs || it.facilitiesEn);
+        h.facilities.en = mergeLine(h.facilities.en, it.facilitiesEn || it.facilitiesEs);
+        h.notes = h.notes || { es: "", en: "" };
+        h.notes.es = mergeLine(h.notes.es, it.notesEs || it.notesEn);
+        h.notes.en = mergeLine(h.notes.en, it.notesEn || it.notesEs);
+        ensureHotelSaved(h.name);
+      } else if (it.target === "roomServices") {
         appState.roomServices.push({
           id: `rs-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           room: it.room || "000",
@@ -2834,7 +2954,17 @@
           const conf = it.confidence || "medium";
           const targetLabel = t(lang, `target_${it.target || "schedule"}`);
           const metaLine =
-            it.target === "roomServices"
+            it.target === "hotel"
+              ? [
+                  it.hotel,
+                  it.breakfast ? `${t(lang, "hotelBreakfast")}: ${it.breakfast}` : "",
+                  it.lunch ? `${t(lang, "hotelLunch")}: ${it.lunch}` : "",
+                  it.dinner ? `${t(lang, "hotelDinner")}: ${it.dinner}` : "",
+                  it.wifiNetwork ? `Wi-Fi: ${it.wifiNetwork}` : ""
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : it.target === "roomServices"
               ? `${t(lang, "roomNumber")} ${it.room || "—"}`
               : it.target === "contacts"
               ? `${it.phone || "—"} · ${it.hotel || appState.trip.hotel.name}${it.room ? ` · Hab. ${it.room}` : ""}`
@@ -2853,6 +2983,7 @@
                       <option value="roomServices" ${it.target === "roomServices" ? "selected" : ""}>${t(lang, "target_roomServices")}</option>
                       <option value="contacts" ${it.target === "contacts" ? "selected" : ""}>${t(lang, "target_contacts")}</option>
                       <option value="passes" ${it.target === "passes" ? "selected" : ""}>${t(lang, "target_passes")}</option>
+                      <option value="hotel" ${it.target === "hotel" ? "selected" : ""}>${t(lang, "target_hotel")}</option>
                     </select>
                   </div>
                   <div>
@@ -2887,6 +3018,7 @@
               </div>
               <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(it.titleEs || it.name || "—")}</div>
               <div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(metaLine)}</div>
+              ${it.facilitiesEs ? `<div class="card-notes" style="margin-top:6px;white-space:pre-line;">${escapeHtml(it.facilitiesEs)}</div>` : ""}
               ${it.notesEs ? `<div class="card-notes" style="margin-top:6px;">${escapeHtml(it.notesEs)}</div>` : ""}
               <div class="scan-item-actions">
                 <button class="btn btn-sm btn-primary" type="button" data-scan-action="approve" data-id="${escapeHtml(it._scanId)}">${escapeHtml(t(lang, "scannerApprove"))}</button>
@@ -2963,7 +3095,12 @@
       retakeAlert.classList.add("hidden");
 
       try {
-        const result = await analyzePhotoWithGemini(capturedBase64, key, appState.trip.hotel.name);
+        const scanMode = scannerModeSelect.value || "auto";
+        const defaultHotelName =
+          scanMode === "hotel" && scannerTargetHotelSelect.value
+            ? scannerTargetHotelSelect.value
+            : appState.trip.hotel.name;
+        const result = await analyzePhotoWithGemini(capturedBase64, key, defaultHotelName, scanMode);
         scanQueue = result.items || [];
         editingId = null;
         if (result.suggestRetake || result.overallConfidence === "low") {
@@ -2981,7 +3118,12 @@
     document.getElementById("scannerParseLocalBtn").addEventListener("click", () => {
       const txt = manualText.value.trim();
       if (!txt) return;
-      const result = parseRawNotesLocally(txt, appState.trip.hotel.name);
+      const scanMode = scannerModeSelect.value || "auto";
+      const defaultHotelName =
+        scanMode === "hotel" && scannerTargetHotelSelect.value
+          ? scannerTargetHotelSelect.value
+          : appState.trip.hotel.name;
+      const result = parseRawNotesLocally(txt, defaultHotelName, scanMode);
       scanQueue = result.items;
       editingId = null;
       statusEl.classList.add("hidden");

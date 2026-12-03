@@ -113,16 +113,71 @@
    * Sends the handwritten notes photo to Gemini Vision for OCR + structured classification.
    * Auto-falls back across current Flash models (and queries /v1beta/models if needed) so it never breaks on model deprecation.
    */
-  async function analyzePhotoWithGemini(base64, apiKey, defaultHotel = "W Abu Dhabi – Yas Island") {
+  async function analyzePhotoWithGemini(base64, apiKey, defaultHotel = "W Abu Dhabi – Yas Island", scanMode = "auto") {
     const key = apiKey.trim();
-    const prompt = `Eres un asistente operativo de eventos para el viaje "Granada – Abu Dabi – Granada" (F1 Abu Dabi, del 2 al 8 de diciembre de 2026).
-Analiza esta foto de apuntes escritos a mano.
+    const prompt =
+      scanMode === "hotel"
+        ? `Eres un asistente operativo de eventos para el viaje "Granada – Abu Dabi – Granada" (dic 2026).
+ESTE DOCUMENTO ES EXCLUSIVAMENTE INFORMACIÓN DE SERVICIOS DE UN HOTEL (NO es agenda de eventos del viaje ni teléfonos de invitados).
+Analiza la foto (folleto, carta de bienvenida, cartel de horarios, servicios, restaurantes, piscina, spa, Wi-Fi, etc.) para el hotel "${defaultHotel}".
+1) Evalúa la legibilidad ("overallConfidence": "high"|"medium"|"low", "suggestRetake": true/false, "retakeReason").
+2) Extrae TODA la información de servicios del hotel en UN SOLO elemento con "target": "hotel", rellenando solo los campos presentes en el documento:
+   - "hotel": nombre del hotel (si no aparece, usa "${defaultHotel}")
+   - "address": dirección si aparece
+   - "phone": teléfono del hotel si aparece
+   - "website": web si aparece
+   - "checkIn": horario check-in si aparece
+   - "checkOut": horario check-out si aparece
+   - "breakfast": horario y lugar de desayuno si aparece
+   - "lunch": horario y lugar de comida si aparece
+   - "dinner": horario y lugar de cena si aparece
+   - "wifiNetwork": nombre red Wi-Fi si aparece
+   - "wifiPassword": clave Wi-Fi si aparece
+   - "facilitiesEs": resumen ordenado en español de todos los servicios/facilities (piscinas, playa, spa, gimnasio, restaurantes, bares, shuttle, kids club, etc. con sus horarios)
+   - "facilitiesEn": traducción fiel al inglés de facilitiesEs
+   - "notesEs": cualquier otra información útil del documento en español
+   - "notesEn": traducción fiel al inglés de notesEs
+   - "titleEs": título breve resumen (ej. "Servicios y horarios · ${defaultHotel}")
+
+Devuelve SOLO JSON válido:
+{
+  "overallConfidence": "high|medium|low",
+  "suggestRetake": false,
+  "retakeReason": "",
+  "rawTranscript": "texto transcrito",
+  "items": [
+    {
+      "target": "hotel",
+      "confidence": "high|medium|low",
+      "hotel": "${defaultHotel}",
+      "titleEs": "Información de Hotel",
+      "titleEn": "Hotel Information",
+      "address": "",
+      "phone": "",
+      "website": "",
+      "checkIn": "",
+      "checkOut": "",
+      "breakfast": "",
+      "lunch": "",
+      "dinner": "",
+      "wifiNetwork": "",
+      "wifiPassword": "",
+      "facilitiesEs": "",
+      "facilitiesEn": "",
+      "notesEs": "",
+      "notesEn": ""
+    }
+  ]
+}`
+        : `Eres un asistente operativo de eventos para el viaje "Granada – Abu Dabi – Granada" (F1 Abu Dabi, del 2 al 8 de diciembre de 2026).
+Analiza esta foto de apuntes escritos a mano o documento.
 1) Evalúa la legibilidad de la foto ("overallConfidence": "high" | "medium" | "low", "suggestRetake": true/false, "retakeReason": explicación breve si es difícil de leer o borrosa).
 2) Extrae, ordena y clasifica CADA apunte en su sección exacta:
    - "schedule": actividades, vuelos, traslados, cenas, F1 o conciertos (usa fechas entre "2026-12-02" y "2026-12-08", startTime "HH:MM", endTime "HH:MM", type: "joint"|"free"|"transfer"|"f1_paddock"|"concert", titleEs, titleEn, locationEs, locationEn, notesEs, notesEn).
    - "roomServices": peticiones para habitaciones (room: número ej. "222", itemsEs, itemsEn, status: "pending"|"confirmed"|"delivered", notesEs, notesEn).
    - "contacts": personas/viajeros con teléfono o habitación (name, phone, hotel por defecto "${defaultHotel}", room, passType: "mercedes_paddock"|"tag_heuer"|"both"|"none", roleEs, roleEn).
    - "passes": entradas o accesos F1/Hospitality/conciertos (category: "mercedes_paddock"|"tag_heuer"|"concert", titleEs, titleEn, accessGate, notesEs, notesEn).
+   - "hotel": folleto o información general de un hotel (hotel, address, phone, website, checkIn, checkOut, breakfast, lunch, dinner, wifiNetwork, wifiPassword, facilitiesEs, facilitiesEn, notesEs, notesEn).
 
 Devuelve SOLO JSON válido con esta estructura exacta:
 {
@@ -132,7 +187,7 @@ Devuelve SOLO JSON válido con esta estructura exacta:
   "rawTranscript": "texto transcrito",
   "items": [
     {
-      "target": "schedule|roomServices|contacts|passes",
+      "target": "schedule|roomServices|contacts|passes|hotel",
       "confidence": "high|medium|low",
       "date": "2026-12-04",
       "startTime": "10:00",
@@ -150,6 +205,17 @@ Devuelve SOLO JSON válido con esta estructura exacta:
       "titleEn": "",
       "locationEs": "",
       "locationEn": "",
+      "address": "",
+      "website": "",
+      "checkIn": "",
+      "checkOut": "",
+      "breakfast": "",
+      "lunch": "",
+      "dinner": "",
+      "wifiNetwork": "",
+      "wifiPassword": "",
+      "facilitiesEs": "",
+      "facilitiesEn": "",
       "notesEs": "",
       "notesEn": ""
     }
@@ -245,7 +311,31 @@ Devuelve SOLO JSON válido con esta estructura exacta:
   /**
    * Local zero-API-key smart classifier (great for offline voice-dictated or pasted notes).
    */
-  function parseRawNotesLocally(rawText, defaultHotel = "W Abu Dhabi – Yas Island") {
+  function parseRawNotesLocally(rawText, defaultHotel = "W Abu Dhabi – Yas Island", scanMode = "auto") {
+    if (scanMode === "hotel") {
+      const clean = String(rawText || "").trim();
+      if (!clean) return { overallConfidence: "low", suggestRetake: false, retakeReason: "", rawTranscript: "", items: [] };
+      return {
+        overallConfidence: "high",
+        suggestRetake: false,
+        retakeReason: "",
+        rawTranscript: clean,
+        items: [
+          {
+            _scanId: `scan-${Date.now()}-0`,
+            target: "hotel",
+            confidence: "high",
+            hotel: defaultHotel,
+            titleEs: `Servicios · ${defaultHotel}`,
+            titleEn: `Services · ${defaultHotel}`,
+            facilitiesEs: clean,
+            facilitiesEn: clean,
+            notesEs: "",
+            notesEn: ""
+          }
+        ]
+      };
+    }
     const lines = String(rawText || "")
       .split(/\r?\n|;/)
       .map((l) => l.replace(/^[-•*]\s*/, "").trim())

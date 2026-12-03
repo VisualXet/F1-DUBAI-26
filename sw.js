@@ -1,4 +1,4 @@
-const CACHE_NAME = "abu-dhabi-26-v28";
+const CACHE_NAME = "abu-dhabi-26-v29";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,8 @@ const APP_SHELL = [
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/apple-touch-icon.png",
+  "./assets/hotel-marriott-palm.jpg",
+  "./assets/hotel-w-abudhabi.jpg",
   "./assets/logo-f1-machaca.jpg",
   "./assets/hero-f1-abudhabi.jpg",
   "./assets/badge-mercedes-paddock.jpg",
