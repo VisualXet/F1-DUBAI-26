@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 65,
-    "updatedAt": "2026-12-03T12:00:28.626Z",
+    "version": 67,
+    "updatedAt": "2026-12-03T21:45:29.542Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -123,23 +123,23 @@
     {
       "id": "evt-1203-1",
       "date": "2026-12-03",
-      "startTime": "10:30",
-      "endTime": "14:00",
+      "startTime": "15:30",
+      "endTime": "19:30",
       "type": "joint",
       "groupId": "all",
       "title": {
-        "es": "Visita conjunta: Gran Mezquita Sheikh Zayed",
-        "en": "Joint visit: Sheikh Zayed Grand Mosque"
+        "es": "Visita conjunta: Dubai Mall",
+        "en": "Group visit: Dubai Mall"
       },
       "location": {
-        "es": "Sheikh Zayed Grand Mosque, Abu Dabi",
-        "en": "Sheikh Zayed Grand Mosque, Abu Dhabi"
+        "es": "",
+        "en": ""
       },
       "publicNotes": {
-        "es": "Salida en autobús privado desde el lobby a las 10:15. Código de vestimenta estricto (hombros y piernas cubiertos; pañuelo para mujeres).",
-        "en": "Private bus departs lobby at 10:15. Strict dress code (shoulders & legs covered; headscarf for women)."
+        "es": "",
+        "en": ""
       },
-      "internalNotes": "Pases QR de grupo descargados en teléfono de Editor 1."
+      "internalNotes": ""
     },
     {
       "id": "evt-1203-2",
@@ -182,27 +182,6 @@
         "en": "Table reserved for the group. Distribution of lanyards and welcome envelopes."
       },
       "internalNotes": "Confirmar alergias (2 sin gluten). Menú cerrado ya pagado."
-    },
-    {
-      "id": "evt-1203-4",
-      "date": "2026-12-03",
-      "startTime": "21:30",
-      "endTime": "23:45",
-      "type": "concert",
-      "groupId": "all",
-      "title": {
-        "es": "Yasalam After-Race (Jueves): Kings of Leon & Lewis Capaldi",
-        "en": "Yasalam After-Race (Thursday): Kings of Leon & Lewis Capaldi"
-      },
-      "location": {
-        "es": "Etihad Live (antiguo Etihad Park), Yas Island",
-        "en": "Etihad Live (formerly Etihad Park), Yas Island"
-      },
-      "publicNotes": {
-        "es": "Primer gran concierto Yasalam. Incluido con entrada F1 del jueves (upgrade Golden Circle disponible para primera fila).",
-        "en": "First major Yasalam After-Race concert. Included with Thursday F1 pass (Golden Circle upgrade available)."
-      },
-      "internalNotes": "Salida a pie o buggy desde Cipriani / W Abu Dhabi."
     },
     {
       "id": "evt-1204-1",
