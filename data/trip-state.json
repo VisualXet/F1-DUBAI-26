@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 21,
-    "updatedAt": "2026-12-03T08:34:23.818Z",
+    "version": 22,
+    "updatedAt": "2026-12-03T08:34:35.499Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -748,19 +748,6 @@
         "en": "Traveler in room 802"
       },
       "room": "802"
-    },
-    {
-      "id": "ct-1796286863818-445",
-      "name": "Tete - Ant.",
-      "phone": "",
-      "hotel": "Marriott Palm Jumeirah",
-      "groupId": "all",
-      "passType": "none",
-      "role": {
-        "es": "El número de habitación 570 aparece tachado en la nota original",
-        "en": "Room number 570 is crossed out in the original note"
-      },
-      "room": "570"
     },
     {
       "id": "ct-1796286863818-961",
