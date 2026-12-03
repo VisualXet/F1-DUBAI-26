@@ -1,17 +1,35 @@
 {
-  "name": "Granada - Abu Dabi 2026",
-  "short_name": "Abu Dabi 26",
-  "description": "Agenda offline-first, pases F1 Paddock Club, conciertos y habitaciones (2-8 Dic 2026)",
+  "name": "F1 MACHACA · Abu Dhabi 2026",
+  "short_name": "F1 MACHACA",
+  "description": "Agenda offline-first, pases F1 Paddock Club, hoteles, conciertos y habitaciones (2-8 Dic 2026)",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b111e",
-  "theme_color": "#0b111e",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
   "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "./assets/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
