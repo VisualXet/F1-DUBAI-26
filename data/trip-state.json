@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 19,
-    "updatedAt": "2026-12-03T08:24:35.617Z",
+    "version": 20,
+    "updatedAt": "2026-12-03T08:24:43.283Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -680,21 +680,6 @@
     }
   ],
   "roomServices": [
-    {
-      "id": "rs-222",
-      "room": "222",
-      "guestName": "Habitación 222",
-      "items": {
-        "es": "2 cajas de Coca-Cola Zero",
-        "en": "2 cases of Coca-Cola Zero"
-      },
-      "status": "confirmed",
-      "notes": {
-        "es": "Dejar en minibar / habitación antes de la llegada.",
-        "en": "Place in room before guest arrival."
-      },
-      "updatedAt": "2026-12-03T08:24:07.579Z"
-    },
     {
       "id": "rs-145",
       "room": "570",
