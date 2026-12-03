@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 24,
-    "updatedAt": "2026-12-03T08:34:59.488Z",
+    "version": 25,
+    "updatedAt": "2026-12-03T08:37:08.044Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -36,7 +36,8 @@
     "Crowne Plaza Abu Dhabi Yas Island",
     "The St. Regis Saadiyat Island",
     "Four Seasons Hotel Abu Dhabi",
-    "MARRIOT PALM JUMEIRAH"
+    "MARRIOT PALM JUMEIRAH",
+    "Marriott Palm Jumeirah"
   ],
   "groups": [
     {
@@ -713,15 +714,15 @@
     {
       "id": "ct-1796286863818-722",
       "name": "Sara",
-      "phone": "",
+      "phone": "+34 600 111 222",
       "hotel": "Marriott Palm Jumeirah",
       "groupId": "all",
-      "passType": "none",
+      "passType": "mercedes_paddock",
       "role": {
-        "es": "Viajero en habitación 802",
-        "en": "Traveler in room 802"
+        "es": "",
+        "en": ""
       },
-      "room": "802"
+      "room": "602"
     },
     {
       "id": "ct-1796286863818-961",
