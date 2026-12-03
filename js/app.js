@@ -311,7 +311,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v26${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v27${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -2693,7 +2693,7 @@
     function applyScannerZoom(newZoom, newRot = scanRot) {
       scanZoom = Math.max(0.5, Math.min(3.5, Number(newZoom.toFixed(2))));
       scanRot = ((newRot % 360) + 360) % 360;
-      const baseW = scannerVp.clientWidth || 320;
+      const baseW = Math.min(scannerVp.clientWidth || 300, Math.max(240, window.innerWidth - 56));
       const natW = previewImg.naturalWidth || baseW;
       const natH = previewImg.naturalHeight || 240;
       const aspect = natH / Math.max(1, natW);
@@ -2733,21 +2733,26 @@
     let pinchStartZoom = 1;
     scannerVp.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) {
+        e.preventDefault();
         pinchStartDist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
         );
         pinchStartZoom = scanZoom;
       }
-    }, { passive: true });
+    }, { passive: false });
     scannerVp.addEventListener("touchmove", (e) => {
       if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
         const dist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
         );
         applyScannerZoom(pinchStartZoom * (dist / pinchStartDist));
       }
+    }, { passive: false });
+    scannerVp.addEventListener("touchend", () => {
+      if (pinchStartDist > 0) pinchStartDist = 0;
     }, { passive: true });
 
     function refreshScannerLabels() {

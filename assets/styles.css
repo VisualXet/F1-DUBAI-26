@@ -1241,12 +1241,23 @@ button, input, select, textarea {
   color: var(--text-muted);
 }
 
+#scannerPreviewWrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .scanner-viewport {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 290px;
   overflow: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: pan-x pan-y;
+  contain: layout paint;
   border-radius: 14px;
   border: 1px solid var(--border-accent);
   background: rgba(4, 7, 13, 0.75);
@@ -1255,14 +1266,13 @@ button, input, select, textarea {
 
 .scanner-sizer {
   position: relative;
-  display: inline-block;
-  min-width: 100%;
+  display: block;
+  overflow: hidden;
 }
 
 .scanner-preview-img {
   display: block;
-  width: 100%;
-  height: auto;
+  max-width: none;
   transform-origin: 0 0;
   user-select: none;
   -webkit-user-drag: none;
