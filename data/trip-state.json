@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 53,
-    "updatedAt": "2026-12-03T11:55:18.385Z",
+    "version": 54,
+    "updatedAt": "2026-12-03T11:56:13.021Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -808,6 +808,22 @@
         "en": ""
       },
       "updatedAt": "2026-12-03T11:55:18.385Z"
+    },
+    {
+      "id": "rs-1796298957384",
+      "room": "602",
+      "hotel": "Marriott Palm Jumeirah",
+      "guestName": "Sara",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:56:13.021Z"
     }
   ],
   "contacts": [
