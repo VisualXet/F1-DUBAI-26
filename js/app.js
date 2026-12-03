@@ -309,7 +309,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v19${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v20${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -953,6 +953,102 @@
     else renderPrintTab(main);
   }
 
+  // ---------- Editor Helpers: Hotels, Time Dropdowns, Auto ES<->EN Translate ----------
+
+  function getKnownHotels() {
+    const set = new Set();
+    if (appState && appState.trip && appState.trip.hotel && appState.trip.hotel.name) {
+      set.add(appState.trip.hotel.name.trim());
+    }
+    (appState.hotels || []).forEach((h) => { if (h && h.trim()) set.add(h.trim()); });
+    (appState.contacts || []).forEach((c) => { if (c.hotel && c.hotel.trim()) set.add(c.hotel.trim()); });
+    return Array.from(set);
+  }
+
+  function ensureHotelSaved(hotelName) {
+    const clean = String(hotelName || "").trim();
+    if (!clean) return;
+    appState.hotels = appState.hotels || [];
+    if (!appState.hotels.some((h) => h.toLowerCase() === clean.toLowerCase())) {
+      appState.hotels.push(clean);
+    }
+  }
+
+  function buildTimeOptionsHtml(selected) {
+    const times = [];
+    for (let h = 0; h < 24; h++) {
+      for (const m of [0, 15, 30, 45]) {
+        times.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+      }
+    }
+    const cleanSel = String(selected || "10:00").trim();
+    if (cleanSel && !times.includes(cleanSel)) {
+      times.push(cleanSel);
+      times.sort();
+    }
+    return times.map((tm) => `<option value="${tm}" ${tm === cleanSel ? "selected" : ""}>${tm}</option>`).join("");
+  }
+
+  const translateCache = new Map();
+  async function autoTranslateText(text, from, to) {
+    const clean = String(text || "").trim();
+    if (!clean || !navigator.onLine) return "";
+    const cacheKey = `${from}|${to}|${clean}`;
+    if (translateCache.has(cacheKey)) return translateCache.get(cacheKey);
+    try {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${from}|${to}`;
+      const res = await fetch(url);
+      if (!res.ok) return "";
+      const data = await res.json();
+      const translated = data && data.responseData && data.responseData.translatedText;
+      if (translated && !/MYMEMORY WARNING/i.test(translated)) {
+        translateCache.set(cacheKey, translated);
+        return translated;
+      }
+    } catch {
+      // Offline or rate-limited
+    }
+    return "";
+  }
+
+  function wireAutoTranslatePairs(form, pairs) {
+    pairs.forEach(([esName, enName]) => {
+      const esEl = form.querySelector(`[name="${esName}"]`);
+      const enEl = form.querySelector(`[name="${enName}"]`);
+      if (!esEl || !enEl) return;
+
+      const bindDir = (srcEl, dstEl, from, to) => {
+        let timer = null;
+        const run = async () => {
+          const val = srcEl.value.trim();
+          if (!val) return;
+          // Auto-fill target if empty or previously auto-translated
+          if (dstEl.value.trim() && dstEl.dataset.autoTranslated !== "1") return;
+          const prevPlaceholder = dstEl.placeholder;
+          dstEl.placeholder = from === "es" ? "Translating..." : "Traduciendo...";
+          const tr = await autoTranslateText(val, from, to);
+          dstEl.placeholder = prevPlaceholder;
+          if (tr && (!dstEl.value.trim() || dstEl.dataset.autoTranslated === "1")) {
+            dstEl.value = tr;
+            dstEl.dataset.autoTranslated = "1";
+          }
+        };
+        srcEl.addEventListener("input", () => {
+          srcEl.dataset.autoTranslated = "0";
+          clearTimeout(timer);
+          timer = setTimeout(run, 650);
+        });
+        srcEl.addEventListener("blur", () => {
+          clearTimeout(timer);
+          run();
+        });
+      };
+
+      bindDir(esEl, enEl, "es", "en");
+      bindDir(enEl, esEl, "en", "es");
+    });
+  }
+
   // ---------- Editor CRUD Modals ----------
 
   function closeCrudModal() {
@@ -1023,7 +1119,7 @@
         <div>
           <label class="field-label">${t(lang, "date")}</label>
           <select class="select" name="date">
-            ${DAYS.map((d) => `<option value="${d.date}" ${ev.date === d.date ? "selected" : ""}>${d.date}</option>`).join("")}
+            ${DAYS.map((d) => `<option value="${d.date}" ${ev.date === d.date ? "selected" : ""}>${escapeHtml(formatDayLabel(d.date, lang))} (${d.date})</option>`).join("")}
           </select>
         </div>
         <div>
@@ -1036,8 +1132,14 @@
         </div>
       </div>
       <div class="form-row-2">
-        <div><label class="field-label">${t(lang, "startTime")}</label><input class="input" name="startTime" value="${escapeHtml(ev.startTime)}" required /></div>
-        <div><label class="field-label">${t(lang, "endTime")}</label><input class="input" name="endTime" value="${escapeHtml(ev.endTime)}" required /></div>
+        <div>
+          <label class="field-label">${t(lang, "startTime")}</label>
+          <select class="select" name="startTime">${buildTimeOptionsHtml(ev.startTime)}</select>
+        </div>
+        <div>
+          <label class="field-label">${t(lang, "endTime")}</label>
+          <select class="select" name="endTime">${buildTimeOptionsHtml(ev.endTime)}</select>
+        </div>
       </div>
       <div>
         <label class="field-label">${t(lang, "group")}</label>
@@ -1046,7 +1148,7 @@
         </select>
       </div>
       <div><label class="field-label">${t(lang, "titleEs")}</label><input class="input" name="titleEs" value="${escapeHtml(ev.title.es)}" required /></div>
-      <div><label class="field-label">${t(lang, "titleEn")}</label><input class="input" name="titleEn" value="${escapeHtml(ev.title.en)}" required /></div>
+      <div><label class="field-label">${t(lang, "titleEn")}</label><input class="input" name="titleEn" value="${escapeHtml(ev.title.en)}" /></div>
       <div><label class="field-label">${t(lang, "locationEs")}</label><input class="input" name="locationEs" value="${escapeHtml(ev.location.es)}" /></div>
       <div><label class="field-label">${t(lang, "locationEn")}</label><input class="input" name="locationEn" value="${escapeHtml(ev.location.en)}" /></div>
       <div><label class="field-label">${t(lang, "publicNotesEs")}</label><textarea class="textarea" name="pubEs">${escapeHtml(ev.publicNotes.es)}</textarea></div>
@@ -1058,11 +1160,23 @@
       </div>
     `;
 
+    wireAutoTranslatePairs(form, [
+      ["titleEs", "titleEn"],
+      ["locationEs", "locationEn"],
+      ["pubEs", "pubEn"]
+    ]);
+
     modal.classList.remove("hidden");
     document.getElementById("crudCancel").onclick = closeCrudModal;
     form.onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(form);
+      const tEs = fd.get("titleEs") || fd.get("titleEn") || "";
+      const tEn = fd.get("titleEn") || tEs;
+      const lEs = fd.get("locationEs") || fd.get("locationEn") || "";
+      const lEn = fd.get("locationEn") || lEs;
+      const pEs = fd.get("pubEs") || fd.get("pubEn") || "";
+      const pEn = fd.get("pubEn") || pEs;
       const updated = {
         id: ev.id,
         date: fd.get("date"),
@@ -1070,9 +1184,9 @@
         endTime: fd.get("endTime"),
         type: fd.get("type"),
         groupId: fd.get("groupId"),
-        title: { es: fd.get("titleEs"), en: fd.get("titleEn") },
-        location: { es: fd.get("locationEs"), en: fd.get("locationEn") },
-        publicNotes: { es: fd.get("pubEs"), en: fd.get("pubEn") },
+        title: { es: tEs, en: tEn },
+        location: { es: lEs, en: lEn },
+        publicNotes: { es: pEs, en: pEn },
         internalNotes: fd.get("internalNotes")
       };
       const idx = appState.schedule.findIndex((x) => x.id === ev.id);
@@ -1134,21 +1248,32 @@
       </div>
     `;
 
+    wireAutoTranslatePairs(form, [
+      ["titleEs", "titleEn"],
+      ["groupEs", "groupEn"],
+      ["dressEs", "dressEn"],
+      ["notesEs", "notesEn"]
+    ]);
+
     modal.classList.remove("hidden");
     document.getElementById("crudCancel").onclick = closeCrudModal;
     form.onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(form);
+      const tEs = fd.get("titleEs") || fd.get("titleEn") || "";
+      const gEs = fd.get("groupEs") || fd.get("groupEn") || "";
+      const dEs = fd.get("dressEs") || fd.get("dressEn") || "";
+      const nEs = fd.get("notesEs") || fd.get("notesEn") || "";
       const updated = {
         id: p.id,
         category: fd.get("category"),
         day: p.day,
-        title: { es: fd.get("titleEs"), en: fd.get("titleEn") },
-        holderGroup: { es: fd.get("groupEs"), en: fd.get("groupEn") },
+        title: { es: tEs, en: fd.get("titleEn") || tEs },
+        holderGroup: { es: gEs, en: fd.get("groupEn") || gEs },
         accessGate: fd.get("gate"),
-        dressCode: { es: fd.get("dressEs"), en: fd.get("dressEn") },
+        dressCode: { es: dEs, en: fd.get("dressEn") || dEs },
         status: fd.get("status"),
-        notes: { es: fd.get("notesEs"), en: fd.get("notesEn") }
+        notes: { es: nEs, en: fd.get("notesEn") || nEs }
       };
       const idx = appState.passes.findIndex((x) => x.id === p.id);
       if (idx >= 0) appState.passes[idx] = updated;
@@ -1184,7 +1309,7 @@
         </div>
       </div>
       <div><label class="field-label">${t(lang, "itemsEs")}</label><input class="input" name="itemsEs" value="${escapeHtml(r.items.es)}" required /></div>
-      <div><label class="field-label">${t(lang, "itemsEn")}</label><input class="input" name="itemsEn" value="${escapeHtml(r.items.en)}" required /></div>
+      <div><label class="field-label">${t(lang, "itemsEn")}</label><input class="input" name="itemsEn" value="${escapeHtml(r.items.en)}" /></div>
       <div><label class="field-label">${t(lang, "notesEs")}</label><textarea class="textarea" name="notesEs">${escapeHtml(r.notes.es)}</textarea></div>
       <div><label class="field-label">${t(lang, "notesEn")}</label><textarea class="textarea" name="notesEn">${escapeHtml(r.notes.en)}</textarea></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -1193,18 +1318,25 @@
       </div>
     `;
 
+    wireAutoTranslatePairs(form, [
+      ["itemsEs", "itemsEn"],
+      ["notesEs", "notesEn"]
+    ]);
+
     modal.classList.remove("hidden");
     document.getElementById("crudCancel").onclick = closeCrudModal;
     form.onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(form);
+      const iEs = fd.get("itemsEs") || fd.get("itemsEn") || "";
+      const nEs = fd.get("notesEs") || fd.get("notesEn") || "";
       const updated = {
         id: r.id,
         room: fd.get("room"),
         guestName: `Habitación ${fd.get("room")}`,
-        items: { es: fd.get("itemsEs"), en: fd.get("itemsEn") },
+        items: { es: iEs, en: fd.get("itemsEn") || iEs },
         status: fd.get("status"),
-        notes: { es: fd.get("notesEs"), en: fd.get("notesEn") },
+        notes: { es: nEs, en: fd.get("notesEn") || nEs },
         updatedAt: new Date().toISOString()
       };
       const idx = appState.roomServices.findIndex((x) => x.id === r.id);
@@ -1231,9 +1363,20 @@
       room: ""
     };
 
+    const hotels = getKnownHotels();
+    const currentHotel = c.hotel || appState.trip.hotel.name;
+    const isKnownHotel = hotels.includes(currentHotel);
+
     form.innerHTML = `
       <div><label class="field-label">${t(lang, "contactName")}</label><input class="input" name="name" value="${escapeHtml(c.name)}" required /></div>
-      <div><label class="field-label">${t(lang, "contactHotelLabel")}</label><input class="input" name="hotel" value="${escapeHtml(c.hotel || appState.trip.hotel.name)}" placeholder="W Abu Dhabi – Yas Island" required /></div>
+      <div>
+        <label class="field-label">${t(lang, "contactHotelLabel")}</label>
+        <select class="select" name="hotelSelect" id="contactHotelSelect">
+          ${hotels.map((h) => `<option value="${escapeHtml(h)}" ${h === currentHotel ? "selected" : ""}>${escapeHtml(h)}</option>`).join("")}
+          <option value="__new__" ${!isKnownHotel ? "selected" : ""}>+ ${lang === "en" ? "Add new hotel..." : "Añadir nuevo hotel..."}</option>
+        </select>
+        <input class="input ${isKnownHotel ? "hidden" : ""}" id="contactHotelCustom" name="hotelCustom" style="margin-top:6px;" value="${escapeHtml(!isKnownHotel ? currentHotel : "")}" placeholder="${lang === "en" ? "Type new hotel name..." : "Escribe el nombre del nuevo hotel..."}" />
+      </div>
       <div class="form-row-2">
         <div><label class="field-label">${t(lang, "contactPhone")}</label><input class="input" name="phone" value="${escapeHtml(c.phone)}" required /></div>
         <div><label class="field-label">${t(lang, "roomNumber")}</label><input class="input" name="room" value="${escapeHtml(c.room || "")}" /></div>
@@ -1255,19 +1398,36 @@
       </div>
     `;
 
+    const hotelSel = document.getElementById("contactHotelSelect");
+    const hotelCustom = document.getElementById("contactHotelCustom");
+    hotelSel.addEventListener("change", () => {
+      const isNew = hotelSel.value === "__new__";
+      hotelCustom.classList.toggle("hidden", !isNew);
+      if (isNew) hotelCustom.focus();
+    });
+
+    wireAutoTranslatePairs(form, [["roleEs", "roleEn"]]);
+
     modal.classList.remove("hidden");
     document.getElementById("crudCancel").onclick = closeCrudModal;
     form.onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(form);
+      const chosenHotel =
+        fd.get("hotelSelect") === "__new__"
+          ? String(fd.get("hotelCustom") || "").trim() || appState.trip.hotel.name
+          : fd.get("hotelSelect");
+      ensureHotelSaved(chosenHotel);
+      const rEs = fd.get("roleEs") || fd.get("roleEn") || "";
+      const rEn = fd.get("roleEn") || rEs;
       const updated = {
         id: c.id,
         name: fd.get("name"),
         phone: fd.get("phone"),
-        hotel: fd.get("hotel"),
+        hotel: chosenHotel,
         groupId: c.groupId || "all",
         passType: fd.get("passType"),
-        role: { es: fd.get("roleEs"), en: fd.get("roleEn") },
+        role: { es: rEs, en: rEn },
         room: fd.get("room")
       };
       appState.contacts = appState.contacts || [];

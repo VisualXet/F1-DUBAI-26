@@ -21,13 +21,22 @@
     }
   },
   "meta": {
-    "version": 6,
-    "updatedAt": "2026-12-02T01:07:00+01:00",
+    "version": 7,
+    "updatedAt": "2026-12-03T04:03:00+01:00",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
     "editorPinHash": "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab"
   },
+  "hotels": [
+    "W Abu Dhabi – Yas Island",
+    "Hilton Abu Dhabi Yas Island",
+    "The WB Abu Dhabi, Curio Collection",
+    "Yas Island Rotana",
+    "Crowne Plaza Abu Dhabi Yas Island",
+    "The St. Regis Saadiyat Island",
+    "Four Seasons Hotel Abu Dhabi"
+  ],
   "groups": [
     {
       "id": "all",

@@ -394,6 +394,10 @@
         local.concerts = JSON.parse(JSON.stringify(window.GAD26_DEFAULT_STATE.concerts));
         dirty = true;
       }
+      if (!Array.isArray(local.hotels) && window.GAD26_DEFAULT_STATE && Array.isArray(window.GAD26_DEFAULT_STATE.hotels)) {
+        local.hotels = JSON.parse(JSON.stringify(window.GAD26_DEFAULT_STATE.hotels));
+        dirty = true;
+      }
       if (dirty) await saveLocalState(local);
       return { state: local, source: "local" };
     }
