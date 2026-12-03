@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 38,
-    "updatedAt": "2026-12-03T11:33:44.880Z",
+    "version": 39,
+    "updatedAt": "2026-12-03T11:35:23.922Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -740,7 +740,7 @@
     {
       "id": "ct-1796286863818-394",
       "name": "Alex - Naomi",
-      "phone": "+34 600 111 222",
+      "phone": "+34 661 60 39 20",
       "hotel": "Marriott Palm Jumeirah",
       "groupId": "all",
       "passType": "mercedes_paddock",
