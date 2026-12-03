@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 18,
-    "updatedAt": "2026-12-03T08:24:07.579Z",
+    "version": 19,
+    "updatedAt": "2026-12-03T08:24:35.617Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -705,10 +705,10 @@
       },
       "status": "pending",
       "notes": {
-        "es": "",
-        "en": ""
+        "es": "Dejar en minibar / habitación antes de la llegada.",
+        "en": "Leave in the minibar/room before arrival."
       },
-      "updatedAt": "2026-12-03T08:10:54.164Z"
+      "updatedAt": "2026-12-03T08:24:35.617Z"
     }
   ],
   "contacts": [
