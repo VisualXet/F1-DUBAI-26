@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 50,
-    "updatedAt": "2026-12-03T11:54:01.256Z",
+    "version": 51,
+    "updatedAt": "2026-12-03T11:54:12.969Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -687,15 +687,15 @@
       "hotel": "MARRIOT PALM JUMEIRAH",
       "guestName": "TeTe",
       "items": {
-        "es": "1 caja cola zero (24)",
-        "en": "1 caja cola zero (24)"
+        "es": "",
+        "en": ""
       },
       "status": "pending",
       "notes": {
         "es": "",
         "en": ""
       },
-      "updatedAt": "2026-12-03T11:54:01.256Z"
+      "updatedAt": "2026-12-03T11:54:12.969Z"
     },
     {
       "id": "rs-1796297938833",
