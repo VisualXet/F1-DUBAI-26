@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 70,
-    "updatedAt": "2026-12-03T22:01:17.347Z",
+    "version": 71,
+    "updatedAt": "2026-12-03T22:06:38.971Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -649,12 +649,12 @@
       "id": "evt-1208-vans",
       "date": "2026-12-08",
       "startTime": "20:30",
-      "endTime": "",
+      "endTime": "10:00",
       "type": "transfer",
       "groupId": "granada",
       "title": {
-        "es": "Madrid → Granada en furgones (4 horas)",
-        "en": "Madrid → Granada by Private Vans (4 hours)"
+        "es": "Madrid → Granada mercedes V class (4 horas)",
+        "en": "Madrid → Granada Mercedes V-Class (4 hours)"
       },
       "location": {
         "es": "Aeropuerto de Madrid (MAD) → Granada",
