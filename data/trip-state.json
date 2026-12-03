@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 40,
-    "updatedAt": "2026-12-03T11:38:39.192Z",
+    "version": 41,
+    "updatedAt": "2026-12-03T11:41:58.771Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -695,6 +695,22 @@
         "en": "Leave in the minibar/room before arrival."
       },
       "updatedAt": "2026-12-03T08:24:35.617Z"
+    },
+    {
+      "id": "rs-1796297938833",
+      "room": "1047",
+      "hotel": "Marriott Palm Jumeirah",
+      "guestName": "Alex & Naomi",
+      "items": {
+        "es": "",
+        "en": ""
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "updatedAt": "2026-12-03T11:41:58.770Z"
     }
   ],
   "contacts": [
@@ -814,6 +830,19 @@
         "en": ""
       },
       "room": "1247"
+    },
+    {
+      "id": "ct-1796298118770-1",
+      "name": "Naomi",
+      "phone": "+34 697 29 70 23",
+      "hotel": "Marriott Palm Jumeirah",
+      "groupId": "paddock-mercedes",
+      "passType": "mercedes_paddock",
+      "role": {
+        "es": "Invitado",
+        "en": "Guest"
+      },
+      "room": "1047"
     }
   ],
   "hotelDirectory": [
