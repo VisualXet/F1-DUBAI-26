@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 35,
-    "updatedAt": "2026-12-03T09:22:11.692Z",
+    "version": 36,
+    "updatedAt": "2026-12-03T09:41:00.514Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -805,6 +805,33 @@
   ],
   "hotelDirectory": [
     {
+      "id": "htl-marriott-palm",
+      "name": "Marriott Resort Palm Jumeirah, Dubai",
+      "tag": {
+        "es": "Palm West Beach · M Club & Resort",
+        "en": "Palm West Beach · M Club & Resort"
+      },
+      "address": "Palm West Beach, PO Box 62049, Dubai, UAE",
+      "phone": "+971 4 666 1111",
+      "website": "https://www.marriott.com/en-us/hotels/dxbpj-marriott-resort-palm-jumeirah-dubai/overview/",
+      "checkIn": "15:00",
+      "checkOut": "12:00",
+      "breakfast": "07:00 – 11:00 (Levantera · recomendado 07:00–09:00; pico 10:00–11:00) · M Club P14: 07:00–11:00 · Myami: 08:00–12:00",
+      "lunch": "12:30 – 15:30 (Levantera) · Cucina & Myami: 12:00–23:00 · Bal Harbour Beach: 12:00–22:00 · Lobby Lounge: 07:00–22:00 · Room Service 24h",
+      "dinner": "18:00 – 22:30 (Levantera) · Cucina: 12:00–23:00 · Acquasale: 16:00–23:00 · Above Eleven: 17:00–00:30 · Smoki Moto: 17:00–23:30",
+      "wifiNetwork": "Marriott Bonvoy Guest",
+      "wifiPassword": "Apellido + Nº Habitación (Gratis · High-Speed 50 AED/noche)",
+      "facilities": {
+        "es": "M CLUB LOUNGE (Planta 14 · acceso con llave de habitación M Club/Suites/Penthouses): Grab & Go 24h · Desayuno 07:00–11:00 · Afternoon Tea 14:00–16:00 · Evening Happy Hour 18:00–20:00 (no disponible el día de salida tras check-out; niños solo en zona infantil). Vestimenta Smart Casual (sin chanclas, albornoz ni bañador).\n\nSPA Y OCIO (Planta 2 / Exterior): Piscina exterior 08:00–19:00 · Playa 07:00–atardecer (no comida/bebida externa) · Gimnasio Fitness Center 24/7 (+18) · Kids Club 09:00–20:00 · Saray Spa 10:00–22:00 (+18).\n\nBARES Y RESTAURANTES: Above Eleven (Bar D–J 17:00–01:00, V–S 17:00–02:00; familias 17:00–19:00, +21 desde 19:00 y terraza) · Smoki Moto (Bar 17:00–01:00; familias 17:00–19:00, +12 cena, +18 terraza, +21 barra) · Acquasale Spritz Bar 16:00–00:00 · Bal Harbour Bar 10:00–22:00 · In-Room Dining 24h.\n\nLAVANDERÍA: Recogida <09:00 → entrega mismo día 19:00 · 09:00–14:00 → día sig. 09:00 · >14:00 → día sig. 19:00 · Express 4h (+50% recargo, pulsar botón 'At Your Service').\n\nPRENSA DIGITAL: Acceso gratuito ilimitado en la app PressReader.",
+        "en": "M CLUB LOUNGE (14th Floor · room-key access for M Club/Suites/Penthouses): 24h Grab & Go · Breakfast 07:00–11:00 · Afternoon Tea 14:00–16:00 · Evening Happy Hour 18:00–20:00 (not available on departure day after check-out; children in designated area only). Smart casual dress code (no flip-flops, bathrobes, or swimwear).\n\nSPA & RECREATION (2nd Floor / Outdoor): Outdoor Pool 08:00–19:00 · Beach 07:00–Sunset (no outside food/beverages) · 24/7 Fitness Center (18+) · Kids Club 09:00–20:00 · Saray Spa 10:00–22:00 (18+).\n\nDINING & BARS: Above Eleven (Bar Sun–Thu 17:00–01:00, Fri–Sat 17:00–02:00; families 17:00–19:00, 21+ after 19:00 & terrace) · Smoki Moto (Bar 17:00–01:00; families 17:00–19:00, 12+ dinner, 18+ terrace, 21+ bar counter) · Acquasale Spritz Bar 16:00–00:00 · Bal Harbour Bar 10:00–22:00 · 24h In-Room Dining.\n\nLAUNDRY SERVICE: Pickup before 09:00 → same day 19:00 · 09:00–14:00 → next day 09:00 · after 14:00 → next day 19:00 · 4h Express (+50% surcharge, dial 'At Your Service').\n\nDIGITAL PRESS: Complimentary unlimited magazines & newspapers via PressReader app."
+      },
+      "notes": {
+        "es": "Media Pensión (Half Board): incluye desayuno y comida o cena en Levantera, o crédito de 150 AED/adulto a la carta en el resto de restaurantes (excluye Lobby Lounge e In-Room Dining). Email hotel: sales.palmjumeirah@marriotthotels.com",
+        "en": "Half Board: includes breakfast and lunch or dinner at Levantera, or AED 150 credit/adult for à la carte across other venues (excludes Lobby Lounge & In-Room Dining). Hotel email: sales.palmjumeirah@marriotthotels.com"
+      },
+      "img": "./assets/hotel-marriott-palm.jpg"
+    },
+    {
       "id": "htl-w-abudhabi",
       "name": "W Abu Dhabi – Yas Island",
       "tag": {
@@ -829,7 +856,7 @@
         "es": "Hotel principal del grupo, construido directamente sobre la pista de Fórmula 1.",
         "en": "Main group hotel, built directly over the Formula 1 track."
       },
-      "img": ""
+      "img": "./assets/hotel-w-abudhabi.jpg"
     }
   ]
 }
