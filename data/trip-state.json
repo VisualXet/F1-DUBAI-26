@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 15,
-    "updatedAt": "2026-12-03T08:17:59.700Z",
+    "version": 16,
+    "updatedAt": "2026-12-03T08:18:34.918Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -117,27 +117,6 @@
         "en": ""
       },
       "internalNotes": ""
-    },
-    {
-      "id": "evt-1202-3",
-      "date": "2026-12-02",
-      "startTime": "18:00",
-      "endTime": "22:30",
-      "type": "transfer",
-      "groupId": "intl",
-      "title": {
-        "es": "Llegadas internacionales y check-in escalonado",
-        "en": "International arrivals & staggered check-in"
-      },
-      "location": {
-        "es": "W Abu Dhabi – Yas Island (Recepción)",
-        "en": "W Abu Dhabi – Yas Island (Lobby)"
-      },
-      "publicNotes": {
-        "es": "Asistentes desde Londres, Zúrich y Madrid. Enviar número de vuelo por WhatsApp al aterrizar.",
-        "en": "Guests arriving from London, Zurich & Madrid. Share flight number upon landing."
-      },
-      "internalNotes": "Revisar depósito de habitaciones 222, 145 y 455 en recepción."
     },
     {
       "id": "evt-1202-4",
