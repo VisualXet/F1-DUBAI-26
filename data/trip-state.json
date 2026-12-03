@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 49,
-    "updatedAt": "2026-12-03T11:53:24.977Z",
+    "version": 50,
+    "updatedAt": "2026-12-03T11:54:01.256Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -684,17 +684,18 @@
     {
       "id": "rs-145",
       "room": "570",
-      "guestName": "Habitación 570",
+      "hotel": "MARRIOT PALM JUMEIRAH",
+      "guestName": "TeTe",
       "items": {
         "es": "1 caja cola zero (24)",
-        "en": "1 case of Coke Zero (24)"
+        "en": "1 caja cola zero (24)"
       },
       "status": "pending",
       "notes": {
-        "es": "Dejar en minibar / habitación antes de la llegada.",
-        "en": "Leave in the minibar/room before arrival."
+        "es": "",
+        "en": ""
       },
-      "updatedAt": "2026-12-03T08:24:35.617Z"
+      "updatedAt": "2026-12-03T11:54:01.256Z"
     },
     {
       "id": "rs-1796297938833",
@@ -995,6 +996,33 @@
     {
       "id": "htl-1796297624879",
       "name": "Marriott Palm Jumeirah",
+      "tag": {
+        "es": "Hotel del viaje",
+        "en": "Trip Hotel"
+      },
+      "address": "",
+      "phone": "",
+      "website": "",
+      "checkIn": "15:00",
+      "checkOut": "12:00",
+      "breakfast": "",
+      "lunch": "",
+      "dinner": "",
+      "wifiNetwork": "",
+      "wifiPassword": "",
+      "facilities": {
+        "es": "",
+        "en": ""
+      },
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "img": ""
+    },
+    {
+      "id": "htl-1796298841255",
+      "name": "MARRIOT PALM JUMEIRAH",
       "tag": {
         "es": "Hotel del viaje",
         "en": "Trip Hotel"
