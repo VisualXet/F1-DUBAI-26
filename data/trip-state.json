@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 8,
-    "updatedAt": "2026-12-03T09:17:49.664Z",
+    "version": 9,
+    "updatedAt": "2026-12-03T09:21:58.996Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -35,19 +35,20 @@
     "Yas Island Rotana",
     "Crowne Plaza Abu Dhabi Yas Island",
     "The St. Regis Saadiyat Island",
-    "Four Seasons Hotel Abu Dhabi"
+    "Four Seasons Hotel Abu Dhabi",
+    "MARRIOT PALM JUMEIRAH"
   ],
   "hotelDirectory": [
     {
       "id": "htl-w-abudhabi",
-      "name": "W Abu Dhabi – Yas Island",
+      "name": "MARRIOT PALM JUMEIRAH",
       "tag": {
-        "es": "Hotel Base · Sobre el Circuito",
-        "en": "Base Hotel · Overlooking the Track"
+        "es": "Hotel Base · Dubai",
+        "en": "Base Hotel · Dubai"
       },
-      "address": "Yas Island, Abu Dhabi, UAE",
-      "phone": "+971 2 656 0000",
-      "website": "https://www.marriott.com/en-us/hotels/auhwh-w-abu-dhabi-yas-island/overview/",
+      "address": "Palm West Beach, PO Box 62049",
+      "phone": "+971 4 666 1111",
+      "website": "https://www.marriottresortpalmjumeirah.com",
       "checkIn": "15:00",
       "checkOut": "12:00",
       "breakfast": "06:30 – 11:00 (Garage)",
@@ -60,8 +61,8 @@
         "en": "WET Deck adults-only pool · SUN Deck pool · AWAY Spa · 24h FIT Gym · Direct pedestrian bridge to Yas Marina Circuit · Valet parking & buggy service."
       },
       "notes": {
-        "es": "Hotel principal del grupo, construido directamente sobre la pista de Fórmula 1.",
-        "en": "Main group hotel, built directly over the Formula 1 track."
+        "es": "Hotel principal del grupo",
+        "en": "Group's main hotel"
       },
       "img": ""
     }
