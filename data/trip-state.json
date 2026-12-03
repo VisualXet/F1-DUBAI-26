@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 11,
-    "updatedAt": "2026-12-03T08:06:14.458Z",
+    "version": 12,
+    "updatedAt": "2026-12-03T08:10:54.164Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -750,7 +750,7 @@
         "es": "",
         "en": ""
       },
-      "updatedAt": "2026-12-03T08:06:03.033Z"
+      "updatedAt": "2026-12-03T08:10:54.164Z"
     }
   ],
   "contacts": [
