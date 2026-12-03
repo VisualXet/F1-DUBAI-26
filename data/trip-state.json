@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 12,
-    "updatedAt": "2026-12-03T08:10:54.164Z",
+    "version": 7,
+    "updatedAt": "2026-12-03T04:03:00+01:00",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -35,8 +35,7 @@
     "Yas Island Rotana",
     "Crowne Plaza Abu Dhabi Yas Island",
     "The St. Regis Saadiyat Island",
-    "Four Seasons Hotel Abu Dhabi",
-    "MARRIOT PALM JUMEIRAH"
+    "Four Seasons Hotel Abu Dhabi"
   ],
   "groups": [
     {
@@ -739,33 +738,48 @@
     },
     {
       "id": "rs-145",
-      "room": "570",
-      "guestName": "Habitación 570",
+      "room": "145",
+      "guestName": "Habitación 145",
       "items": {
-        "es": "1 caja cola zero (24)",
-        "en": "1 case of Coke Zero (24)"
+        "es": "2 botellas de agua con gas",
+        "en": "2 bottles of sparkling water"
       },
       "status": "pending",
       "notes": {
-        "es": "",
-        "en": ""
+        "es": "Preferiblemente frías (San Pellegrino / Perrier).",
+        "en": "Chilled if possible (San Pellegrino / Perrier)."
       },
-      "updatedAt": "2026-12-03T08:10:54.164Z"
+      "updatedAt": "2026-11-30T20:20:00+01:00"
+    },
+    {
+      "id": "rs-455",
+      "room": "455",
+      "guestName": "Habitación 455",
+      "items": {
+        "es": "1 caja de cerveza",
+        "en": "1 case of beer"
+      },
+      "status": "delivered",
+      "notes": {
+        "es": "Confirmado con room service del hotel.",
+        "en": "Confirmed with hotel room service."
+      },
+      "updatedAt": "2026-11-30T21:00:00+01:00"
     }
   ],
   "contacts": [
     {
       "id": "ct-1",
-      "name": "TeTe",
-      "phone": "+34 600 572132",
-      "hotel": "MARRIOT PALM JUMEIRAH",
+      "name": "Coordinador 1 (Granada)",
+      "phone": "+34 600 111 222",
       "groupId": "granada",
       "passType": "mercedes_paddock",
+      "hotel": "W Abu Dhabi – Yas Island",
       "role": {
         "es": "Editor / Coordinación",
         "en": "Editor / Coordinator"
       },
-      "room": "570"
+      "room": "222"
     },
     {
       "id": "ct-2",

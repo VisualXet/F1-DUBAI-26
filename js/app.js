@@ -309,7 +309,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v20${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v21${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -681,9 +681,9 @@
                   .map(
                     (r) => `<tr>
                       <td><strong>${escapeHtml(r.room)}</strong></td>
-                      <td>${escapeHtml(pickLang(r.items, lang))}</td>
+                      <td style="white-space:pre-line;">${escapeHtml(pickLang(r.items, lang))}</td>
                       <td>${escapeHtml(t(lang, `status_${r.status}`))}</td>
-                      <td>${escapeHtml(pickLang(r.notes, lang)) || "—"}</td>
+                      <td style="white-space:pre-line;">${escapeHtml(pickLang(r.notes, lang)) || "—"}</td>
                     </tr>`
                   )
                   .join("")}
@@ -692,12 +692,16 @@
           )
         : `<div class="accord-list">
             ${rooms
-              .map(
-                (r) => `
+              .map((r) => {
+                const rawItems = pickLang(r.items, lang);
+                const itemLines = rawItems.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+                const firstLine = itemLines[0] || rawItems;
+                const extraCount = itemLines.length > 1 ? ` (+${itemLines.length - 1})` : "";
+                return `
                 <article class="accord-card">
                   <button class="accord-summary" type="button">
                     <span class="accord-key">${escapeHtml(r.room)}</span>
-                    <span class="accord-title">${escapeHtml(pickLang(r.items, lang))}</span>
+                    <span class="accord-title">${escapeHtml(firstLine)}${extraCount}</span>
                     <span class="status-dot status-dot--${escapeHtml(r.status)}"></span>
                     ${SVG.chevron}
                   </button>
@@ -705,7 +709,8 @@
                     <div class="accord-body-inner">
                       <div class="accord-body">
                         <span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(t(lang, `status_${r.status}`))}</span>
-                        ${pickLang(r.notes, lang) ? `<div class="card-notes">${escapeHtml(pickLang(r.notes, lang))}</div>` : ""}
+                        <div class="card-notes" style="white-space:pre-line;margin-top:8px;">${escapeHtml(rawItems)}</div>
+                        ${pickLang(r.notes, lang) ? `<div class="card-notes" style="white-space:pre-line;opacity:0.85;">${escapeHtml(pickLang(r.notes, lang))}</div>` : ""}
                         ${
                           isEditor
                             ? `<div class="card-actions">
@@ -718,8 +723,8 @@
                     </div>
                   </div>
                 </article>
-              `
-              )
+              `;
+              })
               .join("")}
           </div>`;
 
@@ -1011,30 +1016,55 @@
     return "";
   }
 
+  async function autoTranslateMultiline(text, from, to) {
+    const lines = String(text || "").split(/\r?\n/);
+    const out = [];
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        out.push("");
+      } else {
+        const tr = await autoTranslateText(trimmed, from, to);
+        out.push(tr || trimmed);
+      }
+    }
+    return out.join("\n");
+  }
+
   function wireAutoTranslatePairs(form, pairs) {
     pairs.forEach(([esName, enName]) => {
       const esEl = form.querySelector(`[name="${esName}"]`);
       const enEl = form.querySelector(`[name="${enName}"]`);
       if (!esEl || !enEl) return;
 
+      let activeLock = false;
+
       const bindDir = (srcEl, dstEl, from, to) => {
         let timer = null;
+        let lastTranslatedSrc = srcEl.value.trim();
+
         const run = async () => {
+          if (activeLock) return;
           const val = srcEl.value.trim();
-          if (!val) return;
-          // Auto-fill target if empty or previously auto-translated
-          if (dstEl.value.trim() && dstEl.dataset.autoTranslated !== "1") return;
+          if (!val || val === lastTranslatedSrc) return;
+          lastTranslatedSrc = val;
+          activeLock = true;
           const prevPlaceholder = dstEl.placeholder;
           dstEl.placeholder = from === "es" ? "Translating..." : "Traduciendo...";
-          const tr = await autoTranslateText(val, from, to);
-          dstEl.placeholder = prevPlaceholder;
-          if (tr && (!dstEl.value.trim() || dstEl.dataset.autoTranslated === "1")) {
-            dstEl.value = tr;
-            dstEl.dataset.autoTranslated = "1";
+          try {
+            const tr = val.includes("\n")
+              ? await autoTranslateMultiline(val, from, to)
+              : await autoTranslateText(val, from, to);
+            if (tr && srcEl.value.trim() === val) {
+              dstEl.value = tr;
+            }
+          } finally {
+            dstEl.placeholder = prevPlaceholder;
+            activeLock = false;
           }
         };
+
         srcEl.addEventListener("input", () => {
-          srcEl.dataset.autoTranslated = "0";
           clearTimeout(timer);
           timer = setTimeout(run, 650);
         });
@@ -1308,8 +1338,8 @@
           </select>
         </div>
       </div>
-      <div><label class="field-label">${t(lang, "itemsEs")}</label><input class="input" name="itemsEs" value="${escapeHtml(r.items.es)}" required /></div>
-      <div><label class="field-label">${t(lang, "itemsEn")}</label><input class="input" name="itemsEn" value="${escapeHtml(r.items.en)}" /></div>
+      <div><label class="field-label">${t(lang, "itemsEs")} (una línea por artículo)</label><textarea class="textarea" rows="4" name="itemsEs" placeholder="2 cajas Coca-Cola Zero&#10;2 botellas agua con gas&#10;1 cubo de hielo" required>${escapeHtml(r.items.es)}</textarea></div>
+      <div><label class="field-label">${t(lang, "itemsEn")} (one item per line)</label><textarea class="textarea" rows="4" name="itemsEn" placeholder="2 cases Coca-Cola Zero&#10;2 bottles sparkling water&#10;1 ice bucket">${escapeHtml(r.items.en)}</textarea></div>
       <div><label class="field-label">${t(lang, "notesEs")}</label><textarea class="textarea" name="notesEs">${escapeHtml(r.notes.es)}</textarea></div>
       <div><label class="field-label">${t(lang, "notesEn")}</label><textarea class="textarea" name="notesEn">${escapeHtml(r.notes.en)}</textarea></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -1880,6 +1910,7 @@
   function wireScannerModal() {
     const modal = document.getElementById("scannerModal");
     const photoInput = document.getElementById("scannerPhotoInput");
+    const galleryInput = document.getElementById("scannerGalleryInput");
     const previewWrap = document.getElementById("scannerPreviewWrap");
     const previewImg = document.getElementById("scannerPreviewImg");
     const retakeBtn = document.getElementById("scannerRetakeBtn");
@@ -1899,6 +1930,7 @@
       document.getElementById("scannerModalDesc").textContent = t(lang, "scannerDesc");
       document.getElementById("scannerCloseBtn").textContent = t(lang, "close");
       document.getElementById("scannerTakePhotoLabel").textContent = t(lang, "scannerTakePhoto");
+      document.getElementById("scannerGalleryLabel").textContent = t(lang, "scannerGallery");
       retakeBtn.textContent = t(lang, "scannerRetake");
       document.getElementById("scannerApiKeyLabel").textContent = t(lang, "scannerApiKeyLabel");
       document.getElementById("scannerAnalyzeBtn").textContent = t(lang, "scannerAnalyze");
@@ -2055,8 +2087,7 @@
       photoInput.click();
     });
 
-    photoInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
+    async function handleScannerFile(file) {
       if (!file) return;
       statusEl.classList.add("hidden");
       retakeAlert.classList.add("hidden");
@@ -2075,7 +2106,10 @@
         statusEl.textContent = err.message;
         statusEl.classList.remove("hidden");
       }
-    });
+    }
+
+    photoInput.addEventListener("change", (e) => handleScannerFile(e.target.files[0]));
+    galleryInput.addEventListener("change", (e) => handleScannerFile(e.target.files[0]));
 
     document.getElementById("scannerAnalyzeBtn").addEventListener("click", async () => {
       if (!capturedBase64) {
