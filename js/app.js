@@ -309,7 +309,7 @@
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "connectionLabel"))}</span><strong>${escapeHtml(onlineStr)}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastSync"))}</span><strong>${escapeHtml(formatDateTime(appState.meta.updatedAt))}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "lastChecked"))}</span><strong>${escapeHtml(formatDateTime(syncMeta && syncMeta.lastCheckedAt))}</strong></div>
-        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v21${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
+        <div class="admin-info-row"><span>${escapeHtml(t(lang, "opVersion"))}</span><strong>v${escapeHtml(appState.meta.version || 1)} · SW v22${getPendingSync() ? " · Pendiente subir" : ""}</strong></div>
         <div class="admin-info-row"><span>${escapeHtml(t(lang, "hotelInfo"))}</span><strong>${escapeHtml(appState.trip.hotel.name)}</strong></div>
       `;
     }
@@ -979,19 +979,80 @@
     }
   }
 
-  function buildTimeOptionsHtml(selected) {
-    const times = [];
-    for (let h = 0; h < 24; h++) {
-      for (const m of [0, 15, 30, 45]) {
-        times.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-      }
+  function buildGlassTimeWheelHtml(inputName, initialTime) {
+    const parts = String(initialTime || "10:00").trim().split(":");
+    const selH = String(Math.min(23, Math.max(0, parseInt(parts[0], 10) || 0))).padStart(2, "0");
+    const rawM = Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0));
+    const selM = String(rawM).padStart(2, "0");
+
+    const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+    const mins = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0"));
+    if (!mins.includes(selM)) {
+      mins.push(selM);
+      mins.sort();
     }
-    const cleanSel = String(selected || "10:00").trim();
-    if (cleanSel && !times.includes(cleanSel)) {
-      times.push(cleanSel);
-      times.sort();
-    }
-    return times.map((tm) => `<option value="${tm}" ${tm === cleanSel ? "selected" : ""}>${tm}</option>`).join("");
+
+    return `
+      <input type="hidden" name="${escapeHtml(inputName)}" value="${selH}:${selM}" />
+      <div class="time-wheel-group" data-time-wheel="${escapeHtml(inputName)}">
+        <div class="time-wheel-highlight"></div>
+        <div class="time-wheel-col" data-wheel-part="h">
+          <div class="time-wheel-pad"></div>
+          ${hours.map((h) => `<div class="time-wheel-item ${h === selH ? "active" : ""}" data-val="${h}">${h}</div>`).join("")}
+          <div class="time-wheel-pad"></div>
+        </div>
+        <span class="time-wheel-sep">:</span>
+        <div class="time-wheel-col" data-wheel-part="m">
+          <div class="time-wheel-pad"></div>
+          ${mins.map((m) => `<div class="time-wheel-item ${m === selM ? "active" : ""}" data-val="${m}">${m}</div>`).join("")}
+          <div class="time-wheel-pad"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function wireGlassTimeWheels(form) {
+    const ITEM_H = 40;
+    form.querySelectorAll("[data-time-wheel]").forEach((group) => {
+      const name = group.dataset.timeWheel;
+      const hiddenInput = form.querySelector(`input[name="${name}"]`);
+      const hCol = group.querySelector('[data-wheel-part="h"]');
+      const mCol = group.querySelector('[data-wheel-part="m"]');
+      if (!hiddenInput || !hCol || !mCol) return;
+
+      const syncHidden = () => {
+        const hAct = hCol.querySelector(".time-wheel-item.active");
+        const mAct = mCol.querySelector(".time-wheel-item.active");
+        if (hAct && mAct) hiddenInput.value = `${hAct.dataset.val}:${mAct.dataset.val}`;
+      };
+
+      const wireCol = (col) => {
+        const items = Array.from(col.querySelectorAll(".time-wheel-item"));
+        const initIdx = Math.max(0, items.findIndex((el) => el.classList.contains("active")));
+        requestAnimationFrame(() => {
+          col.scrollTo({ top: initIdx * ITEM_H, behavior: "instant" });
+        });
+
+        let raf = null;
+        col.addEventListener("scroll", () => {
+          if (raf) cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            const idx = Math.max(0, Math.min(items.length - 1, Math.round(col.scrollTop / ITEM_H)));
+            items.forEach((el, i) => el.classList.toggle("active", i === idx));
+            syncHidden();
+          });
+        }, { passive: true });
+
+        items.forEach((el, i) => {
+          el.addEventListener("click", () => {
+            col.scrollTo({ top: i * ITEM_H, behavior: "smooth" });
+          });
+        });
+      };
+
+      wireCol(hCol);
+      wireCol(mCol);
+    });
   }
 
   const translateCache = new Map();
@@ -1164,11 +1225,11 @@
       <div class="form-row-2">
         <div>
           <label class="field-label">${t(lang, "startTime")}</label>
-          <select class="select" name="startTime">${buildTimeOptionsHtml(ev.startTime)}</select>
+          ${buildGlassTimeWheelHtml("startTime", ev.startTime)}
         </div>
         <div>
           <label class="field-label">${t(lang, "endTime")}</label>
-          <select class="select" name="endTime">${buildTimeOptionsHtml(ev.endTime)}</select>
+          ${buildGlassTimeWheelHtml("endTime", ev.endTime)}
         </div>
       </div>
       <div>
@@ -1197,6 +1258,7 @@
     ]);
 
     modal.classList.remove("hidden");
+    wireGlassTimeWheels(form);
     document.getElementById("crudCancel").onclick = closeCrudModal;
     form.onsubmit = async (e) => {
       e.preventDefault();
