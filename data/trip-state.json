@@ -21,8 +21,8 @@
     }
   },
   "meta": {
-    "version": 37,
-    "updatedAt": "2026-12-03T09:43:41.102Z",
+    "version": 38,
+    "updatedAt": "2026-12-03T11:33:44.880Z",
     "updatedBy": "Coordinación / Ops",
     "githubOwner": "VisualXet",
     "githubRepo": "F1-DUBAI-26",
@@ -801,6 +801,19 @@
         "en": ""
       },
       "room": "1211"
+    },
+    {
+      "id": "ct-1796297592354",
+      "name": "FDH",
+      "phone": "+34657826012",
+      "hotel": "Marriott Palm Jumeirah",
+      "groupId": "all",
+      "passType": "both",
+      "role": {
+        "es": "",
+        "en": ""
+      },
+      "room": "1247"
     }
   ],
   "hotelDirectory": [
@@ -830,6 +843,33 @@
         "en": "Half Board: includes breakfast and lunch or dinner at Levantera, or AED 150 credit/adult for à la carte across other venues (excludes Lobby Lounge & In-Room Dining). Hotel email: sales.palmjumeirah@marriotthotels.com"
       },
       "img": "./assets/hotel-marriott-palm.jpg"
+    },
+    {
+      "id": "htl-1796297624879",
+      "name": "Marriott Palm Jumeirah",
+      "tag": {
+        "es": "Hotel del viaje",
+        "en": "Trip Hotel"
+      },
+      "address": "",
+      "phone": "",
+      "website": "",
+      "checkIn": "15:00",
+      "checkOut": "12:00",
+      "breakfast": "",
+      "lunch": "",
+      "dinner": "",
+      "wifiNetwork": "",
+      "wifiPassword": "",
+      "facilities": {
+        "es": "",
+        "en": ""
+      },
+      "notes": {
+        "es": "",
+        "en": ""
+      },
+      "img": ""
     }
   ]
 }
